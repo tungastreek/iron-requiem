@@ -26,6 +26,11 @@ for source in sorted((ROOT / 'assets').rglob('*.png')):
     entries.append({'path': rel, 'width': width, 'height': height, 'sha256': hashlib.sha256(raw).hexdigest()})
 (ROOT / 'assets' / 'manifest.json').write_text(json.dumps(entries, indent=2) + '\n')
 metadata={kind:{p.stem:json.loads(p.read_text()) for p in sorted((ROOT/'assets'/kind).glob('*.json'))} for kind in ['units','portraits']}
+metadata['mapUnits'] = {
+    p.stem: json.loads(p.read_text())
+    for p in sorted((ROOT / 'assets' / 'map-units').glob('*.json'))
+    if p.with_suffix('.png').is_file() or p.with_suffix('.webp').is_file()
+}
 files = {}
 for extension in ('png', 'webp'):
     for source in sorted((ROOT / 'assets').rglob(f'*.{extension}')):

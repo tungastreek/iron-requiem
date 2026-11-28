@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="css/touch.css">
 <link rel="stylesheet" href="css/readability.css">
 <link rel="stylesheet" href="css/halcyon.css">
-<link rel="stylesheet" href="css/dossier.css">
+<link rel="stylesheet" href="css/dossier.css?v=elevate-2">
 </head><body>
 
 <div id="app">
@@ -15,8 +15,12 @@
     <canvas id="titleCanvas"></canvas>
     <canvas id="title3d" hidden></canvas>
     <div class="titleInner">
+      <svg class="requiemMark" viewBox="0 0 88 64" aria-hidden="true" focusable="false">
+        <path fill="#2fd9ff" d="M4 32 30 42 43 52 18 45ZM13 17 38 34 45 47 22 36ZM30 7 48 30 48 43 31 26ZM51 5 61 29 53 43 48 21ZM73 11 74 33 59 47 64 25Z"/>
+        <path fill="#ffb347" d="m43 19 4 6 6 3-6 4-4 7-3-7-7-4 7-3Z"/>
+      </svg>
       <h1 class="logo"><span class="logo-a">IRON</span><span class="logo-b">REQUIEM</span></h1>
-      <div class="tagline" role="status">A tactical mecha saga · Concord Year 0089</div>
+      <div class="tagline" role="status">V4 Elevate Preview · Concord Year 0089</div>
       <nav class="tmenu" aria-label="Main menu">
         <div class="titleCampaign">
           <button id="btnNew" disabled class="btn primary big">New Game<span aria-hidden="true">↗</span></button>
@@ -126,7 +130,7 @@
 <script type="application/x-iron-requiem" data-game-src="js/render/r3d.js"></script>
 <script type="application/x-iron-requiem" data-game-src="js/render/board3d.js"></script>
 <script type="application/x-iron-requiem" data-game-src="assets/art-metadata.js"></script>
-<script type="application/x-iron-requiem" data-game-src="js/render/field-art.js"></script>
+<script type="application/x-iron-requiem" data-game-src="js/render/map-units.js"></script>
 <script type="application/x-iron-requiem" data-game-src="js/render/assets.js"></script>
 <script type="application/x-iron-requiem" data-game-src="js/map/enemy-systems.js"></script>
 <script type="application/x-iron-requiem" data-game-src="js/battle/combat.js"></script>
@@ -134,6 +138,8 @@
 <script type="application/x-iron-requiem" data-game-src="js/render/battle-particles.js"></script>
 <script type="application/x-iron-requiem" data-game-src="js/ui/dialogue.js"></script>
 <script type="application/x-iron-requiem" data-game-src="js/render/battle-vfx.js"></script>
+<script type="application/x-iron-requiem" data-game-src="js/data/choreo.js"></script>
+<script type="application/x-iron-requiem" data-game-src="js/battle/director.js"></script>
 <script type="application/x-iron-requiem" data-game-src="js/battle/scene.js"></script>
 <script type="application/x-iron-requiem" data-game-src="js/map/tactics.js"></script>
 <script type="application/x-iron-requiem" data-game-src="js/ui/ui.js"></script>

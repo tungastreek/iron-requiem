@@ -3,6 +3,7 @@
 'use strict';
 const ASSETS = (() => {
   const store = { units: {}, portraits: {}, backgrounds: {}, battle: {}, tiles: {}, icons: {}, key: {}, events: {}, horizons: {}, battleLayers: {}, vfx: {}, hub: {} };
+  const cleanBattle = new Set();
   let tainted = false;
   const EXT = ['png', 'webp'];
   function loadImage(base,root='') {
@@ -72,7 +73,7 @@ const ASSETS = (() => {
   }
   function bbox(px, w, h) { let x0 = w, y0 = h, x1 = -1, y1 = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return x1 < 0 ? [0, 0, w, h] : [x0, y0, x1 - x0 + 1, y1 - y0 + 1]; }
   // ---- unit sheets: 2x2 frames -> 4 aligned transparent frames ----
-  function processUnit(img, layout, meta={}, ink=null) {
+  function processUnit(img, layout, meta={}) {
     const cw = Math.floor(img.width / (layout ? 4 : 2)), chh = Math.floor(img.height / (layout ? 4 : 2));
     const origins = layout ? [0, 1, 2, 3].map(col => [col * cw, layout.row * chh]) : [[0, 0], [cw, 0], [0, chh], [cw, chh]];
     const cells = [];
@@ -84,9 +85,7 @@ const ASSETS = (() => {
       const [w, h] = fit(cropW, cropH, 448);
       const frames = cells.map(({canvas}) => {
         const frame = canvasOf(w, h);
-        const g = frame.getContext('2d',{willReadFrequently:!!ink});
-        g.drawImage(canvas, x0, y0, cropW, cropH, 0, 0, w, h);
-        if (ink && !tainted && typeof FIELD_ART !== 'undefined') FIELD_ART.print(g,w,h,ink);
+        frame.getContext('2d').drawImage(canvas, x0, y0, cropW, cropH, 0, 0, w, h);
         return frame;
       });
       // the idle frame's own extent drives map icons & anchors
@@ -122,38 +121,21 @@ const ASSETS = (() => {
   const TILE_SETS = ['earth', 'snow', 'hive', 'space'];
   const ICON_SHEETS = ['skills', 'capstones', 'spirits', 'parts', 'types', 'classes'];
   // Ashfall's old event art also uses the off-model hangar machine.
-  const EVENT_KEYS = ['ev_tower', 'ev_kaiser', 'ev_mural', 'ev_okonkwo', 'ev_zero', 'ev_reach', 'ev_dawn'];
+  const EVENT_KEYS = ['ev_tower', 'ev_mural', 'ev_okonkwo', 'ev_zero', 'ev_reach', 'ev_dawn'];
   const UNIT_ALIAS = { carmine_e: 'carmine' };
-  const FIELD_REPLACEMENTS = {
-    'key/title':'title', 'backgrounds/bridge':'bridge', 'backgrounds/fire':'landing',
-    'battle/fire':'landing', 'battle/hive':'hive', 'battle/space':'orbit', 'battle/ice':'icefield',
-    'backgrounds/hive':'hive', 'backgrounds/space':'orbit', 'backgrounds/ice':'icefield',
-    'units/alteon':'alteon', 'units/alteon_s':'gigas', 'units/crawler':'crawler',
-    'units/sylph':'sylph', 'units/behemoth':'behemoth', 'units/lancer':'lancer',
-    'units/aurelion':'aurelion', 'units/hollow':'hollow', 'units/halcyon':'halcyon', 'portraits/mira':'mira',
-    'portraits/rei':'portrait-rei', 'portraits/rina':'portrait-rina', 'portraits/ilse':'portrait-ilse',
-    'portraits/brann':'portrait-brann', 'portraits/odessa':'portrait-odessa', 'portraits/sera':'portrait-seraphyne',
+  const ELEVATE_ART = {
+    'key/title':'assets/key/title_v4',
+    'events/ev_kaiser':'assets/events/ev_kaiser_v4',
+    'battle/fire':'assets/battle/fire_v4',
+    'battle/city':'assets/battle/fire_v4',
+    'battle/ruins':'assets/battle/ruins_v4',
+    'battle/sky':'assets/battle/sky_v4',
+    'units/kaiser':'assets/units/kaiser_v4',
+    'units/alteon_s':'assets/units/alteon_s_v4',
   };
-  const FIELD_META = {
-    sylph:{facesLeft:false,anchors:{core:[.50,.40],muzzle:[.86,.45],head:[.57,.13]}},
-    behemoth:{facesLeft:false,anchors:{core:[.50,.50],muzzle:[.86,.55],head:[.75,.39]}},
-    lancer:{facesLeft:false,anchors:{core:[.51,.43],muzzle:[.82,.41],head:[.53,.14]}},
-    aurelion:{facesLeft:false,anchors:{core:[.49,.43],muzzle:[.83,.52],head:[.55,.17]}},
-    hollow:{facesLeft:false,anchors:{core:[.51,.50],muzzle:[.67,.52],head:[.55,.30]}},
-    halcyon:{facesLeft:false,anchors:{core:[.52,.48],muzzle:[.87,.48],head:[.56,.26]}},
-    alteon:{facesLeft:false,anchors:{core:[.49,.40],muzzle:[.83,.40],head:[.57,.12]}},
-    alteon_s:{facesLeft:false,anchors:{core:[.50,.41],muzzle:[.84,.47],head:[.55,.14]}},
-    crawler:{facesLeft:false,anchors:{core:[.47,.62],muzzle:[.87,.62],head:[.76,.49]}},
-  };
-  const plateStyle = key => {
-    if (['space','colony','sky','ice','elevator'].includes(key)) return 'LIGHT';
-    if (['hive','fire','ruins'].includes(key)) return 'BIO';
-    if (['vael','void'].includes(key)) return 'VOID';
-    return 'paper';
-  };
-  const fieldArtPath = (kind,id) => {
-    const hit = FIELD_REPLACEMENTS[kind+'/'+id];
-    return hit ? 'assets/field/'+hit : null;
+  const ELEVATE_POSES = {
+    kaiser:{poseAtlas:true,facesLeft:false,anchors:{core:[.50,.37],muzzle:[.86,.48],head:[.54,.16]}},
+    alteon_s:{poseAtlas:true,facesLeft:false,anchors:{core:[.50,.38],muzzle:[.86,.46],head:[.53,.16]}},
   };
   const ATLAS_PORTRAITS = { ...EXPANSION.portraits, ...OUROBOR_PORTRAITS };
   let loaded = false, count = 0;
@@ -173,9 +155,12 @@ const ASSETS = (() => {
     const optional = (kind,id,path) => {
       if (window.IRON_ART_META?.images?.[path]) jobs.push([kind,id,path]);
     };
+    optional('key','titleMobile','assets/key/title_mobile_v4');
+    if (window.IRON_ART_META?.images?.[ELEVATE_ART['events/ev_kaiser']])
+      optional('events','ev_kaiser',ELEVATE_ART['events/ev_kaiser']);
     const horizons = ['urban_dusk','mountain_day','coast','elevator','snowfield','hive_cavern','orbit','vael_space'];
     for (const key of horizons) optional('horizons',key,'assets/horizon/'+key);
-    for (const key of BATTLE_KEYS) for (const layer of ['sky','mid','ground']) optional('battleLayers',key+'_'+layer,'assets/battle_layers/'+key+'_'+layer);
+    for (const key of BATTLE_KEYS) for (const layer of ['sky','far','mid','floor','ground']) optional('battleLayers',key+'_'+layer,'assets/battle_layers/'+key+'_'+layer);
     for (const name of ['energy','fire']) optional('vfx',name,'assets/vfx/vfx_'+name);
     optional('hub','bridge','assets/hub/hub_bridge');
     EVENT_KEYS.forEach(k => jobs.push(['events', k, 'assets/events/' + k]));
@@ -183,7 +168,7 @@ const ASSETS = (() => {
     const worker = async () => {
       while (jobs.length) {
         const [kind,id,path] = jobs.shift();
-        const alternate = fieldArtPath(kind,id);
+        const alternate = ELEVATE_ART[kind+'/'+id];
         const authored = alternate && !!window.IRON_ART_META?.images?.[alternate] ? await loadImage(alternate) : null;
         const img = authored || await loadImage(path);
         if (img) {
@@ -195,6 +180,7 @@ const ASSETS = (() => {
       }
     };
     await Promise.all([worker(), worker(), worker()]);
+    if (typeof MAP_UNITS !== 'undefined') await MAP_UNITS.load();
     loaded = true;
     if (count && tainted) console.warn('Some art could not be processed. Rebuild the offline asset scripts with tools/build_offline.py.');
     return count;
@@ -202,8 +188,7 @@ const ASSETS = (() => {
   function ingest(kind, id, img, authored=false) {
     switch (kind) {
       case 'units':
-        store.units[id] = processUnit(img,null,authored ? {...FIELD_META[id],poseAtlas:true} : window.IRON_ART_META?.units?.[id],
-          authored ? null : MECHS[id].armor);
+        store.units[id] = processUnit(img,null,authored ? ELEVATE_POSES[id] : window.IRON_ART_META?.units?.[id]);
         break;
       case 'atlases':
         Object.keys(MECHS).filter(mid => MECHS[mid].atlas?.sheet === id).forEach(mid => {
@@ -213,11 +198,10 @@ const ASSETS = (() => {
       case 'battle':
       case 'backgrounds':
       case 'events':
-        store[kind][id] = !authored && typeof FIELD_ART !== 'undefined' && !tainted
-          ? FIELD_ART.plate(img,plateStyle(id))
-          : img;
+        store[kind][id] = img;
+        if (kind === 'battle' && authored) cleanBattle.add(id);
         break;
-      case 'portraits': { const cells = cellRects(img, 2, 2); store.portraits[id] = { normal: cells[0], angry: cells[1], smile: cells[2], shock: cells[3], sad: cells[3], authored }; break; }
+      case 'portraits': { const cells = cellRects(img, 2, 2); store.portraits[id] = { normal: cells[0], angry: cells[1], smile: cells[2], shock: cells[3], sad: cells[3] }; break; }
       case 'portraitAtlases': {
         const cells = cellRects(img, 4, 4);
         for (const [pid, mapping] of Object.entries(ATLAS_PORTRAITS)) {
@@ -247,11 +231,11 @@ const ASSETS = (() => {
     const mid = UNIT_ALIAS[id] || id, m = MECHS[mid];
     if (!m) return null;
     if (unit(mid)) return unit(mid);
-    const alternate = fieldArtPath('units',mid);
+    const alternate = ELEVATE_ART['units/'+mid];
     const authored = alternate && window.IRON_ART_META?.images?.[alternate] ? await loadImage(alternate,root) : null;
     const img = authored || await loadImage('assets/units/'+(m.atlas?.sheet || mid),root);
     if (!img) return null;
-    const sprite = processUnit(img,m.atlas,authored ? {...FIELD_META[mid],poseAtlas:true} : window.IRON_ART_META?.units?.[mid],authored ? null : m.armor);
+    const sprite = processUnit(img,m.atlas,authored ? ELEVATE_POSES[mid] : window.IRON_ART_META?.units?.[mid]);
     store.units[mid] = sprite;
     return sprite;
   }
@@ -269,8 +253,10 @@ const ASSETS = (() => {
     return true;
   }
   function drawBattleBG(ctx, W, H, key, off) {
-    const layers = ['sky','mid','ground'].map(layer=>store.battleLayers[key+'_'+layer]);
-    if (layers.every(Boolean)) {
+    const preferred = ['sky','far','mid','floor'].map(layer=>store.battleLayers[key+'_'+layer]);
+    const legacy = ['sky','mid','ground'].map(layer=>store.battleLayers[key+'_'+layer]);
+    const layers = preferred.every(Boolean) ? preferred : cleanBattle.has(key) ? [] : legacy;
+    if (layers.length && layers.every(Boolean)) {
       layers.forEach((img,i)=>coverDraw(ctx,img,W,H,Math.sin(off/600)*18*(i+1),1.10));
       return true;
     }
@@ -295,18 +281,17 @@ const ASSETS = (() => {
   }
   function drawEvent(ctx, W, H, key) { const img = store.events[key]; if (!img) return false; coverDraw(ctx, img, W, H); return true; }
   function drawMissionBG(ctx, W, H, key) { return drawBattleBG(ctx, W, H, key, 0) || drawStoryBG(ctx, W, H, key, 0); }
-  function title() { return store.key.title || null; }
+  function title(portrait = false) { return (portrait && store.key.titleMobile) || store.key.title || null; }
   function portrait(pid, expr, w, h) {
     const p = store.portraits[pid]; if (!p) return null;
     const src = p[expr] || p.normal; const c = canvasOf(w, h), ctx = c.getContext('2d');
     if (!ctx) return null;
-    const face=p.authored ? null : window.IRON_ART_META?.portraits?.[pid]?.face;
+    const face=window.IRON_ART_META?.portraits?.[pid]?.face;
     const s = face ? w * .6 / (src.width * face[2]) : Math.max(w / src.width, h / src.height);
     const dw = src.width * s, dh = src.height * s;
     const x = face ? w * .5 - face[0] * dw : (w - dw) / 2;
     const y = face ? h * .38 - face[1] * dh : Math.min(0, (h - dh) * .2);
     ctx.drawImage(src.img, src.left, src.top, src.width, src.height, x, y, dw, dh);
-    if (typeof FIELD_ART !== 'undefined' && !tainted && !p.authored) FIELD_ART.print(ctx,w,h,'skin',.42);
     return c;
   }
   const iconCache = {};
@@ -331,7 +316,6 @@ const ASSETS = (() => {
     space: { s: [0, 1], a: [2, 3, 4], b: [7], c: [6], v: [12, 13], x: [15], '.': [0], r: [8], w: [10, 11], m: [5], f: [9], h: [11] },
   };
   function tileFor(theme, ch, x, y) {
-    if (typeof FIELD_ART !== 'undefined') return FIELD_ART.chartTile(theme,ch,x,y);
     const set = TILE_SET_FOR[theme] || 'earth', t = store.tiles[set]; if (!t) return null;
     const opts = TILE_IDX[set][ch] || TILE_IDX[set]['.'] || [0]; const i = opts[(((x * 73856093) ^ (y * 19349663)) >>> 0) % opts.length];
     return t[i] || null;
@@ -354,5 +338,5 @@ const ASSETS = (() => {
   // small <canvas> element for the DOM (or null)
   function iconEl(name, px = 28) { const ic = icon(name); if (!ic) return null; const c = canvasOf(px * 2, px * 2); c.getContext('2d').drawImage(ic, 0, 0, px * 2, px * 2); c.className = 'ico'; c.style.width = c.style.height = px + 'px'; return c; }
   function summary() { const o = {}; for (const k in store) o[k] = Object.keys(store[k]).length; return o; }
-  return { load, unit, loadPreviewUnit, mapIcon, portrait, drawStoryBG, drawBattleBG, drawMissionBG, drawEvent, drawHub, drawHorizon, vfx:(sheet,cell)=>store.vfx[sheet]?.[cell] || null, title, tileFor, icon, iconEl, summary, get loaded() { return loaded; }, get count() { return count; }, get tainted() { return tainted; } };
+  return { load, loadImage, unit, loadPreviewUnit, mapIcon, portrait, drawStoryBG, drawBattleBG, drawMissionBG, drawEvent, drawHub, drawHorizon, vfx:(sheet,cell)=>store.vfx[sheet]?.[cell] || null, title, tileFor, icon, iconEl, summary, get loaded() { return loaded; }, get count() { return count; }, get tainted() { return tainted; } };
 })();

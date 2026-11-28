@@ -11,3 +11,7 @@ Reviewed the 112 painted PNGs as labeled contact sheets. Enlarged the machines i
 | `assets/events/ev_dawn.png` | The lineup is shown in silhouette at a distance. Several hero frames are hard to identify against the sunrise. | Ask for a lineup that references the approved sprite sheets when revising ending art. |
 
 The title, portraits, terrain and icon sheets showed no identifiable franchise marks at the reviewed sizes. This was an in-game visual review. The full names, music, licenses and storefront review are R3 work.
+
+## V4 replacements
+
+The current title uses `assets/key/title_v4.png` or its portrait composition. Alteon's smooth visor and swept blade-feather wings are visible in the key art. The V4 Kaiser sheet uses a rectangular furnace grille and its replacement event drawing uses the same chest design. The V4 Gigas sheet uses a closed horizontal visor and swept jaw hardware. The earlier files remain in the source archive for reference. See the [V4 implementation record](../tests/V4_RESULTS.md) for the scope of validation.

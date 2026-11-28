@@ -48,11 +48,15 @@ async function verify(root=path.resolve(__dirname,'..')){
   errors.push(...check.errors);delete check.errors;
   const deployment=await vm.runInContext(`(async()=>{const errors=[];SAVE.auxiliary=EXPANSION.crew.slice(0,4);for(const id of Object.keys(CHAPTERS)){try{await MAP.start(CHAPTERS[id]);}catch(e){if(e.message!=='MAP_CONSTRUCTED')throw e;}const s=G.map,positions=new Set();for(const u of s.units){const key=u.x+','+u.y;if(positions.has(key))errors.push('Overlap '+id+' '+key);positions.add(key);if(!Number.isFinite(u.hp)||u.hp<=0)errors.push('Invalid HP '+id);if(u.x<0||u.y<0||u.x>=s.w||u.y>=s.h)errors.push('Unit outside map '+id)}}G.map=null;return errors})()`,c);
   errors.push(...deployment);
-  vm.runInContext(read('js/render/assets.js').replace('return { load, unit,','return { _process:processUnit, _ingest:ingest, load, unit,'),c,{filename:'assets.js'});
+  vm.runInContext(read('js/render/assets.js').replace(/return \{ load, (?:loadImage, )?unit,/, 'return { _process:processUnit, _ingest:ingest, load, unit,'),c,{filename:'assets.js'});
   const manifest=JSON.parse(read('assets/manifest.json')),decoded=new Map(),sprites=[];
   for(const item of manifest){const file=path.join(root,item.path),raw=fs.readFileSync(file);assert(crypto.createHash('sha256').update(raw).digest('hex')===item.sha256,'Hash '+item.path);
     const script=read('assets/offline/'+item.path.slice(7).replace(/\.png$/,'.js'));const capture={window:{}};vm.runInNewContext(script,capture);const data=capture.window.IRON_OFFLINE[item.path.replace(/\.png$/,'')];assert(data&&Buffer.from(data.split(',')[1],'base64').equals(raw),'Offline wrapper '+item.path);}
   const mechs=vm.runInContext('MECHS',c),aliases={carmine_e:'carmine'};
+  vm.runInContext(read('assets/art-metadata.js'),c);
+  const mapInventory = c.window.IRON_ART_META;
+  const mapAvatarFallbacks = Object.keys(mechs).filter(id => !mapInventory.mapUnits?.[id] ||
+    !mapInventory.images?.['assets/map-units/' + id]);
   for(const [id,m] of Object.entries(mechs)){if(aliases[id])continue;const file='assets/units/'+(m.atlas?.sheet||id)+'.png';assert(fs.existsSync(path.join(root,file)),'Missing sprite '+file);if(!decoded.has(file))decoded.set(file,decodePNG(fs.readFileSync(path.join(root,file))));c.testImage=decoded.get(file);c.testLayout=m.atlas||undefined;
     const sprite=vm.runInContext('ASSETS._process(testImage,testLayout)',c);assert(sprite.frames.length===4&&sprite.ground>0,'Sprite frames '+id);
     assert(Math.max(sprite.w, sprite.h) <= 448, 'Sprite fits runtime canvas budget '+id);
@@ -87,7 +91,7 @@ async function verify(root=path.resolve(__dirname,'..')){
   const animations=new Set(vm.runInContext('SPECTACLE.kinds',c));
   for(const [id,m] of Object.entries(mechs))for(const w of m.weapons){if(w.anim==='finisher')for(const seq of w.seq||[])assert(animations.has(seq),'Unknown finisher animation '+id+' '+seq);else assert(animations.has(w.anim),'Unknown animation '+id+' '+w.anim)}
   for(const [id,m] of Object.entries(mechs))if(m.atlas){const sprite=decoded.get('assets/units/'+m.atlas.sheet+'.png');assert(m.atlas.row>=0&&m.atlas.row<4&&sprite.width>=1024,'Atlas layout '+id)}
-  return {status:errors.length?'failed':'passed',errors,...check,chapterDefinitions:vm.runInContext('Object.keys(CHAPTERS).length',c),mapSizes:maps.sizes,ouroborPortraits:Object.keys(portraitMapping).length,pngAssets:manifest.length,spriteDesignsChecked:sprites.length,sprites,limits:['No browser playback check: native computer permission was unavailable and local-file preview was blocked.','No Windows execution check.','These checks do not certify visual polish or full campaign balance.']};
+  return {status:errors.length?'failed':'passed',errors,...check,chapterDefinitions:vm.runInContext('Object.keys(CHAPTERS).length',c),mapSizes:maps.sizes,ouroborPortraits:Object.keys(portraitMapping).length,pngAssets:manifest.length,spriteDesignsChecked:sprites.length,sprites,mapAvatarFallbacks,limits:['No browser playback check: native computer permission was unavailable and local-file preview was blocked.','No Windows execution check.','These checks do not certify visual polish or full campaign balance.']};
 }
 module.exports={verify,decodePNG};
 if(require.main===module)verify().then(r=>{console.log(JSON.stringify(r,null,2));if(r.errors.length)process.exitCode=1}).catch(e=>{console.error(e);process.exitCode=1});

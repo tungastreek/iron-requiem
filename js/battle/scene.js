@@ -4,7 +4,10 @@ const SCENE = (() => {
   const W = 1280, H = 720, GROUND = 560;
   let cv, ctx, ecv, ectx, bcv, bctx, raf = 0, use3D = false, bgCv = null, bgCtx = null;
   let now = 0, fxNow = 0, last = 0, timeScale = 1, hitstop = 0, running = false, skipAll = false;
-  let shake = 0, bgOff = 0, bgKey = 'sky', zoom = 1, zoomTarget = 1;
+  let shake = 0, bgOff = 0, bgKey = 'sky', lastShock = -Infinity, visualClock = 0;
+  let activeShot = null, frameError = null, screenX = 0, screenY = 0, screenZoom = 1;
+  const sampledShot = { camera:[.5,0,1], actor:[0,0,0], plateMix:0 };
+  const sampledReaction = { x:0, y:0, tilt:0 };
   const parts = [], fxs = [], tweens = [], waiters = [], texts = [];
   let actors = {}; let cut = null; let banner = null; let weaponTitle = null;
   const reducedMotion = ()=>typeof QUALITY !== 'undefined' && QUALITY.reducedMotion;
@@ -19,9 +22,18 @@ const SCENE = (() => {
     cv.addEventListener('pointerdown', ff);
     window.addEventListener('keydown', e => { if (!running) return; if (e.key === 'Escape') skip(); if (e.key === ' ' || e.key === 'Enter') ff(); });
   }
-  function skip() { if (running) { skipAll = true; SFX.clearBattle?.(); } }
+  function skip() {
+    if (!running || skipAll) return;
+    skipAll = true;
+    for (const tw of tweens.splice(0)) {
+      Object.assign(tw.obj, tw.to);
+      tw.r();
+    }
+    for (const waiter of waiters.splice(0)) waiter.r();
+    SFX.clearBattle?.();
+  }
   // ---------- timing ----------
-  function wait(ms) { if (skipAll) return Promise.resolve(); return new Promise(r => waiters.push({ t: now + ms, r })); }
+  function wait(ms) { if (skipAll || ms <= 0) return Promise.resolve(); return new Promise(r => waiters.push({ t: now + ms, r })); }
   const EASE = { lin: t => t, out: t => 1 - Math.pow(1 - t, 3), in: t => t * t * t, io: t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, back: t => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); } };
   function tween(obj, to, dur, ease = 'out') {
     if (skipAll) { Object.assign(obj, to); return Promise.resolve(); }
@@ -40,8 +52,8 @@ const SCENE = (() => {
     const x = side === 'L' ? 330 : 950;
     const c = document.createElement('canvas'); c.width = 900; c.height = 900;
     const spr = (typeof ASSETS !== 'undefined') ? ASSETS.unit(u.mech) : null;
-    let sprScale = 1; if (spr) { const tgt = { S: 160, M: 200, L: 245, XL: 300 }[m.size] || 200; sprScale = Math.min(tgt / (spr.h * spr.ground), (m.size === 'XL' ? 520 : 430) / spr.w); }
-    return { spr, sprScale, fly: !!m.fly, poseName: 'idle', u, m, side, dir: side === 'L' ? 1 : -1, x, baseX: x, y: GROUND, ox: 0, oy: 0, scale: sc, pose: Object.assign({}, ART.POSES.idle), poseFrom: null, poseTo: null, flash: 0, alpha: 1, visible: true, after: [], opts: {}, anchors: null, cv: c, cx: c.getContext('2d'), hp: u.hp, dispHP: u.hp, maxHP: CB.mstats(u).hp, en: u.en, will: u.will, ghost: 0 };
+    let sprScale = 1; if (spr) { const tgt = { S: 207, M: 282, L: 320, XL: 365 }[m.size] || 200; sprScale = Math.min(tgt / (spr.h * spr.ground), (m.size === 'XL' ? 520 : 430) / spr.w); }
+    return { spr, sprScale, fly: !!m.fly, poseName: 'idle', u, m, side, dir: side === 'L' ? 1 : -1, x, baseX: x, y: GROUND, ox: 0, oy: 0, scale: sc, pose: Object.assign({}, ART.POSES.idle), poseFrom: null, poseTo: null, flash: 0, alpha: 1, visible: true, after: [], opts: {}, anchors: null, cv: c, cx: c.getContext('2d'), hp: u.hp, dispHP: u.hp, ghostHP: u.hp, hpAt: -Infinity, maxHP: CB.mstats(u).hp, en: u.en, will: u.will, tilt: 0 };
   }
   function anchor(a, key) {
     if (use3D && a.anchors3d) return (a.anchors3d[key === 'core' ? 'core' : key === 'head' ? 'head' : 'hand']).slice();
@@ -68,7 +80,7 @@ const SCENE = (() => {
       c.translate(450, 700 + hover); c.scale(1/squash, squash);
       const ink=a.depthInk ||= {};
       ink.frame=f; ink.width=w/squash; ink.height=h*squash;
-      ink.centerY=hover+ink.height*(.5-a.spr.ground); ink.flip=a.dir*(meta.facesLeft?-1:1);
+      ink.centerY=hover+ink.height*(.5-a.spr.ground); ink.tilt=a.tilt; ink.flip=a.dir*(meta.facesLeft?-1:1);
       const paint=typeof ENEMIES!=='undefined'?ENEMIES.paint(a.u):null;
       if(paint){c.filter=paint.filter||'none';c.shadowColor=paint.color;c.shadowBlur=paint.glow;if(paint.aura&&Math.floor(t*30)%3===0)P({x:a.x+(Math.random()-.5)*w,y:a.y-Math.random()*h,vx:0,vy:-1,life:700,size:8,col:paint.color,type:'glow',drag:.99});}
       if(meta.facesLeft)c.scale(-1,1);c.drawImage(f, -w / 2, -h * a.spr.ground, w, h);if(meta.facesLeft)c.scale(-1,1);c.filter='none';c.shadowBlur=0;
@@ -83,27 +95,97 @@ const SCENE = (() => {
     if (!reducedMotion() && a.flash > 0) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(255,255,255,${Math.min(1, a.flash)})`; c.fillRect(0, 0, 900, 900); c.globalCompositeOperation = 'source-over'; }
     // afterimages
     a.after.forEach(g => { ctx.save(); ctx.globalAlpha = g.a * 0.5; ctx.translate(g.x, g.y); ctx.scale(a.dir, 1); ctx.filter = 'hue-rotate(160deg) saturate(2)'; ctx.drawImage(g.img, -450, -700); ctx.restore(); });
-    ctx.save(); ctx.globalAlpha = a.alpha; ctx.translate(a.x + a.ox, a.y + a.oy); ctx.scale(a.dir, 1); ctx.drawImage(a.cv, -450, -700); ctx.restore();
+    ctx.save(); ctx.globalAlpha = a.alpha; ctx.translate(a.x + a.ox, a.y + a.oy); if (a.tilt) ctx.rotate(a.tilt); ctx.scale(a.dir, 1); ctx.drawImage(a.cv, -450, -700); ctx.restore();
   }
   function afterimage(a) { if (use3D && !a.spr) { R3D.ghost(a); return; } const img = document.createElement('canvas'); img.width = 900; img.height = 900; img.getContext('2d').drawImage(a.cv, 0, 0); a.after.push({ img, x: a.x + a.ox, y: a.y + a.oy, a: 1 }); if (a.after.length > 6) a.after.shift(); }
 
   // ---------- text pops ----------
   function popText(x, y, str, col, size = 42, life = 1100, opt = {}) { texts.push({ x, y, str, col, size, life, age: 0, vy: opt.vy != null ? opt.vy : -0.6, italic: opt.italic !== false }); }
 
+  // Camera and body share a sampled clock with the scheduled contact events.
+  function stageMotion(still) {
+    let x = 0, y = 0;
+    screenZoom = 1;
+    if (activeShot && !skipAll) {
+      const { a, d, start, sequence, gap, opts } = activeShot;
+      sequence.evaluateAt(now-start,sampledShot);
+      if (!still) {
+        const [along, vertical, approach] = sampledShot.actor;
+        a.ox = opts.ox + along*a.dir + approach*gap;
+        a.oy = opts.oy + vertical;
+        const [focus, lift, zoom] = sampledShot.camera;
+        const aim = a.x+(d.x-a.x)*focus;
+        screenZoom = zoom;
+        x = (W*.5-aim)*zoom;
+        y = -lift*zoom;
+      }
+    }
+    for (const a of Object.values(actors)) {
+      if (!a?.reactionMotion) continue;
+      const { name, start, power } = a.reactionMotion;
+      const moving = !still && !skipAll && BATTLE_DIRECTOR.reactionAt(name,now-start,power,sampledReaction);
+      a.ox = moving ? -a.dir*sampledReaction.x : 0;
+      a.oy = moving ? sampledReaction.y : 0;
+      a.tilt = moving ? -a.dir*sampledReaction.tilt : 0;
+      if (!moving) a.reactionMotion = null;
+    }
+    // Keep the stage edges safe during wide tracking shots.
+    const hMargin = W*(screenZoom-1)*.5, vMargin = H*(screenZoom-1)*.5;
+    screenX = Math.max(-hMargin,Math.min(hMargin,x));
+    screenY = Math.max(-vMargin,Math.min(vMargin,y));
+  }
+
+  function speedPlate(still) {
+    if (still || !activeShot || sampledShot.plateMix <= .05) return;
+    const { sequence, a, start } = activeShot;
+    const mode = sequence.design.plate;
+    const strength = sampledShot.plateMix * (sequence.design.dash ? 1 : .38);
+    const drift = (now-start)*1.9;
+    ctx.save();
+    ctx.fillStyle = ART.rgba('#080f25',strength*.78);
+    ctx.fillRect(0,0,W,H);
+    for (let i=0;i<27;i++) {
+      const depth = ((i*97)%101)/100;
+      const y=95+(i*107)%520;
+      const x=(i*149+drift*(depth+1)*(-a.dir)+W*20)%W;
+      const near=mode==='radial' ? (x-W/2)*.33 : a.dir*(45+depth*190);
+      const rake=mode==='arc' ? (-45+depth*72) : mode==='radial' ? (y-H/2)*.34 : -4;
+      ctx.globalAlpha=strength*(.16+depth*.26);
+      ctx.strokeStyle=depth>.65 ? '#c4eaff' : '#49638d';
+      ctx.lineWidth=1+depth*3;
+      ctx.beginPath();
+      ctx.moveTo(x,y);
+      ctx.lineTo(x+near,y+rake);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   // ---------- render loop ----------
   function frame(ts) {
     if (!running) return;
+    try {
+      drawFrame(ts);
+      if (!skipAll) raf = requestAnimationFrame(frame);
+    } catch (error) {
+      frameError = error;
+      skip();
+    }
+  }
+  function drawFrame(ts) {
     const realDt = Math.min(50, ts - (last || ts)); last = ts;
     if(realDt>0&&typeof QUALITY!=='undefined')QUALITY.observe(realDt,'battle');
     let dt = realDt * timeScale; if (skipAll) dt = 1000;
     const fxDt = dt;
+    visualClock += realDt;
     if (hitstop > 0 && !skipAll) { hitstop -= realDt * timeScale; dt *= 0.05; }
     now += dt; fxNow += fxDt;
     // tweens
     for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]; const k = Math.min(1, (now - tw.start) / tw.dur); const e = tw.ease(k); for (const key in tw.to) tw.obj[key] = tw.from[key] + (tw.to[key] - tw.from[key]) * e; if (k >= 1) { tweens.splice(i, 1); tw.r(); } }
     for (let i = waiters.length - 1; i >= 0; i--) if (now >= waiters[i].t) { waiters[i].r(); waiters.splice(i, 1); }
-    for (const k in actors) { const a = actors[k]; if (a.poseTo) { const p = Math.min(1, (now - a.poseStart) / a.poseDur); a.pose = ART.lerpPose(a.poseFrom, a.poseTo, EASE.out(p)); if (p >= 1) a.poseTo = null; } a.flash = Math.max(0, a.flash - dt / 120); a.after.forEach(g => g.a -= dt / 300); a.after = a.after.filter(g => g.a > 0); a.dispHP += (a.hp - a.dispHP) * Math.min(1, dt / 160); }
-    zoom += (zoomTarget - zoom) * Math.min(1, dt / 200);
+    for (const k in actors) { const a = actors[k]; if (!a) continue; if (a.poseTo) { const p = Math.min(1, (now - a.poseStart) / a.poseDur); a.pose = ART.lerpPose(a.poseFrom, a.poseTo, EASE.out(p)); if (p >= 1) a.poseTo = null; } a.flash = Math.max(0, a.flash - dt / 120); a.after.forEach(g => g.a -= dt / 300); a.after = a.after.filter(g => g.a > 0); a.dispHP += (a.hp - a.dispHP) * Math.min(1, dt / 94);
+      if (now-a.hpAt > 220) a.ghostHP += (a.hp-a.ghostHP)*Math.min(1,dt/240);
+    }
     bgOff += 20 * dt / 1000;
     shake *= Math.pow(0.9, fxDt / 16);
     // ---- draw
@@ -112,8 +194,10 @@ const SCENE = (() => {
     if (use3D) ctx.clearRect(0, 0, W, H);
     ctx.save();
     const still = reducedMotion();
-    const sx = still ? 0 : (Math.random()-.5)*shake, sy = still ? 0 : (Math.random()-.5)*shake;
-    if (still) zoom = 1;
+    stageMotion(still);
+    const sx = screenX + (still ? 0 : Math.sin(fxNow*.13)*shake*.66);
+    const sy = screenY + (still ? 0 : Math.sin(fxNow*.086)*shake*.25);
+    const zoom = screenZoom;
     const vfx=typeof BATTLE_VFX!=='undefined' ? BATTLE_VFX : null;
     vfx?.begin(!skipAll&&!still&&!use3D&&(typeof QUALITY==='undefined'||!QUALITY.low),sx,sy,zoom);
     ctx.translate(W / 2 + sx, H / 2 + sy); ctx.scale(zoom, zoom); ctx.translate(-W / 2, -H / 2);
@@ -123,6 +207,7 @@ const SCENE = (() => {
       ctx.clearRect(-W, -H, W * 3, H * 3);
     } else {
       if (!ASSETS.drawBattleBG(ctx, W, H, bgKey, bgOff)) ART.drawBG(ctx, W, H, bgKey, t, bgOff);
+      speedPlate(still);
       for (const k in actors) { const a = actors[k]; if (!a.visible || a.spr) continue; ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(a.x + a.ox, GROUND + 6, 70 * a.scale / 1.6, 10, 0, 0, Math.PI * 2); ctx.fill(); }
     }
     ectx.setTransform(1, 0, 0, 1, 0, 0); ectx.clearRect(0, 0, W, H); ectx.globalCompositeOperation = 'lighter';
@@ -159,6 +244,10 @@ const SCENE = (() => {
       const flecks = BATTLE_PARTICLES.frame(fxNow,sx,sy,zoom);
       if (flecks) { ctx.globalCompositeOperation = 'screen'; ctx.drawImage(flecks,0,0); ctx.globalCompositeOperation = 'source-over'; }
     }
+    if (!still && activeShot && sampledShot.holdMix>0) {
+      ctx.fillStyle = ART.rgba('#070a1a',sampledShot.holdMix);
+      ctx.fillRect(0,0,W,H);
+    }
     // vignette
     const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.4, W / 2, H / 2, H * 0.95); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.55)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
     if (weaponTitle) drawWeaponTitle(weaponTitle,still);
@@ -175,7 +264,6 @@ const SCENE = (() => {
     drawHUD(t);
     if (banner) drawBanner(t);
     if (cut) drawCut(t);
-    raf = requestAnimationFrame(frame);
   }
   // ---------- HUD ----------
   function factionInk(a) {
@@ -200,6 +288,7 @@ const SCENE = (() => {
       // HP bar
       const bw = 300, frac = Math.max(0, a.dispHP / a.maxHP);
       ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(x + 88, y + 56, bw, 9);
+      ctx.fillStyle = '#dbe8f4'; ctx.fillRect(x+88,y+56,bw*Math.max(0,Math.min(1,a.ghostHP/a.maxHP)),9);
       const hg = ctx.createLinearGradient(x + 88, 0, x + 88 + bw, 0); hg.addColorStop(0, frac < 0.3 ? '#ff3b5c' : '#2bd9a0'); hg.addColorStop(1, frac < 0.3 ? '#ff8a3d' : factionInk(a));
       ctx.fillStyle = hg; ctx.fillRect(x + 88, y + 56, bw * frac, 9);
       ctx.fillStyle = '#fff'; ctx.font = '650 15px system-ui, sans-serif'; ctx.fillText(`HP ${Math.max(0, Math.round(a.dispHP))} / ${a.maxHP}`, x + 88, y + 83, 158);
@@ -290,7 +379,8 @@ const SCENE = (() => {
   // ---------- reactions ----------
   function react(d,a,res,profile,st,final,where) {
     if (skipAll) return;
-    const [cx,cy] = where;
+    const cx = (where[0]-W*.5)*screenZoom+W*.5+screenX;
+    const cy = (where[1]-H*.5)*screenZoom+H*.5+screenY;
     if (!res.hit) {
       if (st.dodged) return;
       st.dodged = true;
@@ -319,30 +409,35 @@ const SCENE = (() => {
       critical:res.crit,guard:st.mode==='defend',barrier:!!res.barrier,final,x:(cx/W)*2-1});
     else SFX.play('hit');
 
-    if (!st.knock || final) {
+    if (!st.knock || final || profile.family==='repeat') {
       st.knock = true;
       const reaction = now;
       d.reaction = reaction;
       setPose(d,guard?'guard':'hurt',50);
       if (!reducedMotion()) {
-        d.ox = -d.dir*(guard?8:isLarge?38:20);
-        d.oy = guard?0:d.fly?-10:-3;
-        tween(d,{ox:0,oy:0},245,'out');
+        const name = guard ? 'guard' : CHOREO[profile.family]?.reaction || 'flinch';
+        d.reactionMotion = { name, start:now, power:isLarge ? 1.16 : final ? 1 : .5 };
       }
       wait(295).then(() => { if (d.reaction===reaction && ['guard','hurt'].includes(d.poseName)) setPose(d,'idle',100); });
     }
     if (!final) {
+      if (!reducedMotion()) hitstop = Math.max(hitstop,22);
       if (!guard) effect('impact',{...profile,power:profile.power*.54,count:5},where,source,230);
       return;
     }
 
     const still = reducedMotion();
-    hitstop = still ? 0 : isLarge ? 94 : 49;
-    shake = Math.max(shake,guard?4:isLarge?16:7);
-    d.flash = guard?.19:isLarge?.50:.28;
+    const share = Math.max(0,Math.min(1,res.dmg/d.maxHP));
+    hitstop = still ? 0 : Math.min(180,60 + share*95 + (res.crit ? 28 : 0));
+    shake = Math.max(shake,guard?4:8+share*11);
+    if (!still && visualClock-lastShock >= 340) {
+      d.flash = guard?.12:isLarge?.4:.22;
+      lastShock = visualClock;
+    }
     if (!guard) effect('impact',profile,where,source,profile.impact,
       d.fly||['space','vael'].includes(bgKey) ? undefined : d.y+4);
     d.hp = st.hpAfter;
+    d.hpAt = now;
     popText(cx,cy-42,String(res.dmg),res.crit?'#ffbd7c':'#fff1d5',res.crit?62:49,1310);
     if (res.crit) popText(cx,cy-104,'CRITICAL','#ffbd7c',25,1110);
     const ef = effLabel(res.mult);
@@ -387,17 +482,24 @@ const SCENE = (() => {
       || kind==='megabeam'&&(w.chestBeam||a.m.vis.body!=='humanoid')) return 'core';
     return 'hand';
   }
-  async function anim(kind,a,d,w,res,st,final) {
+  async function playSequence(kind,a,d,w,res,st,final) {
     if (skipAll) return;
     const profile = SPECTACLE.profile(kind,w), still = reducedMotion();
+    const sequence = BATTLE_DIRECTOR.compile(profile,{ final,finisher:!!w.finisher });
     const socket = attackSocket(kind,a,w);
     const pose = kind==='megabeam' && socket==='hand' ? 'aim' : profile.pose;
     const aim = center(d);
     const destination = res.hit ? aim : [aim[0]+a.dir*95,aim[1]-77];
-    const melee = profile.melee;
-    a.windup=true;
+    const dash = sequence.design.dash;
+    if (a.reactionMotion) {
+      a.ox = 0; a.oy = 0; a.tilt = 0;
+      a.reactionMotion = null;
+    }
+    const opts = {ox:a.ox,oy:a.oy};
+    activeShot = {a,d,start:now,sequence,gap:d.x-a.x,opts};
+    a.windup = true;
     setPose(a,pose,Math.min(110,profile.charge*.32));
-    if (melee && a.m.vis.body==='humanoid' && !['sword','axe','lance','drill'].includes(a.m.vis.weapon)) {
+    if (dash && profile.family!=='knuckle' && a.m.vis.body==='humanoid' && !['sword','axe','lance','drill'].includes(a.m.vis.weapon)) {
       a.opts.weapon = profile.family==='auger' ? 'drill' : 'saber';
     }
     if (profile.family==='repeat'||profile.family==='auger') a.opts.spin = 3;
@@ -405,46 +507,33 @@ const SCENE = (() => {
     const from = anchor(a,socket);
     sound('charge',profile,from);
     effect('charge',profile,from,destination);
-    await wait(profile.charge);
-    if (skipAll) return;
-    await wait(profile.hold);
-    a.windup=false;
-    const burst = profile.family==='salvo'?1:profile.burst;
-
-    for (let i=0; i<burst && !skipAll; i++) {
-      const last = i===burst-1;
-      const travel = profile.travel * (i>0&&profile.family==='repeat'?.72:1);
-      const muzzle = anchor(a,socket);
-      const finish = burst===1 ? destination : [destination[0],destination[1]+(i-(burst-1)/2)*12];
-      sound('release',profile,muzzle);
-      effect('travel',profile,muzzle,finish,travel+12);
-      if (melee) {
-        setPose(a,profile.family==='auger'?'punch':'swing',64);
-        if (i===0&&!still) {
+    const start = now;
+    try {
+      for (let i=0; i<sequence.strikes.length; i++) {
+        const strike = sequence.strikes[i];
+        await wait(Math.max(0,start+strike.at-now));
+        if (skipAll) return;
+        a.windup = false;
+        if (dash && !still && i===0) {
           afterimage(a);
           a.opts.thrust=1;
-          const gap=profile.family==='auger'?92:118, approach=d.x-a.dir*gap-a.x;
-          tween(a,{ox:approach,oy:d.fly?-19:0},travel*.89,'out');
+          setPose(a,['auger','knuckle'].includes(profile.family)?'punch':'swing',64);
         }
-      } else if (!still) {
-        if (profile.heavy) { zoomTarget=1.027; shake=Math.max(shake,5); }
-        const recoil=profile.heavy?24:profile.family==='repeat'?4:10;
-        a.ox = -a.dir*recoil;
-        tween(a,{ox:0},Math.min(180,travel),'out');
+        const muzzle = anchor(a,socket);
+        const finish = sequence.strikes.length===1 ? destination : [destination[0],destination[1]+(i-(sequence.strikes.length-1)/2)*12];
+        sound('release',profile,muzzle);
+        effect('travel',profile,muzzle,finish,strike.travel+12);
+        await wait(Math.max(0,start+strike.contact-now));
+        react(d,a,res,profile,st,strike.commit,res.hit?finish:aim);
       }
-      await wait(travel);
-      // Blade trains and gun bursts have several readable hit frames, but the
-      // exchange contributes exactly one damage commit in the final hit.
-      react(d,a,res,profile,st,final&&last,res.hit?finish:aim);
-      if (!last) await wait(profile.family==='repeat'?25:55);
+      await wait(Math.max(0,start+sequence.duration-now));
+    } finally {
+      activeShot = null;
+      a.ox = opts.ox; a.oy = opts.oy;
+      a.windup = false;
+      a.opts.thrust=0; a.opts.spin=1; a.opts.coreGlow=0; a.opts.weapon=null;
+      setPose(a,'idle',180);
     }
-    zoomTarget = 1;
-    a.opts.thrust=0; a.opts.spin=1; a.opts.coreGlow=0;
-    const recovery=final?Math.min(310,profile.impact*.31):158;
-    await wait(recovery);
-    if (melee&&!still) await tween(a,{ox:0,oy:0},180,'io');
-    a.opts.weapon=null;
-    setPose(a,'idle',180);
   }
 
   async function cutIn(a, w, partner) {
@@ -468,10 +557,11 @@ const SCENE = (() => {
     if (ev.w.finisher) {
       banner = null; await cutIn(a, ev.w, ev.comboPartner?actors.S:null);
       const seq = ev.w.seq || ['slash'];
-      for (let i = 0; i < seq.length; i++) await anim(seq[i], ev.comboPartner&&actors.S&&i%2&&i<seq.length-1?actors.S:a, d, ev.w, ev.res, st, i === seq.length - 1);
+      for (let i = 0; i < seq.length; i++) await playSequence(seq[i], ev.comboPartner&&actors.S&&i%2&&i<seq.length-1?actors.S:a, d, ev.w, ev.res, st, i === seq.length - 1);
     } else {
-      await anim(ev.w.anim, a, d, ev.w, ev.res, st, true);
+      await playSequence(ev.w.anim, a, d, ev.w, ev.res, st, true);
     }
+    if (skipAll) return;
     if (!ev.res.hit) { st.final = true; }
     d.hp = ev.hpAfter;
     banner = null;
@@ -490,41 +580,48 @@ const SCENE = (() => {
     }
     document.getElementById('battle3d').hidden = !use3D;
     const el = document.getElementById('battle'); el.hidden = false;
-    const restoreScore=typeof SFX.battle==='function'?SFX.battle(opts.left,opts.right,typeof G!=='undefined'?G.map?.ch:null):null;
-    running = true; skipAll = false; timeScale = SAVE.settings.anim === 'fast' ? 2 : 1; now = 0; fxNow = 0; last = 0;
-    SFX.battleRate?.(timeScale);
-    weaponTitle = null; hitstop = 0; shake = 0;
-    if (typeof BATTLE_PARTICLES!=='undefined') BATTLE_PARTICLES.reset();
-    parts.length = 0; fxs.length = 0; tweens.length = 0; waiters.length = 0; texts.length = 0; cut = null; banner = null; zoom = 1; zoomTarget = 1;
-    bgKey = opts.bg || 'sky'; bgOff = 0; if (use3D) R3D.battleBegin(bgKey, !!ASSETS.drawBattleBG(bgCtx, W, H, bgKey, 0));
-    actors = { L: makeActor(opts.left, 'L'), R: makeActor(opts.right, 'R') };
-    actors.L.hp = actors.L.dispHP = opts.left.hpStart; actors.R.hp = actors.R.dispHP = opts.right.hpStart;
-    // intro slide
-    actors.L.ox = reducedMotion() ? 0 : -500; actors.R.ox = reducedMotion() ? 0 : 500;
-    raf = requestAnimationFrame(frame);
-    SFX.play('whoosh');
-    await Promise.all([tween(actors.L, { ox: 0 }, 450, 'out'), tween(actors.R, { ox: 0 }, 450, 'out')]);
-    await wait(110);
-    if(opts.intercept){const {side,target}=opts.intercept,guard=actors[side],protectedActor=makeActor(target,side);protectedActor.hp=protectedActor.dispHP=target.hp;actors[side]=protectedActor;actors.S=guard;guard.ox=-guard.dir*550;SFX.play('barrier');popText(guard.x,200,'SUPPORT DEFEND','#92d7ff',30,1300,{vy:0});await Promise.all([tween(protectedActor,{ox:-protectedActor.dir*100,alpha:.25},260),tween(guard,{ox:0},300)]);actors[side]=guard;actors.S=null;}
-    for (const ev of opts.events) {
-      let a = actors[ev.by]; const d = actors[ev.by === 'L' ? 'R' : 'L'];
-      if (skipAll || !a.visible || !d.visible) break;
-      if(ev.comboPartner){const partner=makeActor(ev.comboPartner,ev.by);partner.x=a.x-a.dir*120;partner.ox=-a.dir*500;actors.S=partner;await tween(partner,{ox:0},300);popText(a.x,200,'COMBINATION ATTACK','#ffd166',30,1400,{vy:0});await doAttack(a,d,ev);await tween(partner,{ox:-a.dir*500},250);actors.S=null;
-      } else if (ev.support) { // support attacker slides in
-        const s = makeActor(ev.support, ev.by); s.ox = a.dir * -600; s.hp = s.dispHP = ev.support.hp; actors.S = s;
-        tween(a, { ox: a.dir * -500, alpha: 0 }, 300, 'in'); await tween(s, { ox: 0 }, 350, 'out');
-        popText(s.x, 200, 'SUPPORT ATTACK', '#7dffb0', 28, 1200, { vy: 0 });
-        await doAttack(s, d, ev);
-        await tween(s, { ox: a.dir * -600 }, 300, 'in'); actors.S = null; await tween(a, { ox: 0, alpha: 1 }, 300, 'out');
-      } else {
-        await doAttack(a, d, ev);
+    let restoreScore;
+    try {
+      restoreScore=typeof SFX.battle==='function'?SFX.battle(opts.left,opts.right,typeof G!=='undefined'?G.map?.ch:null):null;
+      frameError = null;
+      running = true; skipAll = false; timeScale = SAVE.settings.anim === 'fast' ? 2 : 1; now = 0; fxNow = 0; last = 0;
+      SFX.battleRate?.(timeScale);
+      weaponTitle = null; hitstop = 0; shake = 0;
+      if (typeof BATTLE_PARTICLES!=='undefined') BATTLE_PARTICLES.reset();
+      parts.length = 0; fxs.length = 0; tweens.length = 0; waiters.length = 0; texts.length = 0; cut = null; banner = null; activeShot = null; lastShock = -Infinity; visualClock = 0;
+      bgKey = opts.bg || 'sky'; bgOff = 0; if (use3D) R3D.battleBegin(bgKey, !!ASSETS.drawBattleBG(bgCtx, W, H, bgKey, 0));
+      actors = { L: makeActor(opts.left, 'L'), R: makeActor(opts.right, 'R') };
+      actors.L.hp = actors.L.ghostHP = actors.L.dispHP = opts.left.hpStart; actors.R.hp = actors.R.ghostHP = actors.R.dispHP = opts.right.hpStart;
+      // intro slide
+      actors.L.ox = reducedMotion() ? 0 : -500; actors.R.ox = reducedMotion() ? 0 : 500;
+      raf = requestAnimationFrame(frame);
+      SFX.play('whoosh');
+      await Promise.all([tween(actors.L, { ox: 0 }, 220, 'out'), tween(actors.R, { ox: 0 }, 220, 'out')]);
+      await wait(110);
+      if(opts.intercept){const {side,target}=opts.intercept,guard=actors[side],protectedActor=makeActor(target,side);protectedActor.hp=protectedActor.ghostHP=protectedActor.dispHP=target.hp;actors[side]=protectedActor;actors.S=guard;guard.ox=-guard.dir*550;SFX.play('barrier');popText(guard.x,200,'SUPPORT DEFEND','#92d7ff',30,1300,{vy:0});await Promise.all([tween(protectedActor,{ox:-protectedActor.dir*100,alpha:.25},260),tween(guard,{ox:0},300)]);actors[side]=guard;actors.S=null;}
+      for (const ev of opts.events) {
+        let a = actors[ev.by]; const d = actors[ev.by === 'L' ? 'R' : 'L'];
+        if (skipAll || !a.visible || !d.visible) break;
+        if(ev.comboPartner){const partner=makeActor(ev.comboPartner,ev.by);partner.x=a.x-a.dir*120;partner.ox=-a.dir*500;actors.S=partner;await tween(partner,{ox:0},300);popText(a.x,200,'COMBINATION ATTACK','#ffd166',30,1400,{vy:0});await doAttack(a,d,ev);await tween(partner,{ox:-a.dir*500},250);actors.S=null;
+        } else if (ev.support) { // support attacker slides in
+          const s = makeActor(ev.support, ev.by); s.ox = a.dir * -600; s.hp = s.ghostHP = s.dispHP = ev.support.hp; actors.S = s;
+          tween(a, { ox: a.dir * -500, alpha: 0 }, 300, 'in'); await tween(s, { ox: 0 }, 350, 'out');
+          popText(s.x, 200, 'SUPPORT ATTACK', '#7dffb0', 28, 1200, { vy: 0 });
+          await doAttack(s, d, ev);
+          await tween(s, { ox: a.dir * -600 }, 300, 'in'); actors.S = null; await tween(a, { ox: 0, alpha: 1 }, 300, 'out');
+        } else {
+          await doAttack(a, d, ev);
+        }
+        await wait(150);
       }
-      await wait(150);
+      await wait(400);
+      if (frameError) throw frameError;
+    } finally {
+      running = false;
+      cancelAnimationFrame(raf);
+      el.hidden = true;
+      restoreScore?.();
     }
-    await wait(400);
-    running = false; cancelAnimationFrame(raf);
-    el.hidden = true;
-    if(restoreScore)restoreScore();
   }
   return { play, init,skip,fastForward:()=>{if(running){timeScale=timeScale===1?3:1;SFX.battleRate?.(timeScale)}} };
 })();

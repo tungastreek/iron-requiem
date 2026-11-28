@@ -2,7 +2,7 @@
 'use strict';
 const BATTLE_VFX = (() => {
   const W = 1280, H = 720, DEPTH_W = 960, DEPTH_H = 540, POOL = 32;
-  const PAPER = '#fff0cf', DARK = '#191625';
+  const DARK = '#191625';
   const extent = (c,lo,hi) => Math.max(lo,Math.min(hi,c));
   const smooth = t => t*t*(3-2*t);
   const travelFamilies = new Set(['bolt','repeat','beam','lance','rail','tether','fork']);
@@ -16,7 +16,7 @@ const BATTLE_VFX = (() => {
   // Coordinates use battle pixels and a camera-facing depth axis.
   function layout(emit,phase,p,k,x,y,tx,ty,ground) {
     if (![k,x,y,tx,ty,p.power].every(Number.isFinite) || k<0 || k>=1 || p.power<=0) return;
-    const family = p.family, tone = p.ink || '#b8def1', mass = extent(p.power,.35,1.75);
+    const family = p.family, tone = p.ink || '#b8def1', core = p.core || '#f0f9ff', mass = extent(p.power,.35,1.75);
     const dx = tx-x, dy = ty-y, angle = Math.atan2(-dy,dx);
     const fade = 1-k, sprint = smooth(k), snap = 1-(1-k)**8;
     const scatter = i => ((i*313+(p.seed||0)%997+997)%997)/997;
@@ -45,7 +45,7 @@ const BATTLE_VFX = (() => {
         emit('chip',x+Math.cos(a)*r,y+Math.sin(a)*r*.64,((i%3)-1)*36,
           6+5*k,2+4*k,4,a,k*3,tone,charge,1.65);
       }
-      ball(x,y,38,7+radius*.23,charge,2.75,large?PAPER:tone);
+      ball(x,y,38,7+radius*.23,charge,2.75,large?core:tone);
       return;
     }
     if (phase==='travel') {
@@ -56,7 +56,7 @@ const BATTLE_VFX = (() => {
         const tail = family==='rail' ? Math.max(0,lead-.56-k*.16) : 0;
         const ax=x+dx*tail, ay=y+dy*tail;
         segment(ax,ay,px,py,width*1.95,26,1.48,.69*fade,tone);
-        segment(ax,ay,px,py,width,36,3.9,.96*fade,PAPER);
+        segment(ax,ay,px,py,width,36,3.9,.96*fade,core);
         if (family==='rail') {
           for(let i=1;i<=4;i++) {
             const u = i*.16;
@@ -100,7 +100,7 @@ const BATTLE_VFX = (() => {
         emit(family==='auger'?'drill':'blade',px,py,42,radius,radius,radius,
           angle+(family==='crosscut'?-1.05:0)+k*1.2,.42+k*.78,tone,fade*.94,2.15);
         if (family==='crosscut') emit('blade',px+dx*.035,py,54,radius*.71,radius*.71,radius*.71,
-          angle-1.63-k,.8,PAPER,fade*.82,2.85);
+          angle-1.63-k,.8,core,fade*.82,2.85);
         return;
       }
       if (family==='chorus' || family==='scan' || family==='crest' || family==='bloom') {
@@ -129,14 +129,14 @@ const BATTLE_VFX = (() => {
     const size = (24+97*snap)*mass;
     if (family==='shield') {
       emit('dome',x,y,52,size*1.36,size*1.36,size*1.36,angle+.12,1.11,tone,fade*.76,1.65);
-      emit('dome',x,y,35,size*1.16,size*1.16,size*1.16,angle+.22,1.13,PAPER,fade*fade*.52,2.5);
+      emit('dome',x,y,35,size*1.16,size*1.16,size*1.16,angle+.22,1.13,core,fade*fade*.52,2.5);
     } else if (family==='singularity' || family==='null') {
       ball(x,y,44,size*.50,Math.sqrt(fade),0,DARK);
       emit('disk',x,y,32,size*1.09,size*1.09,size*1.09,.34+k*.8,.96+k*3,tone,fade,2.9);
       emit('disk',x,y,-14,size*1.52,size*1.52,size*1.52,-.42,1.19+k*3,tone,fade*.50,2.4);
     } else if (family==='edge' || family==='crosscut' || family==='auger') {
       emit('blade',x,y,51,size*1.44,size*1.44,size*1.44,angle+.52+k,.7,tone,fade,2.6);
-      emit('blade',x,y,60,size*.81,size*.81,size*.81,angle-1.12-k*.5,.45,PAPER,fade*fade,3.1);
+      emit('blade',x,y,60,size*.81,size*.81,size*.81,angle-1.12-k*.5,.45,core,fade*fade,3.1);
     } else if (family==='chorus' || family==='bloom' || family==='scan') {
       for(let i=0;i<6;i++) {
         const a = i*Math.PI/3+k;
@@ -146,10 +146,10 @@ const BATTLE_VFX = (() => {
       }
     } else if (family==='rail' || family==='lance' || family==='beam') {
       const flare=Math.sin(Math.PI*extent(k*3,0,1));
-      segment(x-size*.9,y+size*.21,x+size*.75,y-size*.2,(5+12*flare)*mass,45,3.1,fade*.92,PAPER);
+      segment(x-size*.9,y+size*.21,x+size*.75,y-size*.2,(5+12*flare)*mass,45,3.1,fade*.92,core);
       emit('disk',x,y,22,size*.75,size*.75,size*.75,angle,1.1+k*.53,tone,fade*.67,2.02);
     } else {
-      ball(x,y,45,size*.42,fade*fade,3.45, family==='plasma' ? tone : PAPER);
+      ball(x,y,45,size*.42,fade*fade,3.45, family==='plasma' ? tone : core);
       emit('dome',x,y+9,29,size*.90,size*.90,size*.90,angle,1.4,tone,fade*.72,1.8);
     }
     for (let i=0;i<(p.heavy?8:5);i++) {
@@ -194,7 +194,7 @@ const BATTLE_VFX = (() => {
     }`;
   const meshFragment = `
     varying vec3 vNormal; varying vec2 vUV;
-    uniform sampler2D uDepth; uniform vec2 uResolution; uniform vec3 uInk;
+    uniform sampler2D uDepth; uniform vec2 uResolution; uniform vec3 uInk, uRim;
     uniform float uCoverage, uHeat, uSmoke;
     void main() {
       float opaqueDepth = texture2D(uDepth,gl_FragCoord.xy/uResolution).r;
@@ -204,7 +204,9 @@ const BATTLE_VFX = (() => {
       float front = abs(vNormal.z);
       float lit = .34+.66*max(.0,dot(normalize(vNormal+vec3(.0001)),vec3(.36,.58,.73)));
       float glow = uHeat*(.50+.50*front);
-      vec3 tone = uInk*(lit+glow)+vec3(.6,.35,.19)*glow*edge*.48;
+      float silhouette = smoothstep(.12,.69,front);
+      vec3 tone = mix(uRim*(.5+lit), uInk*(lit+glow), silhouette);
+      tone += uInk*glow*edge*.24;
       float alpha = uCoverage*mix(1.0,smoothstep(0.0,14.0,separation)*pow(max(.0001,front),1.85),uSmoke);
       gl_FragColor = vec4(tone,alpha);
     }`;
@@ -274,7 +276,7 @@ const BATTLE_VFX = (() => {
           vertexShader:meshVertex,fragmentShader:meshFragment,side:THREE.DoubleSide,
           transparent:true,depthWrite:true,uniforms:{
             uDepth:{value:depth.depthTexture},uResolution:{value:new THREE.Vector2(DEPTH_W,DEPTH_H)},
-            uInk:{value:new THREE.Color()},uCoverage:{value:0},uHeat:{value:0},uSmoke:{value:0}
+            uInk:{value:new THREE.Color()},uRim:{value:new THREE.Color()},uCoverage:{value:0},uHeat:{value:0},uSmoke:{value:0}
           },
         });
         const mesh=new THREE.Mesh(shapes.gem,material); mesh.frustumCulled=false; mesh.visible=false;
@@ -324,6 +326,7 @@ const BATTLE_VFX = (() => {
   function place(mesh,x,y,z) {
     mesh.position.set((x-W*.5)*zoom+shakeX,(H*.5-y)*zoom-shakeY,z);
   }
+  let activeRim = DARK;
   function emit(kind,x,y,z,w,h,d,turn,tilt,ink,opacity,heat) {
     if (count>=POOL || opacity<.025 || w<.01 || h<.01 || d<.01) return;
     const mesh=meshes[count++];
@@ -332,12 +335,13 @@ const BATTLE_VFX = (() => {
     mesh.scale.set(w*zoom,h*zoom,d*zoom);
     mesh.rotation.set(tilt,kind==='chip'?.52:0,turn,'ZYX');
     const u=mesh.material.uniforms;
-    u.uInk.value.set(ink); u.uHeat.value=heat; u.uCoverage.value=extent(opacity,0,1); u.uSmoke.value=kind==='smoke'?1:0;
+    u.uInk.value.set(ink); u.uRim.value.set(activeRim); u.uHeat.value=heat; u.uCoverage.value=extent(opacity,0,1); u.uSmoke.value=kind==='smoke'?1:0;
     mesh.material.depthWrite=kind!=='smoke';
     mesh.visible=true;
   }
   function queue(phase,p,k,from,to,ground) {
     if (!using || !init()) return false;
+    activeRim = p.rim || DARK;
     layout(emit,phase,p,k,from[0],from[1],to[0],to[1],ground);
     if (phase==='impact' && (p.heavy || p.family==='singularity' || p.family==='rail')) {
       const shock=(p.family==='singularity'?.42:.29)*(1-k)**3;
@@ -359,7 +363,9 @@ const BATTLE_VFX = (() => {
         if (!a?.visible || a.alpha<.5 || !ink?.frame) continue;
         const {mesh,tex}=proxies[actorCount++];
         if(tex.image!==ink.frame) { tex.image=ink.frame; tex.needsUpdate=true; }
-        place(mesh,a.x+a.ox,a.y+a.oy+ink.centerY,0);
+        const tilt = ink.tilt || 0;
+        place(mesh,a.x+a.ox-Math.sin(tilt)*ink.centerY,a.y+a.oy+Math.cos(tilt)*ink.centerY,0);
+        mesh.rotation.z = -tilt;
         mesh.scale.set(ink.width*zoom*ink.flip,ink.height*zoom,1);
         mesh.visible=true;
       }

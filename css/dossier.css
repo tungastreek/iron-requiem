@@ -1,4 +1,4 @@
-/* Halcyon command surfaces share the painted campaign's warm ivory and cool shadows. */
+/* Printed dossiers sit inside the Halcyon command interface. */
 :root {
   --bg:#141b25;
   --panel:#1e2732f5;
@@ -84,18 +84,9 @@ button, input, select { accent-color:var(--cyan); }
   text-shadow:0 5px 21px #060a11bf;
   -webkit-text-stroke:0;
 }
-.logo-a { font-size:1.21em; position:relative; }
-.logo-a::after {
-  content:"";
-  position:absolute;
-  top:.06em;
-  left:calc(100% + 16px);
-  width:.27em;
-  height:.13em;
-  background:var(--signal);
-  clip-path:polygon(25% 0,100% 0,75% 100%,0 100%);
-}
-.logo-b { font-size:1em; }
+.requiemMark { width:clamp(44px,7vw,76px); margin-block-end:clamp(4px,1.5vh,16px); filter:drop-shadow(0 4px 15px #001323aa); }
+.logo-a { font-size:1.21em; color:#e7f7ff; }
+.logo-b { font-size:1em; color:#c4e9ef; }
 .tagline {
   max-width:44ch;
   margin:21px 0 29px;
@@ -121,8 +112,8 @@ button, input, select { accent-color:var(--cyan); }
   font-weight:800;
   background:#1a2532ed;
 }
-.tmenu .titleCampaign .primary { background:var(--frame); }
-.tmenu .titleCampaign .primary:hover:not([disabled]) { background:#fff4d8; }
+.tmenu .titleCampaign .primary { background:#bceefa; border-color:#92def0; color:#0b2935; }
+.tmenu .titleCampaign .primary:hover:not([disabled]) { background:#e1faff; }
 .titleCampaign .btn span { font-size:1.12em; }
 .tmenu .titleUtilities .btn {
   background:#0e1723bb;
@@ -449,3 +440,14 @@ button, input, select { accent-color:var(--cyan); }
   .port { transition:none; }
   .port.enter, .dlg .next { animation:none; }
 }
+
+
+/* Command displays frame the decision with cool edges. Paper is kept for briefings. */
+#forecast, #wpnPanel, #actMenu, #modal .dialog, #setup .setupOptions .pick {
+  background-color:#142331f2;
+  border-color:#588e9c;
+}
+#forecast .recoilRisk, #wpnPanel .recoilRisk { color:#ffb966; }
+#forecast .fportrait, .crewFace, .pilotThumbnail { border-color:#6aa4b4; }
+#title .tagline { color:#d1e6ee; }
+@media (prefers-reduced-motion: reduce) { #title .requiemMark { filter:none; } }

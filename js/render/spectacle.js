@@ -2,7 +2,7 @@
 // three stages can be scrubbed in the lab without advancing the battle clock.
 'use strict';
 const SPECTACLE = (() => {
-  const PAPER = '#fff0d1', INK = '#111727', RUST = '#ff7249';
+  const PAPER = '#f0f9ff', INK = '#111727', RUST = '#ff7249';
   const specs = {
     rifle:       ['bolt',        210, 205,  600,  8, 'aim'],
     vulcan:      ['repeat',      160, 185,  510,  9, 'aim'],
@@ -43,7 +43,16 @@ const SPECTACLE = (() => {
     rail:'#eed3a2', fork:'#fce17b', tether:'#d4d5cb', scan:'#84dccf', shield:'#a0c8ef',
     bloom:'#cce490', null:'#c0b2e2', crest:'#e5bca5',
   };
-  const colorByType = {BEAM:'#6ce5df', PLAS:'#ff754a', GRAV:'#c1a3ff', SPIR:'#9feab9'};
+  const typePalette = {
+    KIN:['#2a1c0e','#ffb347','#fff4d6'],
+    BEAM:['#04263a','#2fd9ff','#eaffff'],
+    PLAS:['#3a0a00','#ff5a1f','#fff1b0'],
+    BLADE:['#151a2e','#9fb4ff','#ffffff'],
+    EXPL:['#2b1100','#ffcc33','#fffbe6'],
+    GRAV:['#12002a','#9b5cff','#f1e6ff'],
+    SPIR:['#00261a','#4dffa6','#f0fff7'],
+    VOID:['#000000','#3b0f4f','#ff4dd2'],
+  };
   const knownFamilies = new Set(Object.keys(names));
   const clamp = k => Math.max(0, Math.min(1, k));
   const out = k => 1-(1-clamp(k))**3;
@@ -56,11 +65,11 @@ const SPECTACLE = (() => {
     const [family,charge,travel,impact,count,pose] = specs[kind] || specs.rifle;
     const seed = hash(weapon.name || kind || 'rifle');
     const mass = weapon.combo || weapon.finisher || weapon.big ? 1.25 : weapon.pow >= 4200 ? 1.12 : weapon.pow >= 2600 ? 1 : .77;
-    const ink = colorByType[weapon.type] || inks[family];
+    const [rim, ink, core] = typePalette[family === 'null' ? 'VOID' : weapon.type] || [INK, inks[family], PAPER];
     const burst = family==='repeat' ? 6 : family==='salvo' ? (weapon.big ? 8 : 5)
       : family==='crosscut' ? 3 : family==='bolt' ? (weapon.type==='BEAM' ? 2 : 3) : 1;
     return {
-      family, label:names[family], charge, travel, impact, count, power:mass, pose, ink,
+      family, label:names[family], charge, travel, impact, count, power:mass, pose, rim, ink, core,
       seed, burst, heavy:mass>=1.2, energy:weapon.type==='BEAM', type:weapon.type,
       melee:['edge','crosscut','auger'].includes(family), hold:mass>=1.2 ? 90 : family==='rail' ? 65 : 36,
     };

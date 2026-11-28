@@ -140,7 +140,7 @@ const GAME = (() => {
     const ctx = c.getContext('2d');
     if (!ctx) return;
     const t = performance.now() / 1000;
-    const ka = ASSETS.title();
+    const ka = ASSETS.title(H > W * 1.1);
     if (ka) { const s0 = Math.max(W / ka.width, H / ka.height) * 1.03; ctx.drawImage(ka, (W - ka.width * s0) / 2 + Math.sin(t * 0.1) * 8, (H - ka.height * s0) / 2, ka.width * s0, ka.height * s0); }
     else ART.drawBG(ctx, W, H, 'space', t, t * 20);
     if (!titleViewer && !ka) { const s = Math.min(W, H) / 230; ctx.save(); ctx.translate(W * 0.68, H * 0.95 + Math.sin(t) * 6); ctx.scale(-s, s); ART.drawMech(ctx, MECHS.alteonz.vis, { t, pose: ART.POSES.idle, wingScale: 1.4 }); ctx.restore(); }

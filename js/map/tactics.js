@@ -475,27 +475,38 @@ const MAP = (() => {
   }
   function drawUnit(u, t) {
     let x = u.x, y = u.y;
-    if (u.anim) { const k = Math.min(u.anim.path.length - 1e-6, (performance.now() - u.anim.t0) / 110); const i = Math.floor(k), f = k - i; const a = u.anim.path[i], b = u.anim.path[Math.min(i + 1, u.anim.path.length - 1)]; x = a[0] + (b[0] - a[0]) * f; y = a[1] + (b[1] - a[1]) * f; }
-    const [cx,cy] = center(x,y), px = cx-T/2, py = raised ? cy-T*.82 : cy-T/2; const done = u.team === 'player' && u.acted;
-    if(typeof ENEMIES!=='undefined')ENEMIES.badge(ctx,u,px+T/2,py+T*.6,T);
-    const col = u.team === 'player' ? '#3fd6ff' : u.team === 'ally' ? '#7dffb0' : '#ff4d6d';
-    if (raised) {
-      ctx.fillStyle = '#01030c70';
-      ctx.beginPath(); ctx.ellipse(cx+2,cy+3,T*.38,T*.16,0,0,7); ctx.fill();
-    }
-    // base ring
-    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = ART.rgba(col, done ? 0.25 : 0.7); ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px + T / 2, py + T * 0.82, T * 0.38, T * 0.14, 0, 0, 7); ctx.stroke(); ctx.restore();
-    if (u.boss) { ctx.fillStyle = '#ffd166'; ctx.font = `${Math.floor(T * 0.28)}px sans-serif`; ctx.textAlign = 'left'; ctx.fillText('♛', px + 1, py + T * 0.28); }
-    const spr = ASSETS.mapIcon(u.mech, Math.round(T), u.team === 'enemy', Math.floor(t * 2.5 + u.uid * 0.37) % 2) || (R3D.ok ? R3D.mapSprite : ART.mapSprite)(u.mech, Math.round(T), u.team === 'enemy');
-    const bob = (typeof QUALITY !== 'undefined' && QUALITY.reducedMotion ? 0 : Math.sin(t * 2.4 + u.uid)) * (CB.mstats(u).fly ? 2.5 : 0.8);
-    ctx.globalAlpha = done ? 0.5 : 1;
-    if (u.flash && performance.now() - u.flash < 200) ctx.filter = 'brightness(3)';
-    ctx.drawImage(spr, px + T / 2 - T, py + T - T * 1.55 + bob, T * 2, T * 2);
-    ctx.filter = 'none'; ctx.globalAlpha = 1;
-    // hp bar
+    const now = performance.now(), elapsed = u.anim ? now - u.anim.t0 : 0;
+    if (u.anim) { const k = Math.min(u.anim.path.length - 1e-6, elapsed / 110); const i = Math.floor(k), f = k - i; const a = u.anim.path[i], b = u.anim.path[Math.min(i + 1, u.anim.path.length - 1)]; x = a[0] + (b[0] - a[0]) * f; y = a[1] + (b[1] - a[1]) * f; }
+    const [cx,cy] = center(x,y), px = cx-T/2, py = raised ? cy-T*.82 : cy-T/2;
+    const done = u.team === 'player' && u.acted;
+    const selected = u === ui.sel || u === ui.target;
+    const hovered = hover?.x === u.x && hover.y === u.y;
+    const still = typeof QUALITY !== 'undefined' && QUALITY.reducedMotion;
+    const flash = u.flash && now - u.flash < 200;
     const ms = CB.mstats(u), f = Math.max(0, u.hp / ms.hp);
-    ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(px + T * 0.12, py + T - 6, T * 0.76, 4);
-    ctx.fillStyle = f < 0.3 ? '#ff4d6d' : f < 0.6 ? '#ffc04d' : col; ctx.fillRect(px + T * 0.12, py + T - 6, T * 0.76 * f, 4);
+    const avatars = typeof MAP_UNITS !== 'undefined' ? MAP_UNITS : null;
+    const baseY = py + T * .82, col = avatars?.teamColors[u.team] || '#ff94ae';
+    if(typeof ENEMIES!=='undefined')ENEMIES.badge(ctx,u,px+T/2,py+T*.6,T);
+    avatars?.base(ctx, u, cx, baseY, T, done, selected, raised);
+    if (u.boss) { ctx.fillStyle = '#ffd166'; ctx.font = `${Math.floor(T * 0.28)}px sans-serif`; ctx.textAlign = 'left'; ctx.fillText('♛', px + 1, py + T * 0.28); }
+    const painted = avatars?.draw(ctx, u, cx, baseY, T, t, {
+      done, hovered, flash, elapsed, still, hp:f, attacking:u === ui.sel && ui.mode === 'target',
+    });
+    if (!painted) {
+      const frame = still ? 0 : Math.floor(t * 2.5 + u.uid * .37) % 2;
+      const spr = ASSETS.mapIcon(u.mech, Math.round(T), u.team === 'enemy', frame) || (R3D.ok ? R3D.mapSprite : ART.mapSprite)(u.mech, Math.round(T), u.team === 'enemy');
+      const bob = still ? 0 : Math.sin(t * 2.4 + u.uid) * (ms.fly ? 2.5 : .8);
+      ctx.save();
+      if (done) ctx.filter = 'saturate(35%) brightness(.79)';
+      ctx.drawImage(spr, cx - T, py - T * .55 + bob - (hovered ? T * .10 : 0), T * 2, T * 2);
+      ctx.restore();
+    }
+    if (hovered || selected || u.team === 'enemy' && ui.atkRange?.has(u.x + ',' + u.y)) {
+      const y = baseY + T * .14;
+      ctx.fillStyle = '#080f1b'; ctx.fillRect(px + T * .12, y, T * .76, 4);
+      ctx.fillStyle = f < .3 ? '#ff4d6d' : f < .6 ? '#ffc04d' : col;
+      ctx.fillRect(px + T * .12, y, T * .76 * f, 4);
+    }
     if (u.escortPath) {
       const size = Math.max(13, Math.floor(T * .26)), x = px + 2, y = py + 2;
       ctx.fillStyle = '#091c15'; ctx.fillRect(x, y, size, size);
@@ -867,9 +878,16 @@ const MAP = (() => {
     if (SAVE.settings.anim !== 'off') {
       const sideA = a === leftU ? 'L' : 'R', sideD = sideA === 'L' ? 'R' : 'L';
       leftU.hpStart = leftU === a ? hp0.a : hp0.d; rightU.hpStart = rightU === a ? hp0.a : hp0.d;
-      document.getElementById('mapScreen').classList.add('dim');
-      await SCENE.play({ left: leftU, right: rightU, bg: st.ch.bg, intercept:intercept?{side:sideD,target:intercept.target,guard:intercept.guard}:null, events: events.map(e => ({ by: e.by === 'A' ? sideA : sideD, w: e.w, res: e.res, mode: e.mode, hpAfter: e.hpAfter, support: e.support, comboPartner:e.comboPartner })) });
-      document.getElementById('mapScreen').classList.remove('dim');
+      const screen = document.getElementById('mapScreen');
+      screen.classList.add('dim');
+      try {
+        await SCENE.play({ left: leftU, right: rightU, bg: st.ch.bg, intercept:intercept?{side:sideD,target:intercept.target,guard:intercept.guard}:null, events: events.map(e => ({ by: e.by === 'A' ? sideA : sideD, w: e.w, res: e.res, mode: e.mode, hpAfter: e.hpAfter, support: e.support, comboPartner:e.comboPartner })) });
+      } catch (error) {
+        console.error('Battle presentation interrupted', error);
+        UI.toast('Animation interrupted. Combat results applied.');
+      } finally {
+        screen.classList.remove('dim');
+      }
     } else {
       for (const e of events) { const tgt = e.by === 'A' ? d : a; floater(tgt.x, tgt.y, e.res.hit ? String(e.res.dmg) : 'MISS', e.res.hit ? (e.res.crit ? '#ffd166' : '#fff') : '#9fd8ff', 18); await sleep(350); }
     }
