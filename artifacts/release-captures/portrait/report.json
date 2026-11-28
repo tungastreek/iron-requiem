@@ -1,0 +1,49 @@
+{
+  "profile": "portrait",
+  "width": 390,
+  "height": 844,
+  "metrics": {
+    "lumaBins": 29,
+    "edgeDensity": 0.139,
+    "luminanceStdDev": 43.53
+  },
+  "stats": {
+    "quality": {
+      "requested": "low",
+      "active": "low",
+      "reason": "player setting",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Max, Unspecified Version)",
+      "frameTimes": {
+        "map": {
+          "samples": 120,
+          "meanMS": 16.65,
+          "fps": 60
+        },
+        "battle": {
+          "samples": 0,
+          "meanMS": 0,
+          "fps": null
+        }
+      }
+    },
+    "board": {
+      "frame": 1,
+      "calls": 7,
+      "triangles": 1774,
+      "points": 0,
+      "lines": 0,
+      "geometries": 7,
+      "textures": 1,
+      "pixelRatio": 1
+    }
+  },
+  "verified": [
+    "deployed Gigas",
+    "moved via real input",
+    "activated and spent Anchor Stance",
+    "prevented undo after commitment",
+    "toggled threat",
+    "retried after fixture defeat"
+  ],
+  "errors": []
+}

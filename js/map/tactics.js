@@ -262,7 +262,7 @@ const MAP = (() => {
   }
   function foeOf(a, b) { return (a.team === 'enemy') !== (b.team === 'enemy'); }
   function reach(u, mv) {
-    mv = mv != null ? mv : CB.mstats(u).move + (u.buf.accel ? 3 : 0) + CB.classAura(u,'moveAura',1);
+    mv = mv != null ? mv : CB.mstats(u).move + (Number(u.buf.accel) || 0) + CB.classAura(u,'moveAura',1);
     const zones = st.units.filter(o => o.hp > 0 && foeOf(o,u) && CB.classFx(o).zone);
     const dist = { [u.x + ',' + u.y]: 0 }, prev = {}; const q = [[u.x, u.y, 0]];
     while (q.length) {
@@ -280,7 +280,27 @@ const MAP = (() => {
   }
   function pathTo(r, u, x, y) { const out = []; let k = x + ',' + y; while (k && k !== u.x + ',' + u.y) { out.unshift(k.split(',').map(Number)); k = r.prev[k]; } return out; }
   function rangeTiles(cx, cy, rmin, rmax) { const s = new Set(); for (let y = 0; y < st.h; y++) for (let x = 0; x < st.w; x++) { const d = Math.abs(x - cx) + Math.abs(y - cy); if (d >= rmin && d <= rmax) s.add(x + ',' + y); } return s; }
-  function maxRange(u, moved) { let r = 0; for (const w of CB.weapons(u)) { if (moved && !w.post) continue; if (CB.usable(u, w, null, moved) && CB.usable(u, w, null, moved) !== 'range') continue; r = Math.max(r, w.rmax); } return r; }
+  function threatFrom(unit, moves) {
+    const attacks = CB.weapons(unit);
+    const tiles = new Set();
+    for (const key of moves.tiles) {
+      const [x,y] = key.split(',').map(Number);
+      const moved = x !== unit.x || y !== unit.y;
+      const steps = moved ? pathTo(moves,unit,x,y).length : 0;
+      const limit = CB.classFx(unit).moveLimit;
+      if (moved && limit && steps > limit) continue;
+      for (const w of attacks) {
+        if (CB.usable(unit,w,null,false)) continue;
+        const {min,max} = CB.weaponRange(w,moved);
+        for (const tile of rangeTiles(x,y,min,max)) tiles.add(tile);
+      }
+    }
+    return tiles;
+  }
+  function threatMoves(unit) {
+    const pinned = unit.hold && (unit.hold >= 99 || st.turn <= unit.hold);
+    return pinned ? { tiles:new Set([unit.x+','+unit.y]), prev:{} } : reach(unit);
+  }
   function revealed(x,y) {
     if (!st.fog) return true;
     return st.units.some(u=>{
@@ -295,13 +315,7 @@ const MAP = (() => {
     intent = [];
     for (const e of st.units) {
       if (e.hp<=0 || e.team!=='enemy' || !revealed(e.x,e.y)) continue;
-      const holding = e.hold && st.turn<=e.hold;
-      const destinations = holding ? new Set([e.x+','+e.y]) : reach(e).tiles;
-      const max = Math.max(...CB.weapons(e).map(w=>w.rmax));
-      for (const key of destinations) {
-        const [x,y] = key.split(',').map(Number);
-        rangeTiles(x,y,1,max).forEach(tile=>reachables.add(tile));
-      }
+      for (const tile of threatFrom(e,threatMoves(e))) reachables.add(tile);
       const threats = st.units.flatMap(u=>{
         if (u.hp<=0 || !foeOf(e,u)) return [];
         const w = CB.bestWeapon(e,u,false,false);
@@ -358,17 +372,17 @@ const MAP = (() => {
       }
     }
     if (threatOn && threatSet) threatSet.forEach(k=>{
-      const [x,y] = k.split(',').map(Number); gridMark(x,y,'#fa354726');
+      const [x,y] = k.split(',').map(Number); gridMark(x,y,'#c646353b','#68262356');
     });
     if (st.fog) for (let y=0;y<st.h;y++) for (let x=0;x<st.w;x++) {
       if (!revealed(x,y)) gridMark(x,y,'#090c25a6');
     }
     drawObjectiveMarkers(t);
     if (ui.range) ui.range.tiles.forEach(k=>{
-      const [x,y] = k.split(',').map(Number); gridMark(x,y,`rgba(10,207,255,${.08 + pulse*.27})`,'#83efff91');
+      const [x,y] = k.split(',').map(Number); gridMark(x,y,`rgba(38,122,140,${.11 + pulse*.30})`,'#275968bd');
     });
     if (ui.atkRange) ui.atkRange.forEach(k=>{
-      const [x,y] = k.split(',').map(Number); gridMark(x,y,`rgba(255,62,99,${.06 + pulse*.22})`,null,ui.mode==='target');
+      const [x,y] = k.split(',').map(Number); gridMark(x,y,`rgba(170,46,40,${.10 + pulse*.35})`,'#852820a0',ui.mode==='target');
     });
     if (threatOn && ui.mode==='idle') for (const {enemy,target} of intent) {
       if (enemy.hp>0 && target.hp>0 && revealed(enemy.x,enemy.y)) link(enemy,target,'#ffad899a',[4,6]);
@@ -518,7 +532,7 @@ const MAP = (() => {
         }
       }
     }
-    return new Promise(res => { u.anim = { path: [[u.x, u.y], ...path], t0: performance.now() }; SFX.play('step'); setTimeout(() => { const [lx, ly] = path[path.length - 1]; u.x = lx; u.y = ly; u.anim = null; res(); }, path.length * 110 + 20); });
+    return new Promise(res => { u.anim = { path: [[u.x, u.y], ...path], t0: performance.now() }; if (SFX.move) SFX.move({fly:CB.mstats(u).fly,heavy:MECHS[u.mech].size==='L',terrain:st.tile(u.x,u.y)}); else SFX.play('step'); setTimeout(() => { const [lx, ly] = path[path.length - 1]; u.x = lx; u.y = ly; u.anim = null; res(); }, path.length * 110 + 20); });
   }
 
   // ---------- player input ----------
@@ -561,7 +575,7 @@ const MAP = (() => {
         busy = true;
         await animateMove(ui.sel, pathTo(ui.range,ui.sel,x,y));
         record(ui.sel,'moves',ui.sel.moveDistance || 0);
-        ui.sel.moveDistance = 0;
+        ui.sel.movementRecorded = true;
         busy = false;
         await checkSecret(ui.sel);
         if (st) await finishUnit(ui.sel);
@@ -575,7 +589,12 @@ const MAP = (() => {
     }
   }
   function selectUnit(u) { SFX.play('select'); ui = { mode: 'moving', sel: u, range: u.moved ? null : reach(u), atkRange: null, path: null, origin: null, weapon: null, target: null }; if (u.moved) { ui.mode = 'menu'; UI.actionMenu(u, true); } UI.showUnit(u); }
-  function showEnemyRange(u) { const rr = (u.hold && st.turn <= u.hold && u.team === 'enemy') ? { tiles: new Set([u.x + ',' + u.y]) } : reach(u); const mr = Math.max(...CB.weapons(u).map(w => w.rmax)); const s = new Set(); rr.tiles.forEach(k => { const [x, y] = k.split(',').map(Number); rangeTiles(x, y, 1, mr).forEach(t => s.add(t)); }); ui = { mode: 'enemyview', sel: u, range: rr, atkRange: s }; UI.showUnit(u); SFX.play('select'); }
+  function showEnemyRange(u) {
+    const range = threatMoves(u);
+    ui = { mode:'enemyview', sel:u, range, atkRange:threatFrom(u,range) };
+    UI.showUnit(u);
+    SFX.play('select');
+  }
   function clearSel() { hoverForecast = null; if(typeof TOUCH!=='undefined')TOUCH.cancelMove(); ui = { mode: 'idle', sel: null, range: null, atkRange: null, path: null }; UI.hideMenus(); }
   function cancel() {
     if(typeof TOUCH!=='undefined')TOUCH.cancelMove();
@@ -592,7 +611,9 @@ const MAP = (() => {
   }
   // called by UI action menu
   function beginAttack(u, w) {
-    ui.mode = 'target'; ui.weapon = w; ui.atkRange = rangeTiles(u.x, u.y, w.rmin, w.rmax); ui.target = null;
+    if (CB.usable(u,w,null,u.moved)) return;
+    const {min,max} = CB.weaponRange(w,u.moved);
+    ui.mode = 'target'; ui.weapon = w; ui.atkRange = rangeTiles(u.x, u.y, min,max); ui.target = null;
     if (typeof TOUCH !== 'undefined') TOUCH.refreshMap();
     UI.toast('Select a target in red range.');
   }
@@ -630,6 +651,54 @@ const MAP = (() => {
     if (st.units.filter(x => x.team === 'player' && x.hp > 0 && !x.acted).length === 0 && SAVE.settings.autoEnd) endPlayerPhase();
   }
   function waitUnit(u) { finishUnit(u); }
+  function maneuverAllies(u) {
+    return st.units.filter(o => o.team !== 'enemy' && o.hp > 0 && CB.dist(o,u) === 1);
+  }
+  function maneuverStatus(u) {
+    const skill = CLASSES.maneuver(u.mech);
+    if (!skill) return null;
+    let reason = '';
+    if (u.maneuverUsed) reason = 'Spent this mission';
+    else if (u.en < skill.cost) reason = 'Low EN';
+    else if (skill.afterMove && !u.moveDistance) reason = 'Advance first';
+    else if (skill.stationary && u.moved) reason = 'Use before moving';
+    else if (skill.id === 'coreSync' && u.resonance >= 100) reason = 'Core already full';
+    else if (skill.id === 'burnVector' && u.buf.accel) reason = 'Already boosted';
+    else if (skill.needsAlly && !maneuverAllies(u).some(o => skill.id === 'shieldRelay'
+      ? !o.buf.braced : Object.keys(o.status).length || o.en < CB.mstats(o).en)) reason = 'Needs an eligible adjacent ally';
+    return {skill,reason};
+  }
+  function useManeuver(u) {
+    if (!st || busy || st.phase !== 'player' || ui.mode !== 'menu' || ui.sel !== u || u.acted || u.team !== 'player') return false;
+    const state = maneuverStatus(u);
+    if (!state || state.reason) return false;
+    const {skill} = state;
+    u.en -= skill.cost;
+    u.maneuverUsed = true;
+    // Once a maneuver changes the field, the player cannot undo the move that enabled it.
+    ui.origin = null;
+    let targets = [u];
+    switch (skill.id) {
+      case 'coreSync': u.resonance = Math.min(100, (u.resonance || 0) + 60); break;
+      case 'anchorStance': CB.addWill(u,8); u.buf.braced = true; break;
+      case 'burnVector': u.buf.accel = 3; break;
+      case 'rangeLock': u.buf.rangeLock = true; break;
+      case 'shieldRelay':
+        targets = maneuverAllies(u).filter(o => !o.buf.braced);
+        for (const ally of targets) ally.buf.braced = true;
+        break;
+      case 'fieldReset':
+        targets = maneuverAllies(u).filter(o => Object.keys(o.status).length || o.en < CB.mstats(o).en);
+        for (const ally of targets) {
+          ally.status = {};
+          ally.en = Math.min(CB.mstats(ally).en, ally.en + 20);
+        }
+        break;
+    }
+    for (const target of targets) floater(target.x,target.y,skill.name.toUpperCase(),CLASSES.get(u.mech).color,16);
+    SFX.play('spirit');
+    return true;
+  }
   function serviceTargets(u) {
     const fx = CB.classFx(u);
     return st.units.filter(p => p !== u && p.team === u.team && p.hp > 0 && CB.dist(u,p) <= 1 + fx.serviceRange);
@@ -657,19 +726,41 @@ const MAP = (() => {
     u.tauntUsed = true; target.taunted = u;
     floater(target.x,target.y,'DRAWN FIRE','#ffcf83',16);
   }
+  function spiritStatus(u,sid,target) {
+    if (!st || !u || !SPIRITS[sid] || st.phase !== 'player' || u.team !== 'player' || u.hp <= 0 || u.acted) return 'Unavailable';
+    if (u.spiritUsed) return 'Spirit already used this turn';
+    const known = PILOTS[u.pilot]?.spirits.some(([id,lvl]) => id===sid && u.lvl>=lvl);
+    if (!known) {
+      let unlocked = false;
+      CLASSES.owned(u,SAVE,node=>{ if (node.fx.spirit===sid) unlocked=true; });
+      if (!unlocked) return 'Spirit locked';
+    }
+    if (u.buf[sid]) return 'Already active';
+    if (u.sp < CLASSES.spiritCost(u,sid,SAVE)) return 'Low SP';
+    if (sid==='accel' && u.moved) return 'Use before moving';
+    if (sid==='guts' && u.hp >= CB.mstats(u).hp) return 'Hull at full HP';
+    if (sid==='cleanse' && !Object.keys(u.status).length) return 'No status effects';
+    if (sid==='ardor' && u.will >= CB.willCap(u)) return 'Will at maximum';
+    if (sid==='mend' && !st.units.some(o=>o.team===u.team && o.hp>0 && o.hp<CB.mstats(o).hp
+      && CB.dist(u,o)<=SPIRIT_TUNING.mendRange && (!target || o===target))) return 'Needs a damaged ally within 3 tiles';
+    if (sid!=='mend' && target && target!==u) return 'Self or squad command';
+    return '';
+  }
   async function useSpirit(u, sid, target) {
-    const cost = CLASSES.spiritCost(u,sid,SAVE);
-    if (u.sp < cost) return;
-    u.sp -= cost; SFX.play('spirit'); record(u,'spirits');
+    if (spiritStatus(u,sid,target || (sid==='mend' ? u : undefined))) return false;
+    u.sp -= CLASSES.spiritCost(u,sid,SAVE);
+    u.spiritUsed = true;
+    SFX.play('spirit'); record(u,'spirits');
     const fx = CB.classFx(u), tg = target || u;
     const close = st.units.filter(o => o !== u && o.team === u.team && o.hp > 0 && CB.dist(o,u) === 1);
     const grant = p => {
       switch (sid) {
-        case 'guts': p.hp = Math.min(CB.mstats(p).hp, p.hp + Math.round(CB.mstats(p).hp * .5)); break;
-        case 'mend': p.hp = Math.min(CB.mstats(p).hp,p.hp + 3500); break;
-        case 'ardor': CB.addWill(p,10); break;
-        case 'resolve': Object.assign(p.buf,{focus:true,strike:true,valor:true,accel:true}); break;
+        case 'guts': p.hp = Math.min(CB.mstats(p).hp, p.hp + Math.round(CB.mstats(p).hp * SPIRIT_TUNING.guts)); break;
+        case 'mend': p.hp = Math.min(CB.mstats(p).hp,p.hp + SPIRIT_TUNING.mend); break;
+        case 'ardor': CB.addWill(p,SPIRIT_TUNING.ardor); break;
+        case 'resolve': Object.assign(p.buf,{focus:true,strike:true,valor:true}); break;
         case 'cleanse': p.status = {}; break;
+        case 'accel': if (!p.moved) p.buf.accel = SPIRIT_TUNING.accel; break;
         default: p.buf[sid] = true;
       }
     };
@@ -677,12 +768,12 @@ const MAP = (() => {
     else {
       grant(tg);
       const echo = close.find(o => o !== tg);
-      if (fx.echo && echo) grant(echo);
+      if (fx.echo && echo && ['focus','guts','mend','cleanse','ardor'].includes(sid)) grant(echo);
     }
     if (fx.cascade) close.forEach(o => CB.addWill(o,fx.cascade));
     floater(tg.x,tg.y,SPIRITS[sid].name.toUpperCase(),'#7dffb0',15);
-    if (sid === 'accel' && !u.moved) { ui.range = reach(u); ui.mode = 'moving'; UI.hideMenus(); }
     UI.showUnit(u);
+    return true;
   }
   function transform(u) { u.mode = u.mode === 'fighter' ? 'robot' : 'fighter'; u.transformed = true; SFX.play('confirm'); floater(u.x, u.y, u.mode === 'fighter' ? 'FIGHTER MODE' : 'ROBOT MODE', '#62f3ff', 14); if (!u.moved) { ui.range = reach(u); ui.mode = 'moving'; UI.hideMenus(); } UI.showUnit(u); }
 
@@ -749,7 +840,10 @@ const MAP = (() => {
       CB.spend(actor,gun);
       const res = CB.roll(actor,target,gun,response);
       CB.applyResult(actor,target,res);
-      if (res.hit) record(actor,'hits');
+      if (res.hit) {
+        record(actor,'hits');
+        if (CB.dist(actor,target) >= 4) record(actor,'longHits');
+      }
       if (gun.counter) record(actor,'counters');
       if (res.capped && typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug')) console.info('Enemy damage capped', actor.mech, target.mech, res.dmg);
       if (target.team === 'player') st.damageTaken += Math.max(0,before-target.hp);
@@ -757,7 +851,9 @@ const MAP = (() => {
       return res;
     }
     if (!st || st!==map) return;
+    const hadRecoil = a.recoil || 0;
     const r1 = strike(a,d,w,mode,'A',{comboPartner});
+    if (a.recoil > hadRecoil) floater(a.x,a.y,'RECOIL · EXPOSED','#f0a98c',14);
     const assist = COMBOS.support(a,d,w);
     if (assist) {
       assist.unit.supportUsed = (assist.unit.supportUsed || 0) + 1;
@@ -852,11 +948,12 @@ const MAP = (() => {
     await UI.phaseBanner(phase, st.turn);
     for (const u of st.units) {
       if (u.hp <= 0) continue;
+      if (phase === 'player' && u.team !== 'enemy') u.buf.braced = false;
       const mine = (phase === 'player' && u.team === 'player') || (phase === 'enemy' && u.team === 'enemy') || (phase === 'ally' && u.team === 'ally');
       if (!mine) continue;
       // buffs that last "until your next phase" expire
-      u.buf.focus = false; u.buf.ironwall = false; u.buf.accel = false;
-      u.moved = false; u.acted = false; u.transformed = false;
+      u.buf.focus = false; u.buf.ironwall = false; u.buf.accel = false; u.buf.rangeLock = false;
+      u.moved = false; u.acted = false; u.transformed = false; u.spiritUsed = false; u.recoil = 0;
       u.moveDistance = 0; u.supportUsed = 0; u.redeployed = false; u.movementRecorded = false;
       u.overwatchUsed = 0; u.orderUsed = false; u.tauntUsed = false;
       if (CB.classFx(u).selfCleanse) u.status = {};
@@ -869,13 +966,13 @@ const MAP = (() => {
       let hpR = ms.regenHP, enR = ms.regenEN + 0.03; const tl = st.tile(u.x, u.y);
       if (tl === 'b' && !ms.fly) { hpR += 0.15; enR += 0.15; }
       if (tl === 'h' && !ms.fly && MECHS[u.mech].armor !== 'BIO') { const dmg = Math.round(ms.hp * 0.05); u.hp = Math.max(1, u.hp - dmg); floater(u.x, u.y, '-' + dmg, '#c6ff4a', 12); }
-      if (tl === 'v') u.sp = Math.min(CB.pstats(u).SP, u.sp + 5);
+      if (tl === 'v') u.sp = Math.min(CB.pstats(u).SP, u.sp + 3);
       if (st.units.some(o => o.hp > 0 && o.team === u.team && MECHS[o.mech].ship && o !== u && CB.dist(o, u) === 1)) { hpR += 0.1; enR += 0.1; }
       if (hpR > 0 && u.hp < ms.hp) { const h = Math.round(ms.hp * hpR); u.hp = Math.min(ms.hp, u.hp + h); }
       u.en = Math.min(ms.en, u.en + Math.round(ms.en * enR));
-      if (CB.skills(u).has('afflict')) u.sp = Math.min(CB.pstats(u).SP, u.sp + 5);
+      if (CB.skills(u).has('afflict')) u.sp = Math.min(CB.pstats(u).SP, u.sp + 2);
       if (u.team === 'player') {
-        u.sp = Math.min(CB.pstats(u).SP,u.sp + 2 + CB.classFx(u).regenSP);
+        u.sp = Math.min(CB.pstats(u).SP,u.sp + 1 + Math.min(3,CB.classFx(u).regenSP));
         if (SAVE.refits?.bay) u.hp = Math.min(ms.hp,u.hp + Math.round(ms.hp * .03 * SAVE.refits.bay));
         if (phase === 'player') for (const other of st.units) if (other.uid > u.uid && other.hp > 0 && CB.dist(u,other) === 1) COMBOS.bond(u,other,'formation');
       }
@@ -919,14 +1016,27 @@ const MAP = (() => {
     if (!foes.length) return;
     const rr = holding ? { tiles: new Set([e.x + ',' + e.y]), prev: {} } : reach(e);
     let best = null;
-    const ox0 = e.x, oy0 = e.y;
+    const ox0 = e.x, oy0 = e.y, distance0 = e.moveDistance || 0;
     rr.tiles.forEach(k => {
       const [x, y] = k.split(',').map(Number); const moved = !(x === ox0 && y === oy0);
+      e.x = ox0; e.y = oy0;
+      e.moveDistance = distance0 + (moved ? pathTo(rr,e,x,y).length : 0);
       e.x = x; e.y = y;
       for (const f of foes) {
         const w = CB.bestWeapon(e, f, moved, false); if (!w) continue;
         const fc = CB.forecast(e, f, w, 'counter');
-        let score = fc.dmg * fc.hit / 100 + (fc.dmg >= f.hp ? 4000 : 0) + (MECHS[f.mech].ship ? 300 : 0) + (f.pilot === 'rei' ? 200 : 0) - (moved ? 0 : -50);
+        if (!fc.hit) continue;
+        const chance = fc.hit/100;
+        let score = (fc.dmg * (1+fc.crit*.004) + (fc.dmg >= f.hp ? 3200 : 0)) * chance + (moved ? 0 : 50);
+        if (e.team === 'enemy' && SAVE.difficulty !== 'easy') {
+          const reply = f.escortPath ? null : CB.bestWeapon(f,e,false,true);
+          if (reply) {
+            const counter = CB.responseForecast(f,e,reply,w);
+            const survival = fc.dmg < f.hp ? 1 : 1-chance;
+            score -= counter.dmg * counter.hit/100 * survival * .24;
+          }
+          if (f.escortPath) score += 200;
+        }
         const tl = st.tile(x, y); score += (TERRAIN[tl].def + TERRAIN[tl].eva) * 5;
         if (typeof ENEMIES !== 'undefined') score += ENEMIES.supportScore(e,x,y,st);
         if (f === drawn) score += 20000;
@@ -934,7 +1044,7 @@ const MAP = (() => {
         if (!best || score > best.score) best = { x, y, f, w, score, moved };
       }
     });
-    e.x = ox0; e.y = oy0;
+    e.x = ox0; e.y = oy0; e.moveDistance = distance0;
     if (best) {
       if (e.aceSpirits) {
         const threshold = e.hp / CB.mstats(e).hp;
@@ -978,7 +1088,10 @@ const MAP = (() => {
         const res = CB.roll(guard,unit,gun,'none');
         CB.applyResult(guard,unit,res);
         record(guard,'counters');
-        if (res.hit) record(guard,'hits');
+        if (res.hit) {
+          record(guard,'hits');
+          if (CB.dist(guard,unit) >= 4) record(guard,'longHits');
+        }
         floater(unit.x,unit.y,res.hit ? 'OVERWATCH −'+res.dmg : 'OVERWATCH MISS','#88ffc9',15);
         SFX.play('rail'); rewards(guard,unit,unit.hp <= 0);
         if (unit.hp <= 0) { await unitDown(unit); return true; }
@@ -1031,6 +1144,15 @@ const MAP = (() => {
         if (result==='endmap:true') { await win(true); return; }
       }
       if (!st) return;
+      if (ev.recovery) {
+        for (const unit of st.units) {
+          if (unit.team !== 'player' || unit.hp <= 0) continue;
+          const max = CB.mstats(unit);
+          unit.hp = Math.min(max.hp,unit.hp+Math.round(max.hp*ev.recovery.hp));
+          unit.en = Math.min(max.en,unit.en+Math.round(max.en*ev.recovery.en));
+          floater(unit.x,unit.y,'HALCYON SUPPLY','#a4d6d4',14);
+        }
+      }
       (ev.add || []).forEach(o => { const p = freeNear(o.x, o.y); st.units.push(makeUnit(Object.assign({}, o, p), 'enemy')); });
       (ev.ally || []).forEach(o => { const p = freeNear(o.x, o.y); st.units.push(makeUnit(Object.assign({ lvl: avgLevel() + 2 }, o, p), 'ally')); });
       (ev.join || []).forEach(o => { addRoster(o.p); const p = freeNear(o.x, o.y); const u = makeUnit(Object.assign({}, o, p), 'player'); st.units.push(u); floater(u.x, u.y, 'JOINED', '#3fd6ff', 15); });
@@ -1098,6 +1220,6 @@ const MAP = (() => {
     else GAME.toTitle();
   }
 
-  return { get geom() { return { T, ox, oy, point }; }, revealed, point, toTile, resize,start, stop, beginAttack, targetsFor, waitUnit, useSpirit, serviceTargets, service, order, taunt, transform, endPlayerPhase, toggleThreat, cancel, confirmAttack, reach, get state() { return st; }, get ui() { return ui; }, floater, pilotMech, heroMech, addRoster, avgLevel };
+  return { get geom() { return { T, ox, oy, point }; }, revealed, point, toTile, resize,start, stop, beginAttack, targetsFor, waitUnit, useSpirit, spiritStatus, maneuverStatus, useManeuver, serviceTargets, service, order, taunt, transform, endPlayerPhase, toggleThreat, cancel, confirmAttack, reach, get state() { return st; }, get ui() { return ui; }, floater, pilotMech, heroMech, addRoster, avgLevel };
 })();
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }

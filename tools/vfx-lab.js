@@ -38,8 +38,8 @@ function draw() {
   ctx.fillStyle='#08122430'; ctx.fillRect(0,0,1000,540);
   drawFrame(el('actor').value,255,1,time>active.charge ? 2 : 0);
   drawFrame(el('target').value,770,-1,time>active.charge+active.travel ? 3 : 0);
-  ctx.save(); ctx.globalCompositeOperation='lighter';
-  const opts={low:el('low').checked};
+  ctx.save();
+  const opts={low:el('low').checked,still:el('motion').checked,ground:el('backdrop').value==='space'?undefined:453};
   if (time<active.charge) {
     SPECTACLE.paint(ctx,active,'charge',time/active.charge,316,340,720,340,opts);
   } else if (time<active.charge+active.travel) {
@@ -48,7 +48,8 @@ function draw() {
     SPECTACLE.paint(ctx,active,'impact',(time-active.charge-active.travel)/active.impact,760,340,316,340,opts);
   }
   ctx.restore();
-  el('clock').value=time+' ms';
+  const phase=time<active.charge?'Anticipation':time<active.charge+active.travel?'Release':'Contact / recovery';
+  el('clock').value=phase+' · '+time+' ms';
 }
 function update() {
   try {
@@ -80,7 +81,7 @@ function tick(now) {
 for (const kind of SPECTACLE.kinds) el('animation').append(new Option(kind,kind));
 el('animation').value='gravity';
 el('animation').onchange=el('tier').onchange=profile;
-for (const id of ['actor','target','backdrop','low']) el(id).onchange=draw;
+for (const id of ['actor','target','backdrop','low','motion']) el(id).onchange=draw;
 for (const select of [el('actor'),el('target')]) {
   for (const option of select.options) {
     const id = option.value;

@@ -87,16 +87,39 @@ async function main() {
       'Opening the forecast keeps the 100% board in view');
     assert(forecast.x >= 0 && forecast.x + forecast.width <= viewports[profile].width + 1, 'Forecast fits the viewport');
     assert(attack.x >= 0 && attack.x + attack.width <= viewports[profile].width + 1, 'Attack button fits the viewport');
+    if (process.env.IRON_RECORD_BATTLE) await page.evaluate(() => {
+      const stream = document.querySelector('#battleCanvas').captureStream(30);
+      const recorder = new MediaRecorder(stream,{mimeType:'video/webm',videoBitsPerSecond:4500000});
+      const frames = [];
+      recorder.ondataavailable = e => frames.push(e.data);
+      window.finishBattleCapture = () => new Promise((resolve,reject) => {
+        recorder.onstop = () => {
+          stream.getTracks().forEach(t=>t.stop());
+          const reader = new FileReader();
+          reader.onerror = reject;
+          reader.onload = () => resolve(reader.result.split(',')[1]);
+          reader.readAsDataURL(new Blob(frames,{type:'video/webm'}));
+        };
+        recorder.stop();
+      });
+      recorder.start();
+    });
     await page.locator('#forecast').getByRole('button', { name: 'Attack' }).click();
     await page.locator('#battle').waitFor({ state: 'visible' });
     await shot('battle');
     if (profile==='desktop') {
       await page.waitForTimeout(2040);
       await shot('battle-effects');
+      if (process.env.IRON_RECORD_BATTLE) {
+        await page.waitForTimeout(1700);
+        const encoded = await page.evaluate(()=>window.finishBattleCapture());
+        fs.writeFileSync(path.join(folder,profile+'-'+mode+'-battle.webm'),Buffer.from(encoded,'base64'));
+      }
     }
-    await page.getByRole('button', { name: 'Skip animation' }).click();
+    const skip = page.getByRole('button', { name: 'Skip animation' });
+    if (await skip.isVisible()) await skip.click();
     await page.locator('#battle').waitFor({ state: 'hidden' });
-    const stats = await page.evaluate(()=>QUALITY.summary());
+    const stats = await page.evaluate(()=>({...QUALITY.summary(),board:BOARD3D.diagnostics(),particles:BATTLE_PARTICLES.diagnostics()}));
     console.log(JSON.stringify(stats));
     assert.deepEqual(errors, []);
     console.log('PASS: no page errors');

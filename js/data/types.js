@@ -43,7 +43,7 @@ function effLabel(m) {
 // Status effects (WoW-style debuffs). turns = duration in owner's phases
 const STATUS = {
   BURN:  { name: 'Burn',        color: '#ff7a2e', icon: '🔥', turns: 2, desc: 'Loses 8% max HP at the start of each phase.' },
-  SHOCK: { name: 'Shock',       color: '#ffe066', icon: '⚡', turns: 2, desc: 'Loses 25 EN per phase; Mobility −20.' },
+  SHOCK: { name: 'Shock',       color: '#ffe066', icon: '⚡', turns: 2, desc: 'Loses 25 EN per phase. Mobility −20. Disrupts unstable barriers.' },
   BREAK: { name: 'Armor Break', color: '#ff4d6d', icon: '⛨', turns: 2, desc: 'Armor value −35%.' },
   SLOW:  { name: 'Slow',        color: '#6ec6ff', icon: '❄', turns: 2, desc: 'Movement −2.' },
   JAM:   { name: 'Jammed',      color: '#b06cff', icon: '◎', turns: 2, desc: 'Accuracy −25%.' },
@@ -68,7 +68,7 @@ const TERRAIN_NOTE = {
   '.': 'Open ground. No cover.', f: 'Forest canopy: +15% evasion, +5% defense. Slows ground units.', m: 'High ground: +20% defense, and attackers standing here gain +10 hit and +5% damage.',
   c: 'Urban cover: +10% defense, +10% evasion.', r: 'Rubble: +15% defense, +5% evasion.', w: 'Water: −10% evasion for ground units; slow to cross.',
   b: 'Base: +20% defense, +10% evasion, and restores 15% HP/EN each phase.', s: 'Open space.', a: 'Debris field: +20% evasion, +10% defense.',
-  h: 'Hive flesh: deals 5% max HP damage to non-Ourobor ground units each phase.', x: 'Impassable.', v: 'Vael lattice: +5% defense, +5% evasion; restores 5 SP each phase to anyone standing on it.',
+  h: 'Hive flesh: deals 5% max HP damage to non-Ourobor ground units each phase.', x: 'Impassable.', v: 'Vael lattice: +5% defense, +5% evasion; restores 3 SP each phase to anyone standing on it.',
 };
 // hidden things buried under tiles (revealed when a unit ends its move there)
 const SECRETS = {
@@ -79,31 +79,35 @@ const SECRETS = {
   node:    { name: 'Resonance Node',  desc: 'Will +10 and SP +20.' },
   ambush:  { name: 'Ambush!',         desc: 'It was a trap.' },
 };
+const SPIRIT_TUNING = {
+  focusHit:12, focusEvade:10, valor:1.55, ironwall:.60,
+  guts:.35, mend:2400, mendRange:3, accel:2, ardor:8
+};
 const SPIRITS = {
-  focus:   { name: 'Focus',    cost: 15, desc: '+30% hit and evasion until your next phase.' },
-  strike:  { name: 'Strike',   cost: 10, desc: 'Next attack is guaranteed to hit.' },
-  alert:   { name: 'Alert',    cost: 15, desc: 'Evade the next attack completely.' },
-  valor:   { name: 'Valor',    cost: 40, desc: 'Next attack deals double damage.' },
-  ironwall:{ name: 'Iron Wall',cost: 20, desc: 'Damage taken reduced to 1/4 until your next phase.' },
-  guts:    { name: 'Guts',     cost: 30, desc: 'Restore 50% of max HP.' },
-  zeal:    { name: 'Zeal',     cost: 50, desc: 'Act again this turn.' },
-  ardor:   { name: 'Ardor',    cost: 30, desc: 'Will +10.' },
-  accel:   { name: 'Accel',    cost: 5,  desc: 'Movement +3 this turn.' },
-  mend:    { name: 'Mend',     cost: 25, desc: 'Restore 3500 HP to an ally (or self).' },
-  rally:   { name: 'Rally',    cost: 40, desc: 'All allies gain Will +5.' },
-  fortune: { name: 'Fortune',  cost: 25, desc: 'Credits from your next kill are doubled.' },
-  insight: { name: 'Insight',  cost: 20, desc: 'EXP from your next battle is doubled.' },
-  resolve: { name: 'Resolve',  cost: 85, desc: 'Focus + Strike + Valor + Accel at once.' },
-  cleanse: { name: 'Cleanse',  cost: 15, desc: 'Remove all status effects from self.' },
+  focus:   { name: 'Focus',     cost: 24, desc: '+12 accuracy and +10 evasion points until your next turn.' },
+  strike:  { name: 'Strike',    cost: 24, desc: 'Your next main shot is guaranteed to hit unless the enemy has Alert.' },
+  alert:   { name: 'Alert',     cost: 30, desc: 'Dodge the next attack, even if the attacker has Strike.' },
+  valor:   { name: 'Valor',     cost: 49, desc: 'The next main hit deals 55% extra damage.' },
+  ironwall:{ name: 'Iron Wall', cost: 30, desc: 'Take 40% less attack damage until your next turn.' },
+  guts:    { name: 'Guts',      cost: 33, desc: 'Restore 35% of max HP.' },
+  zeal:    { name: 'Zeal',      cost: 72, desc: 'Take one extra action this turn.' },
+  ardor:   { name: 'Ardor',     cost: 26, desc: 'Gain 8 Will.' },
+  accel:   { name: 'Accel',     cost: 16, desc: 'Gain 2 movement before moving this turn.' },
+  mend:    { name: 'Mend',      cost: 31, desc: 'Restore 2,400 HP to yourself or a friendly frame within 3 tiles.' },
+  rally:   { name: 'Rally',     cost: 46, desc: 'All friendly frames gain 5 Will.' },
+  fortune: { name: 'Fortune',   cost: 23, desc: 'Double the credits from your next kill.' },
+  insight: { name: 'Insight',   cost: 20, desc: 'Double EXP from your next battle.' },
+  resolve: { name: 'Resolve',   cost: 90, desc: 'Prepare Focus, Strike and Valor with one command.' },
+  cleanse: { name: 'Cleanse',   cost: 14, desc: 'Remove all status effects from your frame.' },
 };
 
 // The difficulty settings scale pressure without changing the chapter level curve.
 const RULES = (() => {
   const modes = {
-    easy: { name: 'Easy', attack: .8, defense: .9, retries: true, assist: true },
-    normal: { name: 'Normal', attack: 1, defense: 1, retries: true, assist: true },
-    hard: { name: 'Hard', attack: 1.2, defense: 1.08, retries: true, assist: false },
-    requiem: { name: 'Requiem', attack: 1.2, defense: 1.08, retries: false, assist: false },
+    easy: { name: 'Easy', attack: .8, defense: .9, damageCap:.60, retries: true, assist: true },
+    normal: { name: 'Normal', attack: 1.08, defense: 1.04, damageCap:.76, retries: true, assist: true },
+    hard: { name: 'Hard', attack: 1.22, defense: 1.10, retries: true, assist: false },
+    requiem: { name: 'Requiem', attack: 1.32, defense: 1.16, retries: false, assist: false },
   };
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const mode = save => modes[save?.difficulty] || modes.normal;

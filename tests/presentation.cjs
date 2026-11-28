@@ -35,7 +35,22 @@ function audioTests(){
   assert.deepEqual(attempts, ['assets/music/calm.mp3', 'assets/music/tense.ogg', 'assets/music/tense.mp3']);
   S.phase('player',{num:'02'});assert.equal(S.musicKey,'player');const restore=S.battle({team:'player',mech:'lancer'},{team:'enemy',mech:'crawler'},{num:'02'});assert.equal(S.musicKey,'ourobor');restore();assert.equal(S.musicKey,'player');S.setMusicVol(0);
   ['shot','laser','cannon','boom','bigboom','missile','hit','slash','whoosh','dash','charge','beam','megabeam','rocket','drill','fireball','rail','zap','shriek','choir','barrier','alarm','cutin','select','confirm','cancel','spirit','levelup','step','text','sonar','spores','nullring'].forEach(k=>S.play(k));
-  for(const fn of delayed)fn();return {themes:12,userGestureGate:true,sequencer:true,crossfadeLifecycle:true,noUnlistedRecordings:true,optionalFileFallback:true,factionAndPhaseSelection:true,soundCues:33};
+  vm.runInContext(read('js/render/spectacle.js'),c);
+  const spectacle=vm.runInContext('SPECTACLE',c);
+  const families=new Set();
+  for(const id of spectacle.kinds){
+    const profile=spectacle.profile(id,{name:id,pow:4100,type:'KIN'});
+    assert(spectacle.valid(profile),id+' effect profile is valid');
+    families.add(profile.family);
+    for(const stage of ['charge','release','impact','miss','guard']){
+      const before=nodes.length;
+      if(stage==='charge'||stage==='release') S.weapon(stage,profile,.65);
+      else S.impact({...profile,critical:stage==='impact',miss:stage==='miss',guard:stage==='guard',x:-.65});
+      assert(nodes.length>before,id+' schedules sound for '+stage);
+    }
+  }
+  assert.equal(families.size,23);
+  for(const fn of delayed)fn();return {themes:12,userGestureGate:true,sequencer:true,crossfadeLifecycle:true,noUnlistedRecordings:true,optionalFileFallback:true,factionAndPhaseSelection:true,soundCues:33,weaponFamilies:families.size,weaponCueStages:5};
 }
 function touchTests(){
   const document=documentMock(),wrap=fakeElement(),canvas=fakeElement('canvas');wrap.append(canvas);document.elements.mapBody=fakeElement();document.elements.battle=fakeElement();let now=0,id=0;const delayed=new Map(),commands=[],inspections=[];

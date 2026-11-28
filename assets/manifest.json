@@ -210,6 +210,138 @@
     "sha256": "91f7e40e88a29f5b3284f78a3d1d46218f0e2977309015ed46681d2cfe1bbb9b"
   },
   {
+    "path": "assets/field/alteon.png",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "29d915c6260c497e63515060db4adac3132830f9717cc95f3c92323059fd417b"
+  },
+  {
+    "path": "assets/field/aurelion.png",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "d2d28c4bff29ca546f833491f931fe808c032f0bf33b6c559d5210ccf4d32580"
+  },
+  {
+    "path": "assets/field/behemoth.png",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "c950911a7b0e074b475e5655c607bbc4c4f6daf751af1aabebda7d05d781d130"
+  },
+  {
+    "path": "assets/field/bridge.png",
+    "width": 1672,
+    "height": 941,
+    "sha256": "f5169bb85b7a35e7e117cedddd518a5b67f4e510eb3a21f6d526f60ee27a6ac4"
+  },
+  {
+    "path": "assets/field/crawler.png",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "e7bc8068ebe1f6317da369420858a3b108373a65ca3e5bce81ced1ae3e1d5bb9"
+  },
+  {
+    "path": "assets/field/gigas.png",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "bfe2f49ae23ab1491dd12a6c8819d10590ef4d0021c35d4828c67a397ce3c9fc"
+  },
+  {
+    "path": "assets/field/halcyon.png",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "386e8adc9615706a918e376c73b3ff79ad4d39a99257271558a454d081e1358c"
+  },
+  {
+    "path": "assets/field/hive.png",
+    "width": 1672,
+    "height": 941,
+    "sha256": "03f32bd0d270610c8896710655c89f18fe67630c99425805c57b4de9849af6b6"
+  },
+  {
+    "path": "assets/field/hollow.png",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "726fe99776955658abbcef81bf10362ad0a1a1e77211a447fa393c229aa1ab53"
+  },
+  {
+    "path": "assets/field/icefield.png",
+    "width": 1672,
+    "height": 941,
+    "sha256": "6f4606ac6e79b59179e300347c730e72d5acbb3a5658fbd9901caa97e0b7cade"
+  },
+  {
+    "path": "assets/field/lancer.png",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "b5a99498633d3a34380a34c6923c8a802de856f6dfdb59d6f52d6f3d01ce75b3"
+  },
+  {
+    "path": "assets/field/landing.png",
+    "width": 1672,
+    "height": 941,
+    "sha256": "16b6719069915325e3119cbbcf1c913fe066fc9081cd7bbbed9c7b710a31a14a"
+  },
+  {
+    "path": "assets/field/mira.png",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "bdb8207d8bc4f6e965ba90dbca59a14e8efb6e09e39050065add50b4399bed1c"
+  },
+  {
+    "path": "assets/field/orbit.png",
+    "width": 1672,
+    "height": 941,
+    "sha256": "990bb60bd9d97adb46d243d4d4933a190d9d7c4fbf8a0cf01461af31b966b4ad"
+  },
+  {
+    "path": "assets/field/portrait-brann.png",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "36c92773953f0dca0e4f609c130135ebb9576b90abf630514cb1fa6efe71766f"
+  },
+  {
+    "path": "assets/field/portrait-ilse.png",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "9322664833729bf661141c06229659db69a32397308f6f4066d8d3afa6093043"
+  },
+  {
+    "path": "assets/field/portrait-odessa.png",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "870281c491739d83b1778a87b61eafffbc12641e246b6c49e432ed8979226419"
+  },
+  {
+    "path": "assets/field/portrait-rei.png",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "a4cc6c6b9a482358d2a4d797b7bb4557cf8bc6dc98b4936fadb69edf21915c68"
+  },
+  {
+    "path": "assets/field/portrait-rina.png",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "aa8ab54223832c25d2b3a2f9563ec54592c74e0579a097635b3dd659c8a71b10"
+  },
+  {
+    "path": "assets/field/portrait-seraphyne.png",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "d28b144d3c89dff67a73745d56971f21c3e0048cfb86db6bb602f4a9c918d2d4"
+  },
+  {
+    "path": "assets/field/sylph.png",
+    "width": 1254,
+    "height": 1254,
+    "sha256": "d0093fd6c6cda04100d5b07e327a2393b0768fd2368e50a8fa5f236af1cf21ea"
+  },
+  {
+    "path": "assets/field/title.png",
+    "width": 1774,
+    "height": 887,
+    "sha256": "a4a93c8f3f69e22f3f991e130a24220da833089c614e3c561973d1a29599b0d6"
+  },
+  {
     "path": "assets/icons/icons_capstones.png",
     "width": 1024,
     "height": 1024,

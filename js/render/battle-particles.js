@@ -1,4 +1,4 @@
-// High-quality additive particles. One instanced quad batch, with a fixed
+// Crisp flying debris in one instanced quad batch, with a fixed
 // budget, so beam and finisher bursts never allocate a mesh per particle.
 'use strict';
 const BATTLE_PARTICLES = (() => {
@@ -16,7 +16,7 @@ const BATTLE_PARTICLES = (() => {
       batch.setAttribute('position',quad.attributes.position);
       batch.setIndex(quad.index); batch.instanceCount=budget;
       attrs = {};
-      for (const [key,size] of [['pOrigin',4],['pVelocity',4],['pColor',3]]) {
+      for (const [key,size] of [['pOrigin',4],['pVelocity',4],['pColor',3],['pForm',2]]) {
         attrs[key] = new THREE.InstancedBufferAttribute(new Float32Array(budget*size),size);
         attrs[key].setUsage(THREE.DynamicDrawUsage); batch.setAttribute(key,attrs[key]);
       }
@@ -26,23 +26,26 @@ const BATTLE_PARTICLES = (() => {
           attribute vec4 pOrigin;
           attribute vec4 pVelocity;
           attribute vec3 pColor;
+          attribute vec2 pForm;
           uniform float time;
           uniform vec3 view;
           varying vec2 uvLocal;
           varying vec3 ink;
           varying float opacity;
+          varying float form;
           void main() {
             float age=(time-pOrigin.z)/1000.0;
             float end=pOrigin.w;
             uvLocal=position.xy;
             ink=pColor;
-            opacity=end>0.0 && age>=0.0 && age<end ? pow(1.0-age/end,1.3) : 0.0;
+            form=pForm.x;
+            opacity=end>0.0 && age>=0.0 && age<end ? pow(max(0.0,1.0-age/end),1.3) : 0.0;
             vec2 v=pVelocity.xy;
             vec2 center=pOrigin.xy+v*age+vec2(sin(age*14.0+pOrigin.x)*age*9.0, pVelocity.w*age*age);
             if(center.y>${GROUND}.0) center.y=${GROUND}.0-(center.y-${GROUND}.0)*0.26;
             vec2 direction=normalize(v+vec2(0.01,0.0));
             float size=pVelocity.z;
-            vec2 corner=direction*position.x*size*2.4+vec2(-direction.y,direction.x)*position.y*size;
+            vec2 corner=direction*position.x*size*pForm.y+vec2(-direction.y,direction.x)*position.y*size;
             vec2 pixel=(center+corner-vec2(${W/2}.0,${H/2}.0))*view.z+view.xy;
             gl_Position=vec4(pixel.x/${W/2}.0,-pixel.y/${H/2}.0,0.0,1.0);
           }`,
@@ -50,11 +53,15 @@ const BATTLE_PARTICLES = (() => {
           varying vec2 uvLocal;
           varying vec3 ink;
           varying float opacity;
+          varying float form;
           void main() {
-            float distance=length(vec2(uvLocal.x*0.86,uvLocal.y));
-            float mask=pow(max(0.0,1.0-distance),1.8);
-            vec3 core=mix(ink,vec3(1.0),mask*0.7);
-            gl_FragColor=vec4(core,opacity*mask*0.9);
+            vec2 local=abs(uvLocal);
+            float edge = form < .5 ? local.x*.66+local.y*.98 :
+              form < 1.5 ? max(local.x*.97,local.y*1.08) : length(local);
+            float silhouette=1.0-smoothstep(.72,1.0,edge);
+            float inset=1.0-smoothstep(.44,.71,edge);
+            vec3 fill=mix(ink,vec3(1.0,.92,.73),inset*.43);
+            gl_FragColor=vec4(fill,opacity*silhouette*.81);
           }`,
         transparent:true, blending:THREE.AdditiveBlending, depthTest:false, depthWrite:false,
       });
@@ -73,10 +80,15 @@ const BATTLE_PARTICLES = (() => {
     activeUntil = Math.max(activeUntil,time+1400);
     for (let i=0;i<count;i++) {
       const slot = cursor++%budget, angle = i*2.39996;
-      const spread = profile.family==='beam' || profile.family==='rail' ? .55 : 1;
-      const speed = 55+((i*73)%211)*profile.power, life = .36+(i%7)*.115;
-      attrs.pOrigin.setXYZW(slot,x,y,time,life);
-      attrs.pVelocity.setXYZW(slot,Math.cos(angle)*speed*dir,Math.sin(angle)*speed*spread,3.0+(i%6)*1.8,36+((i*43)%85));
+      const narrow = ['beam','rail','lance','tether'].includes(profile.family);
+      const organic = ['bloom','breath','crest'].includes(profile.family);
+      const pull = ['singularity','null'].includes(profile.family);
+      const spread = narrow ? .37 : 1;
+      const speed = 55+((i*73)%211)*profile.power, life = .32+(i%7)*.095;
+      const lead=pull ? -speed*.37 : speed;
+      attrs.pOrigin.setXYZW(slot,x+(pull?Math.cos(angle)*54:0),y+(pull?Math.sin(angle)*48:0),time,life);
+      attrs.pVelocity.setXYZW(slot,Math.cos(angle)*lead*(pull?1:dir),Math.sin(angle)*lead*spread,2.0+(i%6)*1.15,organic?-16:32+((i*43)%85));
+      attrs.pForm.setXY(slot,organic?2:i%2,narrow?3.1:1.68);
       attrs.pColor.setXYZ(slot,hue.r,hue.g,hue.b);
     }
     Object.values(attrs).forEach(attribute=>{attribute.needsUpdate=true;});
@@ -88,5 +100,10 @@ const BATTLE_PARTICLES = (() => {
     renderer.render(scene,camera);
     return renderer.domElement;
   }
-  return {burst,frame,reset};
+  function diagnostics() {
+    if (!renderer) return null;
+    const {render,memory} = renderer.info;
+    return {...render,...memory,particleBudget:budget};
+  }
+  return {burst,frame,reset,diagnostics};
 })();

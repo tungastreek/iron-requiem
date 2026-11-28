@@ -1,0 +1,1209 @@
+{
+  "status": "passed",
+  "completed": 196,
+  "errors": [],
+  "attacks": [
+    {
+      "id": "alteon",
+      "index": 0,
+      "name": "Photon Rifle",
+      "frames": 43
+    },
+    {
+      "id": "alteon",
+      "index": 1,
+      "name": "Arc Saber",
+      "frames": 42
+    },
+    {
+      "id": "alteon",
+      "index": 2,
+      "name": "Micro Missiles",
+      "frames": 45
+    },
+    {
+      "id": "alteon",
+      "index": 3,
+      "name": "Prism Cannon",
+      "frames": 42
+    },
+    {
+      "id": "alteon",
+      "index": 4,
+      "name": "Aurora Break",
+      "frames": 74
+    },
+    {
+      "id": "alteonz",
+      "index": 0,
+      "name": "Photon Rifle Mk.II",
+      "frames": 43
+    },
+    {
+      "id": "alteonz",
+      "index": 1,
+      "name": "Aurora Saber",
+      "frames": 42
+    },
+    {
+      "id": "alteonz",
+      "index": 2,
+      "name": "Aurora Feathers",
+      "frames": 43
+    },
+    {
+      "id": "alteonz",
+      "index": 3,
+      "name": "Prism Cannon Zero",
+      "frames": 42
+    },
+    {
+      "id": "alteonz",
+      "index": 4,
+      "name": "Requiem Zero",
+      "frames": 88
+    },
+    {
+      "id": "sylph",
+      "index": 0,
+      "name": "Head Vulcans",
+      "frames": 52
+    },
+    {
+      "id": "sylph",
+      "index": 1,
+      "name": "Beam Pistol",
+      "frames": 43
+    },
+    {
+      "id": "sylph",
+      "index": 2,
+      "name": "Wire Talon",
+      "frames": 42
+    },
+    {
+      "id": "sylph",
+      "index": 3,
+      "name": "Gale Dance",
+      "frames": 63
+    },
+    {
+      "id": "bastion",
+      "index": 0,
+      "name": "Gatling Arm",
+      "frames": 52
+    },
+    {
+      "id": "bastion",
+      "index": 1,
+      "name": "Twin Cannon",
+      "frames": 43
+    },
+    {
+      "id": "bastion",
+      "index": 2,
+      "name": "Missile Storm",
+      "frames": 45
+    },
+    {
+      "id": "bastion",
+      "index": 3,
+      "name": "Buster Howitzer",
+      "frames": 43
+    },
+    {
+      "id": "halcyon",
+      "index": 0,
+      "name": "AA Battery",
+      "frames": 52
+    },
+    {
+      "id": "halcyon",
+      "index": 1,
+      "name": "Missile Volley",
+      "frames": 45
+    },
+    {
+      "id": "halcyon",
+      "index": 2,
+      "name": "Main Cannon",
+      "frames": 45
+    },
+    {
+      "id": "halcyon",
+      "index": 3,
+      "name": "Halcyon Lance",
+      "frames": 45
+    },
+    {
+      "id": "kaiser",
+      "index": 0,
+      "name": "Kaiser Knuckle",
+      "frames": 41
+    },
+    {
+      "id": "kaiser",
+      "index": 1,
+      "name": "Storm Horn",
+      "frames": 40
+    },
+    {
+      "id": "kaiser",
+      "index": 2,
+      "name": "Kaiser Blade",
+      "frames": 42
+    },
+    {
+      "id": "kaiser",
+      "index": 3,
+      "name": "Breast Inferno",
+      "frames": 45
+    },
+    {
+      "id": "kaiser",
+      "index": 4,
+      "name": "Final Kaiser Inferno",
+      "frames": 83
+    },
+    {
+      "id": "talos",
+      "index": 0,
+      "name": "Beam Carbine",
+      "frames": 43
+    },
+    {
+      "id": "talos",
+      "index": 1,
+      "name": "Smart Mines",
+      "frames": 45
+    },
+    {
+      "id": "talos",
+      "index": 2,
+      "name": "Rail Lance",
+      "frames": 43
+    },
+    {
+      "id": "talos",
+      "index": 3,
+      "name": "Phantom Shot",
+      "frames": 43
+    },
+    {
+      "id": "trinity",
+      "index": 0,
+      "name": "Arc Tomahawk",
+      "frames": 42
+    },
+    {
+      "id": "trinity",
+      "index": 1,
+      "name": "Spiral Drill",
+      "frames": 42
+    },
+    {
+      "id": "trinity",
+      "index": 2,
+      "name": "Trinity Beam",
+      "frames": 42
+    },
+    {
+      "id": "trinity",
+      "index": 3,
+      "name": "Trinity Storm",
+      "frames": 72
+    },
+    {
+      "id": "noctis",
+      "index": 0,
+      "name": "Beam Rifle",
+      "frames": 43
+    },
+    {
+      "id": "noctis",
+      "index": 1,
+      "name": "Psyblade",
+      "frames": 42
+    },
+    {
+      "id": "noctis",
+      "index": 2,
+      "name": "Resonance Bits",
+      "frames": 43
+    },
+    {
+      "id": "noctis",
+      "index": 3,
+      "name": "Lunar Requiem",
+      "frames": 73
+    },
+    {
+      "id": "carmine",
+      "index": 0,
+      "name": "Scatter Gun",
+      "frames": 52
+    },
+    {
+      "id": "carmine",
+      "index": 1,
+      "name": "Beam Javelin",
+      "frames": 43
+    },
+    {
+      "id": "carmine",
+      "index": 2,
+      "name": "Heat Lance",
+      "frames": 42
+    },
+    {
+      "id": "carmine",
+      "index": 3,
+      "name": "Scarlet Requiem",
+      "frames": 76
+    },
+    {
+      "id": "seraphyne",
+      "index": 0,
+      "name": "Void Fang",
+      "frames": 42
+    },
+    {
+      "id": "seraphyne",
+      "index": 1,
+      "name": "Starfire Breath",
+      "frames": 42
+    },
+    {
+      "id": "seraphyne",
+      "index": 2,
+      "name": "Gravity Wing",
+      "frames": 45
+    },
+    {
+      "id": "seraphyne",
+      "index": 3,
+      "name": "Requiem of Stars",
+      "frames": 75
+    },
+    {
+      "id": "crawler",
+      "index": 0,
+      "name": "Bio-Lance",
+      "frames": 47
+    },
+    {
+      "id": "crawler",
+      "index": 1,
+      "name": "Acid Spit",
+      "frames": 44
+    },
+    {
+      "id": "wyrmling",
+      "index": 0,
+      "name": "Talon Rake",
+      "frames": 42
+    },
+    {
+      "id": "wyrmling",
+      "index": 1,
+      "name": "Sonic Shriek",
+      "frames": 41
+    },
+    {
+      "id": "behemoth",
+      "index": 0,
+      "name": "Crushing Maw",
+      "frames": 42
+    },
+    {
+      "id": "behemoth",
+      "index": 1,
+      "name": "Spine Volley",
+      "frames": 45
+    },
+    {
+      "id": "behemoth",
+      "index": 2,
+      "name": "Bile Cannon",
+      "frames": 42
+    },
+    {
+      "id": "hivemother",
+      "index": 0,
+      "name": "Tendril Storm",
+      "frames": 46
+    },
+    {
+      "id": "hivemother",
+      "index": 1,
+      "name": "Spawn Burst",
+      "frames": 45
+    },
+    {
+      "id": "hivemother",
+      "index": 2,
+      "name": "Genesis Beam",
+      "frames": 45
+    },
+    {
+      "id": "prime",
+      "index": 0,
+      "name": "World Root",
+      "frames": 46
+    },
+    {
+      "id": "prime",
+      "index": 1,
+      "name": "Aurora Echo",
+      "frames": 45
+    },
+    {
+      "id": "prime",
+      "index": 2,
+      "name": "Seed Storm",
+      "frames": 45
+    },
+    {
+      "id": "lancer",
+      "index": 0,
+      "name": "Assault Rifle",
+      "frames": 47
+    },
+    {
+      "id": "lancer",
+      "index": 1,
+      "name": "Beam Saber",
+      "frames": 42
+    },
+    {
+      "id": "lancer",
+      "index": 2,
+      "name": "Grenade",
+      "frames": 45
+    },
+    {
+      "id": "warden",
+      "index": 0,
+      "name": "Shoulder Cannon",
+      "frames": 43
+    },
+    {
+      "id": "warden",
+      "index": 1,
+      "name": "Missile Pod",
+      "frames": 45
+    },
+    {
+      "id": "warden",
+      "index": 2,
+      "name": "Shock Maul",
+      "frames": 42
+    },
+    {
+      "id": "cruiser",
+      "index": 0,
+      "name": "Flak Guns",
+      "frames": 52
+    },
+    {
+      "id": "cruiser",
+      "index": 1,
+      "name": "Torpedo Salvo",
+      "frames": 45
+    },
+    {
+      "id": "cruiser",
+      "index": 2,
+      "name": "Particle Cannon",
+      "frames": 45
+    },
+    {
+      "id": "executor",
+      "index": 0,
+      "name": "Beam Rifle",
+      "frames": 43
+    },
+    {
+      "id": "executor",
+      "index": 1,
+      "name": "Executor Sword",
+      "frames": 42
+    },
+    {
+      "id": "executor",
+      "index": 2,
+      "name": "Judgement Lance",
+      "frames": 42
+    },
+    {
+      "id": "sovereign",
+      "index": 0,
+      "name": "Sovereign Rifles",
+      "frames": 43
+    },
+    {
+      "id": "sovereign",
+      "index": 1,
+      "name": "Judgement Missiles",
+      "frames": 45
+    },
+    {
+      "id": "sovereign",
+      "index": 2,
+      "name": "Lethe Ray",
+      "frames": 45
+    },
+    {
+      "id": "sovereign",
+      "index": 3,
+      "name": "Iron Sceptre",
+      "frames": 42
+    },
+    {
+      "id": "zephyr",
+      "index": 0,
+      "name": "Machine Gun",
+      "frames": 52
+    },
+    {
+      "id": "zephyr",
+      "index": 1,
+      "name": "Heat Axe",
+      "frames": 42
+    },
+    {
+      "id": "zephyr",
+      "index": 2,
+      "name": "Bazooka",
+      "frames": 43
+    },
+    {
+      "id": "tyrant",
+      "index": 0,
+      "name": "Gatling Array",
+      "frames": 52
+    },
+    {
+      "id": "tyrant",
+      "index": 1,
+      "name": "Hellfire Pods",
+      "frames": 45
+    },
+    {
+      "id": "tyrant",
+      "index": 2,
+      "name": "Colony Breaker",
+      "frames": 45
+    },
+    {
+      "id": "carmine_e",
+      "index": 0,
+      "name": "Scatter Gun",
+      "frames": 52
+    },
+    {
+      "id": "carmine_e",
+      "index": 1,
+      "name": "Beam Javelin",
+      "frames": 43
+    },
+    {
+      "id": "carmine_e",
+      "index": 2,
+      "name": "Heat Lance",
+      "frames": 42
+    },
+    {
+      "id": "carmine_e",
+      "index": 3,
+      "name": "Scarlet Requiem",
+      "frames": 76
+    },
+    {
+      "id": "shard",
+      "index": 0,
+      "name": "Prism Needle",
+      "frames": 43
+    },
+    {
+      "id": "shard",
+      "index": 1,
+      "name": "Null Pulse",
+      "frames": 45
+    },
+    {
+      "id": "knight",
+      "index": 0,
+      "name": "Lumen Blade",
+      "frames": 42
+    },
+    {
+      "id": "knight",
+      "index": 1,
+      "name": "Star Lance",
+      "frames": 42
+    },
+    {
+      "id": "knight",
+      "index": 2,
+      "name": "Gravity Sigil",
+      "frames": 45
+    },
+    {
+      "id": "herald",
+      "index": 0,
+      "name": "Herald Lance",
+      "frames": 46
+    },
+    {
+      "id": "herald",
+      "index": 1,
+      "name": "Choir of Light",
+      "frames": 43
+    },
+    {
+      "id": "herald",
+      "index": 2,
+      "name": "Event Horizon",
+      "frames": 45
+    },
+    {
+      "id": "aurelion",
+      "index": 0,
+      "name": "Ark Blade",
+      "frames": 46
+    },
+    {
+      "id": "aurelion",
+      "index": 1,
+      "name": "Stellar Choir",
+      "frames": 43
+    },
+    {
+      "id": "aurelion",
+      "index": 2,
+      "name": "Exodus Ray",
+      "frames": 45
+    },
+    {
+      "id": "aurelion",
+      "index": 3,
+      "name": "Sun Requiem",
+      "frames": 44
+    },
+    {
+      "id": "hollow",
+      "index": 0,
+      "name": "Erasure",
+      "frames": 45
+    },
+    {
+      "id": "hollow",
+      "index": 1,
+      "name": "Stilled Chorus",
+      "frames": 45
+    },
+    {
+      "id": "hollow",
+      "index": 2,
+      "name": "Entropy Rain",
+      "frames": 45
+    },
+    {
+      "id": "alteon_s",
+      "index": 0,
+      "name": "Gigas Knuckle",
+      "frames": 41
+    },
+    {
+      "id": "alteon_s",
+      "index": 1,
+      "name": "Arc Cleaver",
+      "frames": 42
+    },
+    {
+      "id": "alteon_s",
+      "index": 2,
+      "name": "Shoulder Missiles",
+      "frames": 45
+    },
+    {
+      "id": "alteon_s",
+      "index": 3,
+      "name": "Prism Breaker",
+      "frames": 45
+    },
+    {
+      "id": "alteon_s",
+      "index": 4,
+      "name": "Aurora Smash",
+      "frames": 83
+    },
+    {
+      "id": "alteonz_s",
+      "index": 0,
+      "name": "Zero Knuckle",
+      "frames": 41
+    },
+    {
+      "id": "alteonz_s",
+      "index": 1,
+      "name": "Aurora Cleaver",
+      "frames": 42
+    },
+    {
+      "id": "alteonz_s",
+      "index": 2,
+      "name": "Aurora Feathers",
+      "frames": 43
+    },
+    {
+      "id": "alteonz_s",
+      "index": 3,
+      "name": "Prism Breaker Zero",
+      "frames": 45
+    },
+    {
+      "id": "alteonz_s",
+      "index": 4,
+      "name": "Requiem Zero",
+      "frames": 87
+    },
+    {
+      "id": "spitter",
+      "index": 0,
+      "name": "Spine Mortar",
+      "frames": 43
+    },
+    {
+      "id": "spitter",
+      "index": 1,
+      "name": "Acid Jet",
+      "frames": 42
+    },
+    {
+      "id": "burrower",
+      "index": 0,
+      "name": "Grinding Maw",
+      "frames": 42
+    },
+    {
+      "id": "burrower",
+      "index": 1,
+      "name": "Fault Shards",
+      "frames": 43
+    },
+    {
+      "id": "broodmaw",
+      "index": 0,
+      "name": "Nursery Spines",
+      "frames": 45
+    },
+    {
+      "id": "broodmaw",
+      "index": 1,
+      "name": "Brood Maw",
+      "frames": 42
+    },
+    {
+      "id": "skyray",
+      "index": 0,
+      "name": "Razor Wing",
+      "frames": 46
+    },
+    {
+      "id": "skyray",
+      "index": 1,
+      "name": "Whip Tail",
+      "frames": 42
+    },
+    {
+      "id": "valkyr",
+      "index": 0,
+      "name": "Valkyr Vulcans",
+      "frames": 52
+    },
+    {
+      "id": "valkyr",
+      "index": 1,
+      "name": "Pursuit Missiles",
+      "frames": 45
+    },
+    {
+      "id": "valkyr",
+      "index": 2,
+      "name": "Interceptor Beam",
+      "frames": 43
+    },
+    {
+      "id": "aegisdrone",
+      "index": 0,
+      "name": "Defense Needle",
+      "frames": 43
+    },
+    {
+      "id": "aegisdrone",
+      "index": 1,
+      "name": "Pulse Fence",
+      "frames": 45
+    },
+    {
+      "id": "siegecrawler",
+      "index": 0,
+      "name": "Twin Siege Rails",
+      "frames": 43
+    },
+    {
+      "id": "siegecrawler",
+      "index": 1,
+      "name": "Airburst Shell",
+      "frames": 43
+    },
+    {
+      "id": "shade",
+      "index": 0,
+      "name": "Silenced Rail",
+      "frames": 43
+    },
+    {
+      "id": "shade",
+      "index": 1,
+      "name": "Monofilament Edge",
+      "frames": 46
+    },
+    {
+      "id": "rigger",
+      "index": 0,
+      "name": "Welding Lance",
+      "frames": 42
+    },
+    {
+      "id": "rigger",
+      "index": 1,
+      "name": "Rivet Driver",
+      "frames": 52
+    },
+    {
+      "id": "harpoon",
+      "index": 0,
+      "name": "Chain Harpoon",
+      "frames": 43
+    },
+    {
+      "id": "harpoon",
+      "index": 1,
+      "name": "Boarding Axe",
+      "frames": 42
+    },
+    {
+      "id": "breaker",
+      "index": 0,
+      "name": "Hull-Cracker Charges",
+      "frames": 45
+    },
+    {
+      "id": "breaker",
+      "index": 1,
+      "name": "Pile Driver",
+      "frames": 42
+    },
+    {
+      "id": "breaker",
+      "index": 2,
+      "name": "Demolition Cannon",
+      "frames": 43
+    },
+    {
+      "id": "gale",
+      "index": 0,
+      "name": "Skiff Carbine",
+      "frames": 52
+    },
+    {
+      "id": "gale",
+      "index": 1,
+      "name": "Boost Lance",
+      "frames": 42
+    },
+    {
+      "id": "seraphlancer",
+      "index": 0,
+      "name": "Seraph Charge",
+      "frames": 42
+    },
+    {
+      "id": "seraphlancer",
+      "index": 1,
+      "name": "Lumen Javelin",
+      "frames": 43
+    },
+    {
+      "id": "monolith",
+      "index": 0,
+      "name": "Horizon Prism",
+      "frames": 45
+    },
+    {
+      "id": "monolith",
+      "index": 1,
+      "name": "Lattice Collapse",
+      "frames": 45
+    },
+    {
+      "id": "echo",
+      "index": 0,
+      "name": "Mirror Edge",
+      "frames": 46
+    },
+    {
+      "id": "echo",
+      "index": 1,
+      "name": "Reflected Choir",
+      "frames": 43
+    },
+    {
+      "id": "aegis",
+      "index": 0,
+      "name": "Rescue Shotgun",
+      "frames": 52
+    },
+    {
+      "id": "aegis",
+      "index": 1,
+      "name": "Anchor Cable",
+      "frames": 41
+    },
+    {
+      "id": "aegis",
+      "index": 2,
+      "name": "Shield Ram",
+      "frames": 41
+    },
+    {
+      "id": "aegis",
+      "index": 3,
+      "name": "Shelter Line",
+      "frames": 42
+    },
+    {
+      "id": "nautilus",
+      "index": 0,
+      "name": "Pressure Harpoon",
+      "frames": 41
+    },
+    {
+      "id": "nautilus",
+      "index": 1,
+      "name": "Crush Pincer",
+      "frames": 42
+    },
+    {
+      "id": "nautilus",
+      "index": 2,
+      "name": "Depth Charge",
+      "frames": 45
+    },
+    {
+      "id": "nautilus",
+      "index": 3,
+      "name": "Abyssal Bell",
+      "frames": 41
+    },
+    {
+      "id": "vesper",
+      "index": 0,
+      "name": "Tuning Ray",
+      "frames": 43
+    },
+    {
+      "id": "vesper",
+      "index": 1,
+      "name": "Ribbon Choir",
+      "frames": 43
+    },
+    {
+      "id": "vesper",
+      "index": 2,
+      "name": "Quiet Interval",
+      "frames": 41
+    },
+    {
+      "id": "vesper",
+      "index": 3,
+      "name": "Names Remembered",
+      "frames": 83
+    },
+    {
+      "id": "mastodon",
+      "index": 0,
+      "name": "Rivet Battery",
+      "frames": 52
+    },
+    {
+      "id": "mastodon",
+      "index": 1,
+      "name": "Seismic Shell",
+      "frames": 43
+    },
+    {
+      "id": "mastodon",
+      "index": 2,
+      "name": "Twin Rail Driver",
+      "frames": 43
+    },
+    {
+      "id": "mastodon",
+      "index": 3,
+      "name": "Bedrock Verdict",
+      "frames": 43
+    },
+    {
+      "id": "kestrel",
+      "index": 0,
+      "name": "Wing Needles",
+      "frames": 52
+    },
+    {
+      "id": "kestrel",
+      "index": 1,
+      "name": "Crosswind Beams",
+      "frames": 43
+    },
+    {
+      "id": "kestrel",
+      "index": 2,
+      "name": "Slipstream Cut",
+      "frames": 46
+    },
+    {
+      "id": "kestrel",
+      "index": 3,
+      "name": "Return Address",
+      "frames": 87
+    },
+    {
+      "id": "cinder",
+      "index": 0,
+      "name": "Piston Fist",
+      "frames": 41
+    },
+    {
+      "id": "cinder",
+      "index": 1,
+      "name": "Slag Lance",
+      "frames": 44
+    },
+    {
+      "id": "cinder",
+      "index": 2,
+      "name": "Furnace Vent",
+      "frames": 42
+    },
+    {
+      "id": "cinder",
+      "index": 3,
+      "name": "Second Shift",
+      "frames": 82
+    },
+    {
+      "id": "orpheus",
+      "index": 0,
+      "name": "Forked Edge",
+      "frames": 46
+    },
+    {
+      "id": "orpheus",
+      "index": 1,
+      "name": "Countermelody",
+      "frames": 41
+    },
+    {
+      "id": "orpheus",
+      "index": 2,
+      "name": "Broken Measure",
+      "frames": 45
+    },
+    {
+      "id": "orpheus",
+      "index": 3,
+      "name": "A Single Voice",
+      "frames": 87
+    },
+    {
+      "id": "palisade",
+      "index": 0,
+      "name": "Lance Carbine",
+      "frames": 43
+    },
+    {
+      "id": "palisade",
+      "index": 1,
+      "name": "Escort Rockets",
+      "frames": 45
+    },
+    {
+      "id": "palisade",
+      "index": 2,
+      "name": "Pennant Lance",
+      "frames": 41
+    },
+    {
+      "id": "palisade",
+      "index": 3,
+      "name": "Road to Dawn",
+      "frames": 42
+    },
+    {
+      "id": "mantle",
+      "index": 0,
+      "name": "Carapace Shear",
+      "frames": 42
+    },
+    {
+      "id": "mantle",
+      "index": 1,
+      "name": "Caustic Glob",
+      "frames": 44
+    },
+    {
+      "id": "leech",
+      "index": 0,
+      "name": "Ring Jaws",
+      "frames": 42
+    },
+    {
+      "id": "leech",
+      "index": 1,
+      "name": "Static Bile",
+      "frames": 41
+    },
+    {
+      "id": "chrysalis",
+      "index": 0,
+      "name": "Spore Lattice",
+      "frames": 44
+    },
+    {
+      "id": "chrysalis",
+      "index": 1,
+      "name": "Nursery Pulse",
+      "frames": 41
+    },
+    {
+      "id": "bellwether",
+      "index": 0,
+      "name": "Tuning Horn",
+      "frames": 41
+    },
+    {
+      "id": "bellwether",
+      "index": 1,
+      "name": "Valley Resonance",
+      "frames": 41
+    },
+    {
+      "id": "bellwether",
+      "index": 2,
+      "name": "Fault Chorus",
+      "frames": 44
+    },
+    {
+      "id": "bailiff",
+      "index": 0,
+      "name": "Riot Rotary",
+      "frames": 52
+    },
+    {
+      "id": "bailiff",
+      "index": 1,
+      "name": "Compliance Ram",
+      "frames": 41
+    },
+    {
+      "id": "bailiff",
+      "index": 2,
+      "name": "Lockdown Shell",
+      "frames": 43
+    },
+    {
+      "id": "marauder",
+      "index": 0,
+      "name": "Scrap Scatter",
+      "frames": 52
+    },
+    {
+      "id": "marauder",
+      "index": 1,
+      "name": "Salvage Swarm",
+      "frames": 45
+    },
+    {
+      "id": "marauder",
+      "index": 2,
+      "name": "Hot-Rod Lance",
+      "frames": 41
+    },
+    {
+      "id": "cantor",
+      "index": 0,
+      "name": "Choir Needle",
+      "frames": 43
+    },
+    {
+      "id": "cantor",
+      "index": 1,
+      "name": "Stolen Verse",
+      "frames": 41
+    },
+    {
+      "id": "cantor",
+      "index": 2,
+      "name": "Violet Benediction",
+      "frames": 45
+    },
+    {
+      "id": "nullmaw",
+      "index": 0,
+      "name": "Missing Edge",
+      "frames": 42
+    },
+    {
+      "id": "nullmaw",
+      "index": 1,
+      "name": "Unwritten Wake",
+      "frames": 45
+    },
+    {
+      "id": "nullmaw",
+      "index": 2,
+      "name": "No Return",
+      "frames": 44
+    }
+  ],
+  "soundCues": [
+    "whoosh",
+    "charge",
+    "shot",
+    "hit",
+    "slash",
+    "missile",
+    "beam",
+    "cutin",
+    "laser",
+    "choir",
+    "cannon",
+    "megabeam",
+    "rocket",
+    "zap",
+    "rail",
+    "drill",
+    "bigboom",
+    "fireball",
+    "shriek",
+    "barrier",
+    "sonar",
+    "spores",
+    "nullring"
+  ],
+  "limit": "No-op drawing surface: confirms timeline execution only; appearance, browser rendering and audio playback were not checked."
+}

@@ -83,7 +83,7 @@ const EXPANSION = (() => {
     {id:'i1',after:['c1'],next:'c2',num:'01.5',title:'The Shelter Line',bg:'city',theme:'urban',lvl:2,join:['anika','corin'],enemy:['crawler','lancer','leech','wyrmling','bailiff','mantle'],
       brief:'Open the eastern shelter road. Ourobor are at the substations, and a Concord robot detachment has sealed the evacuation checkpoint.',
       pre:[['ilse','Kestrel is behind us. Six shelters are still broadcasting. We turn back.'],['mira','The command tower is gone. Dad is gone. And those things are still—'],['anika','Mira. I heard him order the shelters open before his channel cut. There are people alive because he stayed.'],['mira','Then we get them out. Show me the road.'],['corin','Ourobor at the pumps. And north of the crossing, I count Concord Lancers and a Bailiff. They have their rifles on the evacuation lane.'],['grunt_c','Halcyon, stand clear of the checkpoint. Our orders are to seize the prototype and hold the road.'],['ilse','That road is full of civilians. Lower your weapons and let them through.'],['anika','If they move on the buses, Aegis takes point.']],
-      post:[['anika','Shelter Six reports its last bus clear. No one left below.'],['mira','You said he opened the shelters. Did you hear anything after that?'],['anika','Only the evacuation tone. I kept the recording, if you want it.'],['mira','Not tonight. Keep it safe. Please.'],['corin','We are coming with you, Captain. Somebody has to keep your people afloat.']]},
+      post:[['anika','Shelter Six reports its last bus clear. No one left below.'],['mira','You said he opened the shelters. Did you hear anything after that?'],['anika','He stopped talking to you so he could talk to the drivers. They were still answering when your channel went dead.'],['corin','We are coming with you, Captain. Somebody has to keep your people afloat.']]},
     {id:'i2',after:['c2'],next:'c3',num:'02.5',title:'A Record of the Missing',bg:'ruins',theme:'coast',lvl:4,join:['leda','hugo'],enemy:['bailiff','lancer','warden','leech','bailiff','mantle'],
       brief:'Recover the civilian relay archive before Concord seizure teams destroy it. The survey crews have brought heavy equipment.',
       pre:[['leda','Your distress call included a casualty figure the Concord archive does not recognize. Forty-one thousand.'],['rei','Ashfall. They called it a meteor.'],['leda','They called nine thousand of those people temporary residents. Then removed the temporary records.'],['hugo','Leda copied the names. The Bailiffs arrived before she could send them.'],['ilse','You knew Lethe was not the only erased column.'],['leda','I knew the columns did not add up. That is a smaller courage. I would like to attempt a larger one.'],['hugo','Mastodon will open the road. You keep the relay standing.']],
@@ -94,11 +94,11 @@ const EXPANSION = (() => {
       post:[['emi','The last train is moving. They kept the workshop keys. Said we might need them after the war.'],['brann','We will. Grandpa says machines should do something useful when the fighting stops.'],['emi','He sounds like someone worth meeting.'],['noor','I have a packet for him. Forty years late. From the first crew that helped him pour the reactor housing.']]},
     {id:'i4',after:['c4'],next:null,num:'04.5',title:'Names Above the Clouds',bg:'sky',theme:'elevator',lvl:8,join:[],enemy:['bailiff','lancer','marauder','zephyr','bailiff','chrysalis'],
       brief:'A refugee convoy is caught beneath the elevator firing lanes. Break the cordon before the fleet divides its forces.',
-      pre:[['gunnar','We split the fleet now, those transports spend six hours without an escort.'],['odessa','The launchers are aimed at their departure lane. That is not an accident.'],['leda','The registry lists those transports as empty. It has already decided no one aboard can die.'],['mira','Put the names on our channel. All of them.'],['ilse','Both routes will wait. Today we escort one fleet.']],
-      post:[['mira','I thought saying their names would make me feel better.'],['leda','Did it?'],['mira','It made them people. That is harder.'],['ilse','Keep that difficulty. Commands get dangerous when it becomes easy.']]},
+      pre:[['gunnar','We split the fleet now, those transports spend six hours without an escort.'],['odessa','The launchers are aimed at their departure lane. That is not an accident.'],['leda','The registry lists those transports as empty. It has already decided no one aboard can die.'],['mira','I can pass on the callsigns. Ask each ship first. We don’t need a person’s name to leave them room on the runway.'],['ilse','Both routes will wait. Today we escort one fleet.']],
+      post:[['mira','One pilot left his radio blank until he was through. Then he called back to ask if there was anyone behind him.'],['leda','Did you tell him?'],['mira','I asked the next pilot if she wanted to answer for herself. We flew the rest of the lift listening to them talk about lunch.']]},
     {id:'i5',after:['c6a','c6b'],next:'c7',num:'06.5',title:'A Voice Outside the Choir',bg:'colony',theme:'colony',lvl:15,join:['orran','vale'],enemy:['cantor','knight','shard','marauder','cantor','bailiff'],
       brief:'A Vael dissident and a civilian escort are trapped between three forces. Silence the conductors and secure the colony docks.',
-      pre:[['orran','Do not answer the conductor. It will use the reply to find you.'],['rei','I can hear it through the hull. It is making every voice sound the same.'],['vale','My convoy followed a rescue signal. It turned out to be a targeting beacon. Orpheus cut it before the cruisers arrived.'],['orran','The Choir calls that treason. My friend called it listening. She is no longer here to name it.'],['rei','Then you can name it. Fly with us.'],['vale','Palisade has eighteen families behind its shield. Find us a route, and we are yours.']],
+      pre:[['orran','Do not answer the conductor. It will use the reply to find you.'],['rei','I can hear it through the hull. It is making every voice sound the same.'],['vale','My convoy followed a rescue signal. It turned out to be a targeting beacon. Orpheus cut it before the cruisers arrived.'],['orran','My friend Neris wrote the first circuit that could filter out an order. The Choir let us keep it, as long as no one switched it on.'],['rei','Did she?'],['orran','Once. She shut off her receiver to listen to a ship we’d been told to leave behind. When I looked again, neither ship was there.'],['vale','Palisade has eighteen families behind its shield. Show us someplace to dock and let us decide whether to stay.']],
       post:[['orran','You will ask me what the Vael want. I cannot answer for all of them.'],['rei','Good. Neither can I.'],['vale','The convoy wants to stop for the night. Somewhere with a sky.'],['ilse','Pell, find them a sky. Then put their escort on the roster.']]},
     {id:'i6',after:['c7'],next:'c8',num:'07.5',title:'The Molting Choir',bg:'hive',theme:'hive',lvl:18,join:[],enemy:['mantle','leech','chrysalis','bellwether','wyrmling','mantle','leech'],
       brief:'A wounded brood has mistaken the fleet’s reactor wake for a stolen Heart fragment. Clear a corridor without destroying its nursery.',
@@ -106,12 +106,12 @@ const EXPANSION = (() => {
       post:[['corin','The brood is moving east. Away from us.'],['brann','They carried the little ones first.'],['leda','Put that in the report before the combat numbers.'],['anika','Done. And Captain? We should decide what we call this. It was not a victory over them.']]},
     {id:'i7',after:['c8'],next:'i8',num:'08.3',title:'The Weight of an Order',bg:'space',theme:'space',lvl:21,join:[],enemy:['bailiff','warden','marauder','cantor','knight','cruiser','bailiff'],
       brief:'Concord and Free States remnants are fighting over evacuation tugs. Disable the seizure force and keep the common channel open.',
-      pre:[['hugo','They are charging passage by reactor output. Small boats get no berth.'],['lucien','The commander used to fly under my flag. I can make him listen.'],['ilse','Try. Before we fire.'],['lucien','Remnant squadron: this is Lucien Ash. Those people are not cargo.'],['vale','He has cut the civilian channel.'],['ilse','Then send it through ours. Every gunner hears the passengers before receiving a target.'],['leda','Including our gunners, Captain?'],['ilse','Especially ours.']],
+      pre:[['hugo','They are charging passage by reactor output. Small boats get no berth.'],['lucien','The remnant commander used to fly under my flag. Give me the long-range channel. I might still get him to answer it.'],['ilse','Try. Before we fire.'],['lucien','Remnant squadron: this is Lucien Ash. Those people are not cargo.'],['vale','He has cut the civilian channel.'],['ilse','Then send it through ours. Every gunner hears the passengers before receiving a target.'],['leda','Including our gunners, Captain?'],['ilse','Especially ours.']],
       post:[['lucien','He surrendered to you. Not to me.'],['ilse','He surrendered when the tug pilots refused to move. Give them the credit.'],['hugo','For once, that can be literal. I have his requisition ledger.'],['leda','And the first unredacted one I have seen in years.']]},
     {id:'i8',after:[],next:'c9',num:'08.7',title:'What the Dark Repeats',bg:'void',theme:'vael',lvl:23,join:[],enemy:['nullmaw','cantor','shard','nullmaw','knight','cantor'],
       brief:'An entropic echo has learned the refugee frequencies. Sever the false beacons before the fleet reaches Antarctica.',
-      pre:[['noor','I have a message from Kestrel Base. Original timestamp. Commander Solenne’s voice.'],['mira','Play it.'],['orran','Wait. It repeats the breath between every word. Exactly the same breath.'],['mira','...Do not play it.'],['yuna','The dark found our recordings. It is learning which voices make us turn around.'],['rei','Dad said the Heart remembers. Maybe the Silence only copies.'],['mira','Then it can copy this: we are coming, and we know the difference.']],
-      post:[['mira','Anika. The real recording. I think I can listen now.'],['anika','I will sit with you.'],['orran','A copied voice cannot choose to stay. A remembered one can teach us to.'],['rei','Antarctica ahead. All hands, keep the channel open.']]},
+      pre:[['noor','I have a message from Kestrel Base. Original timestamp. Commander Solenne’s voice.'],['mira','Ask him where I left the keys to the crane.'],['solenne','Leave the road lit. They’ll need to see where to run.'],['mira','Where did I leave the keys, Dad?'],['solenne','Leave the road lit. They’ll need to see where to run.'],['orran','Same breath. Same answer. Close that circuit. If it can’t tell where we listen from, it will have to show us where it is.'],['rei','Check the sensors as we advance. If anything makes the same call twice, confirm it with your eyes before you follow.']],
+      post:[['mira','Is it all right if I ask you to sit with me for a bit, Anika?'],['anika','Of course.']]},
   ];
   const stagePilots=[['rei','mira','ilse','gunnar'],['rei','mira','ilse','gunnar','odessa'],['rei','mira','ilse','gunnar','brann','odessa'],['rei','mira','ilse','gunnar','brann','odessa'],['rei','mira','ilse','gunnar','brann','odessa','jin','yuna'],['rei','mira','ilse','gunnar','brann','odessa','jin','yuna','sera'],['rei','mira','ilse','gunnar','brann','odessa','jin','yuna','sera','lucien'],['rei','mira','ilse','gunnar','brann','odessa','jin','yuna','sera','lucien']];
   const slots=[[3,5],[3,7],[1,3],[2,8],[4,6],[1,6],[4,9],[5,4],[2,2],[5,8]],enemySlots=[[11,2],[12,8],[13,5],[15,7],[14,2],[15,10],[10,10],[11,5],[16,3],[16,9],[13,10],[10,1]];
@@ -194,6 +194,11 @@ const EXPANSION = (() => {
       { s: 'mira', t: 'I hear Two. I am staying right here until they stop needing me.' },
     ] },
   ];
+  shelter.post.splice(3, 0,
+    ...storyVariant('shelter_audio', s => s.flags.kestrel_custody === 'shelters',
+      [{ s: 'anika', t: 'The drivers sent you their copy of the recording. They added their own replies, up to the gate.' }],
+      [{ s: 'anika', t: 'I asked the bridge to keep the recording for you. Instead of playing it tonight, I could tell you who was on the other end.' }]),
+    { s: 'mira', e: 'sad', t: 'Not tonight. I want to hear the drivers count off one more time.' });
   shelter.post.push(
     { s: 'anika', t: 'The shelter registry has a place for names and a place for numbers. Either will tell the next crew how many beds to make.' },
     { choice: [
@@ -220,6 +225,29 @@ const EXPANSION = (() => {
   const originalC9Allies=CHAPTERS.c9.allies;
   CHAPTERS.c9.allies=s=>(typeof originalC9Allies==='function'?originalC9Allies(s):originalC9Allies||[]).concat(s.flags.nursery_channel?[{m:'mantle',x:7,y:0,lvl:22,name:'Nursery Guardian'}]:[]);
   CODEX.unbroken={t:'The Unbroken Chorus',b:'Eight crews joined the Halcyon for eight different reasons: shelter, recovery, evidence, work, a message, a home, a remembered friend, a road. Their machines were built for tasks the war tried to erase. The auxiliary wing deploys up to four of them alongside the main squadron.'};
+  CHAPTERS.i5.pre.splice(2, 0,
+    ...storyVariant('dock_dispatch', s => s.flags.route === 'B',
+      [{ s: 'yuna', t: 'My mother volunteered on the docking deck. She says tell the Palisade to ask for her by name when they get in.' }],
+      [{ s: 'noor', t: 'Aster-9 survived. We have a civilian reply from a woman named Ishara. She’s opening a converted cargo dock for the Palisade.' }]));
+  CHAPTERS.i5.post.splice(3, 0,
+    ...storyVariant('noctis_reply', s => ['listen', 'eject'].includes(s.flags.yuna_release),
+      storyVariant('noctis_link', s => s.flags.yuna_release === 'listen',
+        [{ s: 'yuna', t: 'When you spoke through my core, you left it quiet long enough for me to answer. I borrowed that trick to dock the first ship.' }],
+        [{ s: 'yuna', t: 'I told the last pilot they could leave their frame and cross to us. I also said we’d wait if they wanted to bring it along. Both parts helped.' }])));
+  CHAPTERS.i8.post.push(
+    { s: 'anika', t: 'The original is safe. I can play it here, or keep it away from the radio until you ask.' },
+    { choice: [
+      { t: 'Listen with Anika now.', set: { solenne_recording: 'together' }, go: 'recording_play' },
+      { t: 'Ask Anika to hold it until you’re ready.', set: { solenne_recording: 'later' }, go: 'recording_later' },
+    ] },
+    { label: 'recording_play' },
+    { s: 'solenne', t: '{comm}Leave the road lit. They’ll need to see where to run. Shelter Four, I heard you. Go on when you’re ready.{/comm}' },
+    { s: 'mira', e: 'sad', t: 'He waited for them. I didn’t remember the wait.' },
+    { go: 'recording_done' },
+    { label: 'recording_later' },
+    { s: 'anika', t: 'I’ll keep it. Could still sit here for a bit.' },
+    { label: 'recording_done' },
+    { s: 'pell', t: 'Antarctica ahead. Open a channel on each band and wait for a response.' });
   CHAPTERS.i8.map.fog = true;
   return {crew:crew.map(x=>x[0]),portraits,units:units.map(x=>x[0]),chapters:extras.map(x=>x.id)};
 })();

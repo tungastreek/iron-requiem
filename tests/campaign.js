@@ -25,7 +25,7 @@ async function simulate(root,id,route='A',trueRoute=true,seed=17,options={}){
   let map=read('js/map/tactics.js').replace('return { get geom()', 'return { _qa:{aiAct,battle,finishUnit,runEvents,checkEnd,phaseStart,makeUnit,pathTo,animateMove}, get geom()');vm.runInContext(map,c,{filename:'tactics.js'});
   // main.js owns migration; here only the ordinary default save is needed.
   let main=read('js/main.js');vm.runInContext(main,c,{filename:'main.js'});
-  c.caseRoute=route;c.caseTrue=trueRoute;c.targetChapter=id;c.legacy=!!options.legacy;c.levelOverride=options.level||0;c.upgradeOverride=options.upgrades??-1;c.mode=options.mode||'normal';
+  c.caseRoute=route;c.caseTrue=trueRoute;c.targetChapter=id;c.legacy=!!options.legacy;c.levelOverride=options.level||0;c.upgradeOverride=options.upgrades??-1;c.mode=options.mode||'normal';c.fieldPlan=!!options.fieldPlan;
   vm.runInContext(`function runInstant(script){const labels=Object.fromEntries(script.map((x,i)=>[x.label,i]).filter(x=>x[0]));for(let i=0;i<script.length;i++){const x=script[i];if(x.if){if(x.if(SAVE))i=labels[x.go];continue}if(x.go){i=labels[x.go];continue}if(x.set)Object.assign(SAVE.flags,x.set);if(x.res)SAVE.flags.res=(SAVE.flags.res||0)+x.res;if(x.join)MAP.addRoster(x.join);if(x.codex&&!SAVE.codex.includes(x.codex))SAVE.codex.push(x.codex);if(x.choice){let o=x.choice.find(o=>o.set?.route===caseRoute)||x.choice.find(o=>o.set?.true_route===caseTrue)||x.choice[caseTrue?0:x.choice.length-1];if(o.set)Object.assign(SAVE.flags,o.set);if(o.res)SAVE.flags.res=(SAVE.flags.res||0)+o.res;if(o.go)i=labels[o.go];}if(x.remove&&G.map){const u=G.map.find(x.remove);if(u){u.hp=0;G.map.defeatedTurn[u.tag]=G.map.turn;}}if(x.endmap)return 'endmap:'+x.endmap;if(x.end)return 'end:'+x.end;}}
   SAVE=defaultSave();SAVE.difficulty=mode;SAVE.settings.anim='off';SAVE.settings.defAuto=legacy;SAVE.settings.autoEnd=false;SAVE.flags.route=caseRoute;
   G.map={find:()=>({hp:1}),units:[],defeatedTurn:{}};let cursor='c1',safe=0;while(cursor!==targetChapter&&cursor&&safe++<40){const ch=CHAPTERS[cursor];runInstant(ch.pre);for(const ev of ch.events||[]){if(!ev.cond||ev.cond(SAVE)){for(const j of ev.join||[])MAP.addRoster(j.p);if(ev.defect){const u=(ch.enemies||[]).find(e=>e.tag===ev.defect);if(u?.p)MAP.addRoster(u.p);}if(ev.upgrade)SAVE.flags.zero=true;}}runInstant(ch.post);cursor=typeof ch.next==='function'?ch.next(SAVE):ch.next;}
@@ -67,7 +67,83 @@ async function simulate(root,id,route='A',trueRoute=true,seed=17,options={}){
           }
         }
         const known=id=>PILOTS[actor.pilot].spirits.some(([s,l])=>s===id&&(legacy||actor.lvl>=l))||(typeof CLASSES!=='undefined'&&(CLASSES.personal[actor.pilot]?.tiers || []).flat().some(n=>n.fx.spirit===id&&SAVE.pilots[actor.pilot].nodes[n.id]));
-        const cast=async(id,target)=>{if(known(id)&&actor.sp>=SPIRITS[id].cost&&!actor.buf[id])await MAP.useSpirit(actor,id,target);};
+        const cast=async(id,target)=>{if(known(id)&&actor.sp>=CLASSES.spiritCost(actor,id,SAVE)&&!actor.buf[id])return MAP.useSpirit(actor,id,target);};
+        if (fieldPlan) {
+          const foe = G.map.units.filter(u=>u.team==='enemy' && u.hp>0);
+          const friends = G.map.units.filter(u=>u.team==='player' && u.hp>0);
+          const focal = G.map.ch.win.boss || G.map.ch.win.bosses?.find(tag=>G.map.find(tag));
+          const vital = G.map.ch.vital.includes(actor.pilot);
+          const maxHP = CB.mstats(actor).hp;
+          const origin = [actor.x,actor.y,actor.moveDistance||0];
+          const pressure = foe.map(o=>{
+            const weapons = CB.weapons(o).filter(w=>!CB.usable(o,w,null,false));
+            const held = o.hold && G.map.turn<=o.hold;
+            const reach = Math.max(0,...weapons.map(w=>Math.max(w.rmax,held||!w.post ? 0 : CB.mstats(o).move+w.moveMax)));
+            return {o,reach,mass:o.boss ? 1.65 : 1};
+          });
+          const danger = () => pressure.reduce((n,{o,reach,mass})=>n+(CB.dist(actor,o)<=reach ? mass : 0),0);
+          const clients=MAP.serviceTargets(actor).filter(o=>CB.mstats(o).hp-o.hp >= Math.max(1300,CB.mstats(o).hp*.28))
+            .sort((a,b)=>a.hp/CB.mstats(a).hp-b.hp/CB.mstats(b).hp);
+          if(CB.classFx(actor).fieldService && clients.length){
+            await MAP.service(actor,clients[0],false);
+            return;
+          }
+          const patients=friends.filter(o=>o.hp<CB.mstats(o).hp*.54&&CB.dist(actor,o)<=SPIRIT_TUNING.mendRange)
+            .sort((a,b)=>a.hp/CB.mstats(a).hp-b.hp/CB.mstats(b).hp);
+          if(patients.length)await cast('mend',patients[0]);
+          if(actor.hp<maxHP*.57)await cast('guts');
+          if(vital&&danger()>=2.4)await cast('ironwall');
+          if(vital&&actor.hp<maxHP*.56&&danger()>0)await cast('alert');
+          const reachable=MAP.reach(actor);
+          const goals=foe.some(o=>o.tag===focal) ? foe.filter(o=>o.tag===focal) : foe;
+          const road=new Set(convoy.flatMap(o=>o.escortPath.slice(o.escortStep+1).map(tile=>tile.join())));
+          let best=null;
+          for(const tile of reachable.tiles) {
+            const pos=tile.split(',').map(Number);
+            const route=MAP._qa.pathTo(reachable,{x:origin[0],y:origin[1]},...pos);
+            [actor.x,actor.y]=pos; actor.moveDistance=origin[2]+route.length;
+            const threats=danger(), terrain=TERRAIN[G.map.tile(...pos)];
+            const cohesion=friends.filter(o=>o!==actor&&CB.dist(actor,o)<=2).length;
+            const approach=Math.min(25,...goals.map(o=>CB.dist(actor,o)));
+            const repair = (G.map.tile(...pos)==='b' && !CB.mstats(actor).fly ? 1 : 0)
+              + Number(friends.some(o=>o!==actor&&MECHS[o.mech].ship&&CB.dist(actor,o)===1));
+            const vulnerability=(vital ? 230 : 125)*(maxHP/Math.max(1,actor.hp))*(actor.buf.ironwall ? .65 : 1);
+            const setup=-approach*92+terrain.def*7+cohesion*60+repair*(1-actor.hp/maxHP)*740
+              - threats*vulnerability - Math.max(0,threats-2.2)**2*(vital ? 115 : 62) - (road.has(tile) ? 1500 : 0);
+            const wait={score:setup,pos,route};
+            if(!best||wait.score>best.score)best=wait;
+            for(const target of foe) {
+              const w=CB.bestWeapon(actor,target,route.length>0,false);
+              if(!w)continue;
+              const f=CB.forecast(actor,target,w,'counter');
+              const reply=CB.bestWeapon(target,actor,false,true);
+              const counter=reply?CB.responseForecast(target,actor,reply,w):null;
+              const kill=f.dmg>=target.hp, replyRisk=counter ? counter.dmg*counter.hit/100*(kill?1-f.hit/100:1) : 0;
+              const score=setup+(Math.min(f.dmg,target.hp)+(kill?1800:0)+(target.tag===focal?570:0))*f.hit/100
+                - replyRisk*(vital ? .9 : .55);
+              if(score>best.score)best={score,pos,route,target,w};
+            }
+          }
+          [actor.x,actor.y,actor.moveDistance]=origin;
+          if(best?.route.length) {
+            await MAP._qa.animateMove(actor,best.route);
+            actor.moved=true;
+          }
+          if(best) {
+            MAP.ui.sel=actor; MAP.ui.mode='menu';
+            if(danger()>=1.25&&CLASSES.maneuver(actor.mech)?.id==='anchorStance')MAP.useManeuver(actor);
+            if(best.target&&['coreSync','rangeLock'].includes(CLASSES.maneuver(actor.mech)?.id))MAP.useManeuver(actor);
+          }
+          if(best?.target) {
+            if(vital&&danger()>2.6)await cast('ironwall');
+            const f=CB.forecast(actor,best.target,best.w,'counter');
+            if(f.hit<71)await cast('strike');
+            if(vital&&danger()>0.8&&actor.hp<maxHP*.56)await cast('alert');
+            if(f.hit>80&&best.target.hp>f.dmg*1.15)await cast('valor');
+            if((!vital||danger()<1.2)&&f.hit<91)await cast('focus');
+            await MAP._qa.battle(actor,best.target,best.w);
+          }
+        } else {
         if(!legacy){
           const patients=G.map.units.filter(u=>u.team==='player'&&u.hp>0&&CB.mstats(u).hp-u.hp>=2600)
             .sort((a,b)=>a.hp/CB.mstats(a).hp-b.hp/CB.mstats(b).hp);
@@ -91,6 +167,7 @@ async function simulate(root,id,route='A',trueRoute=true,seed=17,options={}){
           const shot=shots.sort((a,b)=>score(b)-score(a))[0];
           if(shot&&(actor.hp>CB.mstats(actor).hp*.35||score(shot)>3500))await MAP._qa.battle(actor,shot.d,shot.w);
         }else await MAP._qa.aiAct(actor);
+        }
         if(G.map){await MAP._qa.finishUnit(actor);if(G.map)await MAP._qa.runEvents();if(G.map)await MAP._qa.checkEnd();}
       })()`,c);actions++;
     }

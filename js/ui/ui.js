@@ -5,6 +5,11 @@ const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag);
 const fmt = s => String(s).replace(/\{P\}/g, (NAMES.rei || 'Rei').split(' ')[0]);
 
 const UI = (() => {
+  function portrait(pilot, width, height, className, expression = 'normal') {
+    const canvas = h('canvas', { width, height, class: className, 'aria-hidden': 'true' });
+    canvas.getContext('2d').drawImage(ART.portrait(pilot, expression, width, height), 0, 0);
+    return canvas;
+  }
   // ================= STORY PLAYER =================
   const ENEMY_SIDE = ['kroll', 'draike', 'vasse', 'ixion', 'aurelion', 'hollow', 'beast', 'mother', 'grunt_c', 'grunt_f', 'vael'];
   let story = { bgKey: 'black', t0: 0, raf: 0, L: null, R: null, active: null, log: [], auto: false, skip: false };
@@ -24,7 +29,7 @@ const UI = (() => {
     const slot = $('#port' + side);
     if (!sp || sp === 'narr') { slot.innerHTML = ''; slot.dataset.sp = ''; return; }
     if (slot.dataset.sp !== sp + expr) {
-      slot.innerHTML = ''; const cv = ART.portrait(sp, expr, 360, 450); const img = h('canvas', { width: 360, height: 450, class: 'portrait' }); img.getContext('2d').drawImage(cv, 0, 0); slot.appendChild(img);
+      slot.replaceChildren(portrait(sp, 360, 450, 'portrait', expr));
       slot.dataset.sp = sp + expr; slot.classList.remove('enter'); void slot.offsetWidth; slot.classList.add('enter');
     }
   }
@@ -114,8 +119,9 @@ const UI = (() => {
         if (!isN) {
           const side = speakerSide(c.s); setPortrait(side, c.s, c.e || 'normal');
           $('#portL').classList.toggle('dim', side !== 'L'); $('#portR').classList.toggle('dim', side !== 'R');
-          $('#story .name').textContent = fmt(NAMES[c.s] || c.s); $('#story .name').style.setProperty('--nc', (PORTRAITS[c.s] || {}).eye || '#62f3ff');
-        } else { $('#story .name').textContent = ''; $('#portL').classList.add('dim'); $('#portR').classList.add('dim'); }
+          dlg.classList.toggle('hostile', side === 'R');
+          $('#story .name').textContent = fmt(NAMES[c.s] || c.s);
+        } else { dlg.classList.remove('hostile'); $('#story .name').textContent = ''; $('#portL').classList.add('dim'); $('#portR').classList.add('dim'); }
         story.log.push({ n: isN ? '' : fmt(NAMES[c.s] || ''), t: DIALOGUE.plain(text) }); if (story.log.length > 200) story.log.shift();
         await typeText($('#story .text'), text,c.s);
         await clickWait();
@@ -219,16 +225,20 @@ const UI = (() => {
     const p = $('#sidePanel'); p.innerHTML = '';
     const m = MECHS[u.mech], ms = CB.mstats(u), ps = CB.pstats(u);
     const pid = u.portrait || u.pilot || 'grunt_c';
-    const pc = ART.portrait(pid, 'normal', 96, 120); const pimg = h('canvas', { width: 96, height: 120, class: 'pmini' }); pimg.getContext('2d').drawImage(pc, 0, 0);
+    const pimg = portrait(pid, 96, 120, 'pmini');
     const name = u.nameOverride || m.name;
     const ter = CB.ter(u.mech);
     const pm = CB.formation(u);
-    p.appendChild(h('div', { class: 'uhead ' + u.team }, pimg, h('div', {}, h('div', { class: 'uname' }, name), h('div', { class: 'upilot' }, (u.pname || NAMES[u.pilot] || '') + ` · Lv ${u.lvl}`), h('div', { class: 'ucls' }, m.cls), h('div', { class: 'armorTag', style: `--c:${ARMOR[ms.armor].color}` }, ARMOR[ms.armor].name + ' · ' + m.size))));
+    const pilotName = u.pname || NAMES[u.pilot];
+    p.appendChild(h('div', { class: 'uhead ' + u.team }, pimg, h('div', {}, h('div', { class: 'uname' }, name), h('div', { class: 'upilot' }, pilotName ? `${pilotName} · Lv ${u.lvl}` : `Lv ${u.lvl}`), h('div', { class: 'ucls' }, m.cls), h('div', { class: 'armorTag', style: `--c:${ARMOR[ms.armor].color}` }, ARMOR[ms.armor].name + ' · ' + m.size))));
     const variant=typeof ENEMIES!=='undefined'?ENEMIES.label(u):null;if(variant)p.appendChild(h('p',{class:'muted small'},variant.description));
     if (u.team === 'player') p.appendChild(classBadge(u));
     const assist = COMBOS.remaining(u,'attack'), guard = COMBOS.remaining(u,'guard');
     p.appendChild(h('div',{class:'tags'},assist?h('span',{class:'tag green'},'Assist '+assist):null,guard?h('span',{class:'tag'},'Guard '+guard):null,
-      CB.classFx(u).resonance?h('span',{class:'tag'},'Core '+(u.resonance || 0)+'%'):null));
+      CB.classFx(u).resonance?h('span',{class:'tag'},'Core '+(u.resonance || 0)+'%'):null,
+      u.recoil ? h('span', { class: 'tag recoilRisk' }, 'Exposed · +' + u.recoil + ' incoming hit') : null,
+      u.buf.braced ? h('span',{class:'tag green'},'Braced') : null,
+      u.buf.rangeLock ? h('span',{class:'tag green'},'Range locked') : null));
     p.appendChild(bar(u.hp, ms.hp, 'hp')); p.appendChild(bar(u.en, ms.en, 'en'));
     if (u.escortPath) {
       p.appendChild(h('p', { class: 'hint' }, 'Follows the marked road during the ally phase. Keep its next tile clear.'));
@@ -237,7 +247,7 @@ const UI = (() => {
     p.appendChild(h('div', { class: 'kv four' }, h('span', {}, 'Will'), h('b', { class: 'gold' }, u.will), h('span', {}, 'SP'), h('b', { class: 'green' }, `${u.sp}`), h('span', {}, 'Move'), h('b', {}, ms.move), h('span', {}, 'Mob'), h('b', {}, ms.mob), h('span', {}, 'Armor'), h('b', {}, ms.arm), h('span', {}, 'Terrain'), h('b', { title: 'Air / Land / Sea / Space' }, `${ter.air}${ter.lnd}${ter.sea}${ter.spc}`)));
     if (pm) p.appendChild(h('div', { class: 'tag green' }, `Formation: +${pm} evasion from adjacent allies`));
     const sts = Object.keys(u.status); if (sts.length) p.appendChild(h('div', { class: 'tags' }, sts.map(k => h('span', { class: 'tag', style: `--c:${STATUS[k].color}`, title: STATUS[k].desc }, `${STATUS[k].name} ${u.status[k]}`))));
-    const bufs = Object.keys(u.buf).filter(k => u.buf[k]); if (bufs.length) p.appendChild(h('div', { class: 'tags' }, bufs.map(k => h('span', { class: 'tag green' }, SPIRITS[k] ? SPIRITS[k].name : k))));
+    const bufs = Object.keys(u.buf).filter(k => u.buf[k] && k !== 'braced' && k !== 'rangeLock'); if (bufs.length) p.appendChild(h('div', { class: 'tags' }, bufs.map(k => h('span', { class: 'tag green' }, SPIRITS[k] ? SPIRITS[k].name : k))));
     // weaknesses
     const weak = Object.keys(ATK).filter(k => CHART[k][ms.armor] > 1), res = Object.keys(ATK).filter(k => CHART[k][ms.armor] < 1);
     p.appendChild(h('div', { class: 'wr' }, h('span', { class: 'muted' }, 'Weak to '), weak.map(chip), h('br'), h('span', { class: 'muted' }, 'Resists '), res.map(chip)));
@@ -254,6 +264,17 @@ const UI = (() => {
     const add = (label, fn, dis, hint) => menu.appendChild(h('button', { class: 'act', disabled: dis ? 'disabled' : null, title: hint || '', onclick: () => { SFX.play('select'); fn(); } }, label));
     add('Attack', () => weaponPanel(u, moved), !canAtk, canAtk ? '' : 'No target in range');
     add('Spirit', () => spiritPanel(u));
+    const maneuver = MAP.maneuverStatus(u);
+    if (maneuver) {
+      const {skill,reason} = maneuver;
+      menu.appendChild(h('button', { class:'act maneuver', disabled:reason ? 'disabled' : null,
+        style:'--class-ink:'+CLASSES.get(u.mech).color,
+        onclick:() => {
+          if (!MAP.useManeuver(u)) return;
+          actionMenu(u,moved);
+        } }, h('b',{},skill.name), h('span',{},reason || skill.cost+' EN · once per mission'),
+        reason ? null : h('small',{},skill.text)));
+    }
     const fx = CB.classFx(u);
     if (fx.fieldService) {
       const allies = MAP.serviceTargets(u);
@@ -282,44 +303,78 @@ const UI = (() => {
     add('Cancel', () => MAP.cancel());
     showUnit(u);
   }
-  function weaponPanel(u, moved) {
-    const pnl = $('#wpnPanel'); pnl.innerHTML = ''; pnl.hidden = false;
-    pnl.appendChild(h('div', { class: 'phead' }, 'Select weapon', h('span', { class: 'muted small' }, moved ? ' · moved: post-move (P) weapons only' : '')));
+  function rangeText(w,moved=false) {
+    const {min,max} = CB.weaponRange(w,moved);
+    if (max<min) return 'Stationary only';
+    return min===max ? String(min) : min+'–'+max;
+  }
+  function recoilText(weapon) {
+    return 'Exposes shooter · +' + weapon.recoil + ' incoming hit until next turn';
+  }
+  function weaponPanel(u,moved) {
+    const pnl = $('#wpnPanel');
+    pnl.replaceChildren(h('div',{class:'phead'},moved ? 'Weapons after moving' : 'Weapons at current position'));
+    pnl.hidden = false;
     for (const w of CB.weapons(u)) {
-      const why = CB.usable(u, w, null, moved);
-      const hasT = G.map.units.some(o => o.hp > 0 && (o.team === 'enemy') !== (u.team === 'enemy') && CB.usable(u, w, CB.dist(u, o), moved, false, o) === null);
-      const reason = why && why !== 'range' ? { move: 'Not post-move', en: 'Low EN', ammo: 'No ammo', will: `Will ${w.will}` }[why] : (!hasT ? 'No target' : '');
-      pnl.appendChild(h('button', { class: 'wbtn' + (w.finisher ? ' fin' : ''), disabled: reason ? 'disabled' : null, onclick: () => { SFX.play('select'); pnl.hidden = true; $('#actMenu').hidden = true; MAP.beginAttack(u, w); } },
-        chip(w.type), h('span', { class: 'wn' }, w.name + (w.combo?' · COMBO':'') + (w.post ? ' ᴾ' : '')), h('span', { class: 'wp' }, w.pow), h('span', { class: 'wr2' }, `${w.rmin}-${w.rmax}`), h('span', { class: 'we' }, w.en ? `${w.en} EN${w.combo?' each':''}` : w.ammo ? `${u.ammo[w.idx] != null ? u.ammo[w.idx] : w.ammo} rds` : '—'),
-        w.status ? h('span', { class: 'stchip', style: `--c:${STATUS[w.status.id].color}` }, `${STATUS[w.status.id].name} ${w.status.ch}%`) : null,
-        reason ? h('span', { class: 'why' }, reason) : null));
+      const why = CB.usable(u,w,null,moved);
+      const hasTarget = G.map.units.some(o => o.hp>0 && (o.team==='enemy')!==(u.team==='enemy')
+        && MAP.revealed(o.x,o.y) && CB.usable(u,w,CB.dist(u,o),moved,false,o)===null);
+      const blocked = {move:'Cannot fire after this move',en:'Low EN',ammo:'Out of ammo',will:'Requires '+w.will+' Will',partner:'Partner unavailable'}[why];
+      const reason = blocked || (hasTarget ? '' : 'No target in range');
+      pnl.appendChild(h('button',{class:'wbtn'+(w.finisher?' fin':''),disabled:reason?'disabled':null,
+        onclick:()=>{SFX.play('select');pnl.hidden=true;$('#actMenu').hidden=true;MAP.beginAttack(u,w);}},
+        chip(w.type),h('span',{class:'wn'},w.name,h('small',{class:'weaponRole'},w.role+' · '+(w.post?'Mobile '+rangeText(w,true):'Stationary'))),
+        h('span',{class:'wp'},w.pow),h('span',{class:'wr2'},rangeText(w,moved)),
+        h('span',{class:'we'},w.en ? w.en+' EN'+(w.combo?' each':'') : w.ammo ? (u.ammo[w.idx] ?? w.ammo)+' rds' : '—'),
+        w.status ? h('span',{class:'stchip',style:'--c:'+STATUS[w.status.id].color},STATUS[w.status.id].name+' '+w.status.ch+'%') : null,
+        w.recoil ? h('span', { class: 'recoilRisk weaponRisk' }, recoilText(w)) : null,
+        reason ? h('span',{class:'why'},reason) : null));
     }
-    pnl.appendChild(h('button', { class: 'btn sm', onclick: () => { pnl.hidden = true; actionMenu(u, moved); } }, 'Back'));
+    pnl.appendChild(h('button',{class:'btn sm',onclick:()=>{pnl.hidden=true;actionMenu(u,moved);}},'Back'));
   }
   function spiritPanel(u) {
-    const pnl = $('#wpnPanel'); pnl.innerHTML = ''; pnl.hidden = false;
-    pnl.appendChild(h('div', { class: 'phead' }, `Spirit commands · SP ${u.sp}`));
+    const pnl = $('#wpnPanel');
+    pnl.replaceChildren(h('div',{class:'phead'},'Spirit commands · '+u.sp+' SP'));
+    pnl.hidden = false;
+    const used = u.spiritUsed;
+    pnl.appendChild(h('p',{class:'spiritRule muted small'},used ? 'Spirit spent this turn' : 'One Spirit command per pilot each turn'));
     for (const sid of pilotSpirits(u.pilot)) {
-      const sp = SPIRITS[sid], cost = CLASSES.spiritCost(u,sid,SAVE), active = u.buf[sid];
-      pnl.appendChild(h('button', { class: 'wbtn spirit', disabled: (u.sp < cost || active) ? 'disabled' : null, title: sp.desc, onclick: async () => {
-        if (sid === 'mend') { const allies = G.map.units.filter(o => o.team === 'player' && o.hp > 0); const t = await pickAlly(allies); if (!t) return; MAP.useSpirit(u, sid, t); } else MAP.useSpirit(u, sid);
-        spiritPanel(u);
-      } }, ASSETS.iconEl(sid, 22), h('span', { class: 'wn' }, sp.name), h('span', { class: 'we' }, cost + ' SP'), h('span', { class: 'desc' }, sp.desc)));
+      const sp = SPIRITS[sid], cost = CLASSES.spiritCost(u,sid,SAVE);
+      const reason = MAP.spiritStatus(u,sid);
+      pnl.appendChild(h('button',{class:'wbtn spirit',disabled:reason?'disabled':null,title:sp.desc,
+        onclick:async()=>{
+          let target;
+          if (sid==='mend') {
+            target = await pickAlly(G.map.units.filter(o=>!MAP.spiritStatus(u,sid,o)),'Mend which frame?');
+            if (!target) return;
+          }
+          await MAP.useSpirit(u,sid,target);
+          spiritPanel(u);
+        }},ASSETS.iconEl(sid,22),h('span',{class:'wn'},sp.name),h('span',{class:'we'},cost+' SP'),
+        h('span',{class:'desc'},sp.desc),reason && !used ? h('span',{class:'why'},reason) : null));
     }
-    pnl.appendChild(h('button', { class: 'btn sm', onclick: () => { pnl.hidden = true; actionMenu(u, u.moved); } }, 'Back'));
+    pnl.appendChild(h('button',{class:'btn sm',onclick:()=>{hideMenus();actionMenu(u,u.moved);}},'Back'));
   }
   function pickAlly(list,title='Mend which ally?') { return modal(close => h('div', { class: 'card' }, h('h3', {}, title), h('div', { class: 'list' }, list.map(a => h('button', { class: 'btn', onclick: () => close(a) }, `${NAMES[a.pilot] || a.nameOverride || MECHS[a.mech].name} · ${a.hp}/${CB.mstats(a).hp}`))), h('button', { class: 'btn sm', onclick: () => close(null) }, 'Cancel'))); }
   function forecast(a, d, w) {
     const f = $('#forecast'), opening = f.hidden;
     f.innerHTML = '';
-    const fa = CB.forecast(a, d, w, 'counter'); const cw = CB.bestWeapon(d, a, false, true); const fd = cw ? CB.forecast(d, a, {...cw,counter:true}, 'none') : null;
+    const fa = CB.forecast(a, d, w, 'counter'); const cw = CB.bestWeapon(d, a, false, true); const fd = cw ? CB.responseForecast(d, a, cw, w) : null;
     const eff = effLabel(fa.mult); const pm = CB.posMods(a, d);
-    const side = (u, wp, fc, isAtk) => h('div', { class: 'fside ' + u.team + ' ' + skin(u) }, h('div', { class: 'frole' }, isAtk ? 'Attack' : 'Response'), h('div', { class: 'fname' }, u.nameOverride || MECHS[u.mech].name), h('div', { class: 'fhp' }, bar(u.hp, CB.mstats(u).hp, 'hp')),
+    const side = (u, wp, fc, isAtk) => h('div', { class: 'fside ' + u.team + ' ' + skin(u) },
+      h('div', { class: 'fidentity' },
+        portrait(u.portrait || u.pilot || 'grunt_c', 64, 80, 'fportrait'),
+        h('div', {}, h('div', { class: 'frole' }, isAtk ? 'Attack' : 'Response'),
+          h('div', { class: 'fname' }, u.nameOverride || MECHS[u.mech].name))),
+      h('div', { class: 'fhp' }, bar(u.hp, CB.mstats(u).hp, 'hp')),
       wp ? h('div', { class: 'fw' }, chip(wp.type), ' ', wp.name) : h('div', { class: 'fw muted' }, 'No counter'),
+      isAtk && wp?.recoil ? h('p', { class: 'recoilRisk small' }, recoilText(wp)) : null,
       fc ? h('div', { class: 'fstats' }, h('div', {}, h('span', {}, 'DMG'), h('b', {}, fc.dmg)), h('div', {}, h('span', {}, 'HIT'), h('b', {}, fc.hit + '%')), h('div', {}, h('span', {}, 'CRIT'), h('b', {}, fc.crit + '%'))) : null,
       fc && isAtk ? h('div', { class: 'eff', style: `--c:${eff.c}` }, eff.t + (fa.mult !== 1 ? ` ×${fa.mult.toFixed(2)}` : '')) : null);
     f.appendChild(h('h2', { class: 'forecastTitle' }, 'Combat forecast'));
     const body = h('div', { class: 'forecastScroll', tabindex: '0', role: 'region', 'aria-label': 'Damage and counterattack details' },
+      h('div',{class:'rangeLedger'},h('b',{},CB.dist(a,d)+' tiles apart'),
+        h('span',{},(a.moveDistance ? 'Mobile' : 'Stationary')+' range '+rangeText(w,!!a.moveDistance))),
       h('div', { class: 'fgrid' }, side(a, w, fa, true), side(d, cw, fd, false)));
     f.appendChild(body);
     const mods = [];
@@ -356,15 +411,16 @@ const UI = (() => {
       let cw = CB.bestWeapon(d, a, false, true);
       const render = close => {
         const fa = CB.forecast(a, d, w, 'counter'), fe = CB.forecast(a, d, w, 'evade'), fdf = CB.forecast(a, d, w, 'defend');
-        const fc = cw ? CB.forecast(d, a, {...cw,counter:true}, 'none') : null;
+        const fc = cw ? CB.responseForecast(d, a, cw, w) : null;
         const box = h('div', { class: 'card defp' },
           h('div', { class: 'eyebrow red' }, 'Enemy attack'),
           h('h3', {}, `${a.nameOverride || MECHS[a.mech].name} → ${MECHS[d.mech].name}`),
-          h('div', { class: 'muted' }, chip(w.type), ' ', w.name, ` · ${effLabel(fa.mult).t}`),
+          h('div', { class: 'muted' }, chip(w.type), ' ', w.name, ` · ${effLabel(fa.mult).t}`,
+            w.recoil ? h('p', { class: 'recoilRisk small' }, 'Shooter exposed · +' + w.recoil + ' counter hit') : null),
           h('div', { class: 'defopts' },
             h('button', { class: 'dopt', disabled: cw ? null : 'disabled', onclick: () => { d._counterW = cw; close('counter'); } }, h('b', {}, 'Counter'), h('span', {}, `Take ${fa.dmg} (${fa.hit}%)`), cw ? h('span', { class: 'gold' }, `Hit back ${fc.dmg} (${fc.hit}%)`) : h('span', {}, 'No weapon in range')),
             h('button', { class: 'dopt', onclick: () => close('evade') }, h('b', {}, 'Evade'), h('span', {}, `Hit chance halved: ${fe.hit}%`), h('span', {}, `Damage ${fe.dmg}`)),
-            h('button', { class: 'dopt', onclick: () => close('defend') }, h('b', {}, 'Defend'), h('span', {}, `Damage halved: ${fdf.dmg}`), h('span', {}, `Hit ${fdf.hit}%`))),
+            h('button', { class: 'dopt', onclick: () => close('defend') }, h('b', {}, 'Defend'), h('span', {}, `Take ${fdf.dmg} damage`), h('span', {}, `Hit ${fdf.hit}%`))),
           weps.length > 1 ? h('div', { class: 'cwsel' }, h('span', { class: 'muted small' }, 'Counter with: '), weps.map(x => h('button', { class: 'btn sm' + (cw && x.idx === cw.idx ? ' on' : ''), onclick: () => { cw = x; const m = $('#modal'); m.innerHTML = ''; m.appendChild(render(close)); } }, x.name))) : null);
         for(const guard of COMBOS.guards(d)){const f=CB.forecast(a,guard,{...w,intercepted:true},'defend');box.appendChild(h('button',{class:'btn supportDefend',onclick:()=>close('guard:'+guard.uid)},ASSETS.iconEl('guard',22),'Support Defend by '+NAMES[guard.pilot]+' ('+COMBOS.remaining(guard,'guard')+') · '+f.dmg+' damage / '+f.hit+'%'));}
         return box;
@@ -401,26 +457,32 @@ const UI = (() => {
   }
   function objectiveCard(ch) {
     const win = objectiveText(ch, G.map);
+    const openingManeuver = ch.num === '01' ? CLASSES.maneuver(MAP.heroMech()) : null;
     const lose = (G.map?.assisted ? 'Assisted retry · +10% damage, enemy levels −1. ' : '') + (ch.map.fog ? 'Sensor interference · Scout to reveal contacts. ' : '') + 'Lose if ' + ch.vital.map(v => NAMES[v]).join(' or ') + ' is shot down.' + (ch.win.escort ? ' Keep both carriers alive.' : '') + (ch.lose && ch.lose.turn ? ` Lose after turn ${ch.lose.turn}.` : '');
     return modal(close => h('div', { class: 'card obj' }, h('div', { class: 'eyebrow' }, `Mission ${ch.num}` + (ch.route ? ' · ' + ch.route : '')), h('h3', {}, ch.title), h('p', {}, ch.brief),
       h('div', { class: 'kv two' }, h('span', {}, 'Victory'), h('b', {}, win), h('span', {}, 'Defeat'), h('b', {}, lose), ch.bonus ? h('span', {}, 'Bonus') : null, ch.bonus ? h('b', { class: 'gold' }, ch.bonus.text + (ch.bonus.part ? ` → ${PARTS[ch.bonus.part].name}, +2 Merits` : '')) : null),
+      openingManeuver ? h('p',{},'Hold the hangar approach until the Halcyon arrives on turn 3. Ground frames recover HP and EN on service pads marked with a cross. Long guns need a stationary frame.') : null,
+      openingManeuver ? h('p',{class:'maneuverBrief'},
+        h('b',{},openingManeuver.name+' · '+openingManeuver.cost+' EN'),
+        h('span',{},openingManeuver.text+' Select your frame twice to open its commands without moving.')) : null,
       h('p', { class: 'muted small' }, 'Tactics: allies next to your target give FLANK bonuses (an ally directly opposite you is a PINCER). Adjacent allies boost evasion. Heavy blows knock enemies back into obstacles. Gold "?" shimmers mark buried secrets. Press T for threat range.'),
       h('button', { class: 'btn primary', onclick: () => close() }, 'Begin')));
   }
   function mapMenu() {
-    return modal(close => h('div', { class: 'card' }, h('h3', {}, 'Tactical menu'),
-      h('div', { class: 'list' },
+    return modal(close => h('div', { class: 'card commandMenu' },
+      h('div', { class: 'eyebrow' }, 'Mission paused'), h('h2', {}, G.map.ch.title),
+      h('button', { class: 'btn primary big resumeCommand', onclick: () => close() }, 'Resume mission', h('span', { 'aria-hidden': 'true' }, '→')),
+      h('div', { class: 'commandList' },
         h('button', { class: 'btn', onclick: () => { close(); objectiveCard(G.map.ch); } }, 'Objectives'),
-        h('button', { class: 'btn', onclick: () => { close(); MAP.toggleThreat(); } }, 'Toggle threat range (T)'),
+        h('button', { class: 'btn', onclick: () => { close(); MAP.toggleThreat(); } }, 'Toggle threat range'),
         h('button', { class: 'btn', onclick: () => { close(); settingsModal(); } }, 'Settings'),
-        h('button', { class: 'btn', onclick: () => { close(); MAP.endPlayerPhase(); } }, 'End player phase'),
-        h('button', { class: 'btn danger', onclick: () => { close(); MAP.stop(); GAME.toIntermission(); } }, 'Abandon mission (return to intermission)')),
-      h('button', { class: 'btn sm', onclick: () => close() }, 'Close')));
+        h('button', { class: 'btn', onclick: () => { close(); MAP.endPlayerPhase(); } }, 'End player phase')),
+      h('button', { class: 'btn danger abandonCommand', onclick: () => { close(); MAP.stop(); GAME.toIntermission(); } }, 'Abandon mission')));
   }
   function settingsModal() {
     const s = SAVE.settings;
     const adjustable = ['easy','normal'].includes(SAVE.difficulty || 'normal');
-    return modal(close => h('div', { class: 'card' }, h('h3', {}, 'Settings'),
+    return modal(close => h('div', { class: 'card commandMenu settingsMenu' }, h('h2', {}, 'Settings'),
       h('label',{class:'set'},'Campaign difficulty',h('select',{disabled:adjustable ? null : 'disabled',onchange:e=>{SAVE.difficulty=e.target.value;GAME.persist();}},
         Object.entries(RULES.modes).filter(([key])=>adjustable ? ['easy','normal'].includes(key) : key === SAVE.difficulty)
           .map(([key,m])=>h('option',{value:key,selected:key === SAVE.difficulty ? 'selected' : null},m.name)))),
@@ -431,7 +493,7 @@ const UI = (() => {
       h('p',{class:'muted small'},'Active graphics: '+QUALITY.mode+'. Auto lowers effects on software rendering or sustained slow frames.'),
       h('label', { class: 'set' }, 'Auto-counter when attacked', h('input', { id: 'setDef', type: 'checkbox', checked: s.defAuto ? 'checked' : null, onchange: e => { s.defAuto = e.target.checked; GAME.persist(); } })),
       h('label', { class: 'set' }, 'Auto end turn when all units acted', h('input', { id: 'setEnd', type: 'checkbox', checked: s.autoEnd ? 'checked' : null, onchange: e => { s.autoEnd = e.target.checked; GAME.persist(); } })),
-      h('label', { class: 'set' }, 'Sound effects', h('input', { id: 'setSfx', type: 'range', min: 0, max: 1, step: 0.1, value: s.sfx, oninput: e => { s.sfx = +e.target.value; GAME.persist(); } })),
+      h('label', { class: 'set' }, 'Sound effects', h('input', { id: 'setSfx', type: 'range', min: 0, max: 1, step: 0.1, value: s.sfx, oninput: e => { s.sfx = +e.target.value; SFX.setEffectsVol?.(s.sfx); GAME.persist(); } })),
       h('label', { class: 'set' }, 'Music', h('input', { id: 'setMus', type: 'range', min: 0, max: 1, step: 0.1, value: s.music, oninput: e => { s.music = +e.target.value; SFX.setMusicVol(s.music); GAME.persist(); } })),
       h('button', { class: 'btn primary', onclick: () => close() }, 'Done')));
   }
@@ -458,11 +520,19 @@ const UI = (() => {
     const el = $('#inter'); el.hidden = false; SFX.music('calm');
     renderInter();
   }
-  function renderInter() {
-    const el = $('#inter'); el.innerHTML = '';
+  function renderInter(focusTab = false) {
+    const el = $('#inter');
+    const tabOffset = $('.itabs', el)?.scrollLeft || 0;
+    el.innerHTML = '';
     const ch = CHAPTERS[SAVE.chapter];
-    const tabs = [['hub','Bridge'], ['sortie', 'Sortie'], ['pilots', 'Pilots & Skills'], ['mechs', 'Mechs & Parts'], ['refit','Refit Bay'], ['chart', 'Type Chart'], ['codex', 'Codex'], ['system', 'System']];
-    el.appendChild(h('header', { class: 'ihead' }, h('div', { class: 'ilogo' }, 'IRON REQUIEM', h('span', {}, 'Intermission · Halcyon')), h('nav', { class: 'itabs' }, tabs.map(([k, l]) => h('button', { class: 'itab' + (interTab === k ? ' on' : ''), onclick: () => { interTab = k; SFX.play('select'); renderInter(); } }, l))), h('div', { class: 'icred' }, `${SAVE.credits.toLocaleString()} CR`)));
+    const tabs = [['hub','Bridge'], ['sortie', 'Sortie'], ['pilots', 'Pilots & Skills'], ['mechs', 'Hangar'], ['refit','Refit Bay'], ['chart', 'Type Chart'], ['codex', 'Codex'], ['system', 'System']];
+    el.appendChild(h('header', { class: 'ihead' }, h('div', { class: 'ilogo' }, 'Halcyon'),
+      h('nav', { class: 'itabs', 'aria-label': 'Halcyon stations' }, tabs.map(([k, l]) => h('button', {
+        class: 'itab' + (interTab === k ? ' on' : ''), 'aria-current': interTab === k ? 'page' : null,
+        onclick: () => { interTab = k; SFX.play('select'); renderInter(true); },
+      }, l))), h('div', { class: 'icred' }, `${SAVE.credits.toLocaleString()} CR`)));
+    $('.itabs', el).scrollLeft = tabOffset;
+    if (focusTab) $('.itab.on', el)?.focus({ preventScroll: true });
     const body = h('main', { class: 'ibody' }); el.appendChild(body);
     ({ hub: tabHub, sortie: tabSortie, pilots: tabPilots, mechs: tabMechs, refit: tabRefit, chart: tabChart, codex: tabCodex, system: tabSystem })[interTab](body, ch);
   }
@@ -470,20 +540,24 @@ const UI = (() => {
     const image = h('canvas',{class:'bridgeArt',width:1280,height:640,'aria-hidden':'true'});
     const context = image.getContext('2d');
     if (!ASSETS.drawHub(context,1280,640)) ART.drawBG(context,1280,640,'space',0,0);
+    const returnTo = id => { interTab = id; SFX.play('confirm'); renderInter(); };
     const stations = [
-      ['sortie','NAV','Briefing',ch?.title || 'Campaign complete'],
-      ['pilots','CREW','Pilot quarters','Skills and Spirit commands'],
-      ['mechs','HGR','Hangar','Frames, upgrades and parts'],
-      ['refit','ENG','Engineering','Fleet refits and Merits'],
-      ['codex','ARC','Archive','Field reports and mission ranks'],
-      ['system','SYS','Systems','Save files and settings'],
+      ['pilots','Pilot quarters','Skills and Spirit commands'],
+      ['mechs','Hangar','Frame upgrades and parts'],
+      ['refit','Refit bay','Fleet upgrades and Merits'],
     ];
-    body.appendChild(h('section',{class:'bridge'},image,
-      h('header',{class:'bridgeTitle'},h('span',{class:'eyebrow'},'Command deck'),h('h2',{},'Halcyon'),
-        h('p',{},RULES.mode(SAVE).name+' · '+SAVE.roster.length+' pilots aboard')),
-      h('div',{class:'bridgeStations'},stations.map(([id,code,heading,detail])=>
-        h('button',{class:'bridgeStation',onclick:()=>{interTab=id;SFX.play('confirm');renderInter();}},
-          h('span',{class:'stationCode'},code),h('span',{},h('b',{},heading),h('small',{},detail)))))));
+    body.appendChild(h('section', { class: 'bridge' }, image,
+      h('header', { class: 'bridgeTitle' }, h('p', { class: 'eyebrow' }, ch ? (ch.num ? 'Mission '+ch.num : 'Next mission') : 'Campaign'),
+        h('h2', {}, ch?.title || 'Campaign complete'),
+        ch ? h('button', { class: 'btn primary big', onclick: () => returnTo('sortie') }, 'Open mission briefing') : null),
+      h('section', { class: 'bridgeDeck', 'aria-label': 'Crew and stations' },
+        h('div', { class: 'bridgeCrew' },
+          h('p', {}, SAVE.roster.length + ' pilots aboard · ' + RULES.mode(SAVE).name),
+          h('div', { class: 'crewFaces', 'aria-hidden': 'true' },
+            SAVE.roster.slice(0, 5).map(p => portrait(p, 68, 85, 'crewFace')))),
+        h('div', { class: 'bridgeStations' }, stations.map(([id, heading, detail]) =>
+          h('button', { class: 'bridgeStation', onclick: () => returnTo(id) },
+            h('span', {}, h('b', {}, heading), h('small', {}, detail)), h('span', { 'aria-hidden': 'true' }, '→')))))));
   }
   function tabSortie(b, ch) {
     if (!ch) { b.appendChild(h('div', { class: 'card' }, h('h2', {}, 'Campaign complete'), h('p', {}, 'Thank you for playing.'))); return; }
@@ -492,7 +566,8 @@ const UI = (() => {
     const bgc = h('canvas', { class: 'sortieBg', width: 1100, height: 340, 'aria-hidden': 'true' });
     const ctx = bgc.getContext('2d');
     if (ctx && !ASSETS.drawMissionBG(ctx, bgc.width, bgc.height, ch.bg)) ART.drawBG(ctx, bgc.width, bgc.height, ch.bg, 1, 0);
-    const roster = h('div', { class: 'rosterRow' }, SAVE.roster.map(p => { const c = h('canvas', { width: 72, height: 90 }); c.getContext('2d').drawImage(ART.portrait(p, 'normal', 72, 90), 0, 0); return h('div', { class: 'rmini' }, c, h('span', {}, `${NAMES[p].split(' ').pop()} ${SAVE.pilots[p].lvl}`)); }));
+    const roster = h('div', { class: 'rosterRow' }, SAVE.roster.map(p => h('div', { class: 'rmini' },
+      portrait(p, 72, 90, 'rosterPortrait'), h('b', {}, NAMES[p]), h('span', {}, 'Lv ' + SAVE.pilots[p].lvl))));
     b.appendChild(h('section', { class: 'sortie' }, h('div', { class: 'sortieHero' }, bgc, h('div', { class: 'sortieTxt' }, h('div', { class: 'eyebrow' }, `Next mission ${ch.num}` + (ch.route ? ' · ' + ch.route : '')), h('h2', {}, ch.title), h('p', {}, ch.brief), ch.bonus ? h('p', { class: 'gold small' }, 'Bonus: ' + ch.bonus.text) : null,
       h('button', { class: 'btn primary big', onclick: () => { SFX.play('confirm'); $('#inter').hidden = true; GAME.startChapter(); } }, 'Sortie ▸'))),
       h('h4', { class: 'sec' }, 'Squadron · '+slots+' deployment slots'), roster,
@@ -507,10 +582,13 @@ const UI = (() => {
   function tabPilots(b) {
     if (!SAVE.roster.includes(interSel.pilot)) interSel.pilot = SAVE.roster[0];
     const pid = interSel.pilot, ps = SAVE.pilots[pid], P = PILOTS[pid];
-    const list = h('div', { class: 'plist' }, SAVE.roster.map(p => { const c = h('canvas', { width: 48, height: 60 }); c.getContext('2d').drawImage(ART.portrait(p, 'normal', 48, 60), 0, 0); return h('button', { class: 'pitem' + (p === pid ? ' on' : ''), onclick: () => { interSel.pilot = p; renderInter(); } }, c, h('div', {}, h('b', {}, NAMES[p]), h('span', {}, `Lv ${SAVE.pilots[p].lvl} · ${SAVE.pilots[p].pp} PP`))); }));
+    const list = h('div', { class: 'plist' }, SAVE.roster.map(p => h('button', {
+      class: 'pitem' + (p === pid ? ' on' : ''), 'aria-pressed': String(p === pid),
+      onclick: () => { interSel.pilot = p; renderInter(); },
+    }, portrait(p, 48, 60, 'pilotThumbnail'), h('div', {}, h('b', {}, NAMES[p]), h('span', {}, `Lv ${SAVE.pilots[p].lvl} · ${SAVE.pilots[p].pp} PP`)))));
     const u = { team: 'player', pilot: pid, mech: MAP.pilotMech(pid), lvl: ps.lvl, buf: {}, status: {} };
     const st = CB.pstats(u);
-    const big = h('canvas', { width: 200, height: 250, class: 'pbig' }); big.getContext('2d').drawImage(ART.portrait(pid, 'normal', 200, 250), 0, 0);
+    const big = portrait(pid, 240, 300, 'pbig');
     const stats = h('div', { class: 'kv four' }, ['MEL', 'RNG', 'DEF', 'HIT', 'EVA', 'SKL', 'SP'].flatMap(k => [h('span', {}, k), h('b', {}, st[k])]), h('span', {}, 'Kills'), h('b', {}, ps.kills));
     const frame = CLASSES.get(u.mech), tree = [...frame.branches,CLASSES.personal[pid]];
     const spirits = h('div',{class:'tags'},pilotSpirits(pid).map(id=>h('span',{class:'tag green',title:SPIRITS[id].desc},SPIRITS[id].name+' '+CLASSES.spiritCost(u,id,SAVE))),
@@ -519,17 +597,20 @@ const UI = (() => {
     const treeEl = h('div',{class:'classTree'},tree.map(branch => {
       const tiers = branch.tiers.map((options,tier) => {
         const cards = options.map(node => {
-          const owned = !!ps.nodes[node.id], available = CLASSES.canBuy(ps,branch,tier,node);
+          const owned = !!ps.nodes[node.id], reason = CLASSES.lockReason(ps,branch,tier,node);
+          const available = !reason;
           const value = node.deed && Math.min(CLASSES.deed(ps,node.deed.key),node.deed.target);
           return h('button',{class:'node'+(owned?' owned':available?' can':' locked'),disabled:available?null:'disabled',title:node.desc,
             onclick:()=>{ if (CLASSES.learn(ps,branch,tier,node)) { SFX.play('levelup'); GAME.persist(); renderInter(); } }},
             h('span',{class:'nname'},node.name),h('span',{class:'ndesc'},node.desc),
             node.deed ? h('span',{class:'deedTrack'},h('progress',{max:node.deed.target,value}),h('small',{},value+'/'+node.deed.target+' '+CLASSES.deedLabels[node.deed.key])) : null,
-            h('span',{class:'ncost'},owned?'Learned':node.cost+' PP'));
+            h('span',{class:'ncost'},owned?'Learned':node.cost+' PP'),
+            reason && !owned ? h('small',{class:'skillLock'},reason) : null);
         });
-        return h('div',{class:'nodeTier'},h('div',{class:'tierLabel'},'Tier '+(tier+1)+(options.length>1?' · Choose one':'')),h('div',{class:'nodeOptions'},cards));
+        return h('div',{class:'nodeTier'},h('div',{class:'tierLabel'},'Rank '+(tier+1)+(branch.classId && tier===2?' · Commit to doctrine':options.length>1?' · Choose one':'')),h('div',{class:'nodeOptions'},cards));
       });
-      return h('section',{class:'branch',style:'--bc:'+branch.color},h('h3',{class:'bhead'},branch.name),tiers);
+      return h('section',{class:'branch',style:'--bc:'+branch.color},
+        h('h3',{class:'bhead'},branch.name),h('p',{class:'branchSummary'},branch.summary),tiers);
     }));
     const pairs = COMBOS.pairs.filter(c=>c.pilots.includes(pid)).map(c=>{
       const other=c.pilots.find(id=>id!==pid), value=SAVE.bonds[COMBOS.bondKey(pid,other)] || 0;
@@ -540,7 +621,9 @@ const UI = (() => {
         h('p',{class:'muted'},frame.intro),h('div',{class:'muted'},'Level '+ps.lvl+' · EXP '+ps.exp+'/'+RULES.expCap(ps.lvl)+' · '+MECHS[u.mech].name),
         h('div',{class:'pp'},h('b',{},ps.pp),' available PP · '+invested+' spent'),stats,
         h('h4',{class:'sec'},'Spirit commands'),spirits,pairs.length?h('div',{class:'tags'},pairs):null)),
-      h('div',{class:'treeToolbar'},h('h3',{},'Machine proficiency'),h('button',{class:'btn sm',disabled:invested?null:'disabled',onclick:()=>retrain(pid)},'Retrain')),
+      h('p',{class:'doctrineGuide'},CLASSES.doctrine(ps,frame.id) ? 'Specialized in '+CLASSES.doctrine(ps,frame.id).name+'. Early cross-training is still available.' :
+        'Ranks 1 and 2 can be trained across paths. Your first rank 3 choice commits this frame to one doctrine. Capstones require field deeds.'),
+      h('div',{class:'treeToolbar'},h('h3',{},'Frame doctrines'),h('button',{class:'btn sm',disabled:invested?null:'disabled',onclick:()=>retrain(pid)},'Retrain')),
       treeEl)));
   }
   function retrain(pid) {
@@ -578,13 +661,13 @@ const UI = (() => {
     const mid = interSel.mech, M = MECHS[mid], md = SAVE.mechs[mid] || (SAVE.mechs[mid] = { up: {}, parts: [null, null] });
     const pid = SAVE.roster.find(p => MAP.pilotMech(p) === mid);
     const u = { team: 'player', pilot: pid, mech: mid, lvl: SAVE.pilots[pid].lvl, buf: {}, status: {}, ammo: {} };
-    const ms = CB.mstats(u);
+    const ms = CB.mstats(u), maneuver = CLASSES.maneuver(mid);
     const list = h('div', { class: 'plist' }, mechs.map(m => { const c = h('canvas', { width: 60, height: 60 }); c.getContext('2d').drawImage(ASSETS.mapIcon(m, 30, false) || (R3D.ok ? R3D.mapSprite : ART.mapSprite)(m, 30, false), 0, 0, 60, 60); return h('button', { class: 'pitem' + (m === mid ? ' on' : ''), onclick: () => { interSel.mech = m; renderInter(); } }, c, h('div', {}, h('b', {}, MECHS[m].name), h('span', {}, ARMOR[MECHS[m].armor].name))); }));
     const art = h('canvas', { width: 320, height: 300, class: 'mechArt' }); { const c = art.getContext('2d'); if (!ASSETS.drawStoryBG(c, 320, 300, 'hangar', 0)) ART.drawBG(c, 320, 300, 'hangar', 0, 0); const su = ASSETS.unit(mid); if (su) { const f = su.frames[0], s = Math.min(290 / f.width, 270 / (f.height * su.ground)); c.drawImage(f, 160 - f.width * s / 2, 285 - f.height * su.ground * s, f.width * s, f.height * s); } else if (R3D.ok) { c.drawImage(R3D.snapshot(mid, 640, 600, { pad: 1.05 }), 0, 0, 320, 300); } else { c.save(); c.translate(160, 270); const s = ['colossus', 'hollow', 'ship'].includes(M.vis.body) ? 1.0 : M.vis.body === 'dragon' ? 1.3 : 1.85; c.scale(s, s); ART.drawMech(c, M.vis, { t: 0.4 }); c.restore(); } }
     const upRows = Object.keys(UPG).map(k => { const lv = md.up[k] || 0; const cost = Math.round(upgCost(lv) * (1 - .08 * (SAVE.refits.discount || 0))); return h('div', { class: 'uprow' }, h('span', { class: 'upn' }, UPG[k].name), h('div', { class: 'pips' }, Array.from({ length: UPG_MAX }, (_, i) => h('i', { class: i < lv ? 'on' : '' }))), h('span', { class: 'upv' }, k === 'wpn' ? `+${lv * UPG.wpn.per}` : k === 'hp' ? ms.hp : k === 'en' ? ms.en : k === 'arm' ? ms.arm : ms.mob), h('button', { class: 'btn sm', disabled: (lv >= UPG_MAX || SAVE.credits < cost) ? 'disabled' : null, onclick: () => { SAVE.credits -= cost; md.up[k] = lv + 1; SFX.play('confirm'); GAME.persist(); renderInter(); } }, lv >= UPG_MAX ? 'MAX' : `+ ${cost.toLocaleString()}`)); });
     const slots = Array.from({length:2+(SAVE.refits.parts || 0)},(_,i)=>i).map(i => { const cur = md.parts[i]; const sel = h('select', { id: 'part' + i, onchange: e => { const v = e.target.value || null; if (cur) SAVE.inventory[cur] = (SAVE.inventory[cur] || 0) + 1; if (v) SAVE.inventory[v]--; md.parts[i] = v; GAME.persist(); renderInter(); } }, h('option', { value: '' }, '— empty —'), Object.keys(PARTS).filter(p => p === cur || (SAVE.inventory[p] || 0) > 0).map(p => { const o = h('option', { value: p }, `${PARTS[p].name} (${p === cur ? 'equipped' : SAVE.inventory[p] + ' left'})`); if (p === cur) o.selected = true; return o; })); return h('div', { class: 'slot' }, h('span', { class: 'muted small' }, `Slot ${i + 1}`), sel, cur ? h('div', { class: 'small muted' }, ASSETS.iconEl(cur, 28), PARTS[cur].desc) : null); });
     const ter = CB.ter(mid);
-    const columns = ['Type', 'Weapon', 'Power', 'Range', 'Cost', 'Will', 'Effect'];
+    const columns = ['Type', 'Weapon', 'Power', 'Range', 'After move', 'Cost', 'Will', 'Effect'];
     const wt = h('div', { class: 'armamentScroll', tabindex: '0', role: 'region', 'aria-label': 'Weapon specifications' },
       h('table', { class: 'armamentTable' },
         h('thead', {}, h('tr', {}, columns.map(label => h('th', { scope: 'col' }, label)))),
@@ -592,13 +675,20 @@ const UI = (() => {
           h('td', {}, chip(w.type)),
           h('th', { scope: 'row', class: 'wn' }, w.name, w.post ? h('sup', { title: 'Can fire after moving', 'aria-label': 'Can fire after moving' }, ' P') : null),
           h('td', { class: 'wp' }, w.pow),
-          h('td', { class: 'wr2' }, `${w.rmin}–${w.rmax}`),
+          h('td', { class: 'wr2' }, rangeText(w)),
+          h('td', { class: 'we' }, w.post ? rangeText(w,true) : '—'),
           h('td', { class: 'we' }, w.en ? `${w.en} EN` : w.ammo ? `${w.ammo} rds` : '—'),
           h('td', { class: 'we' }, w.will || '—'),
-          h('td', {}, w.status ? h('span', { class: 'stchip', style: `--c:${STATUS[w.status.id].color}` }, `${STATUS[w.status.id].name} ${w.status.ch}%`) : '—'))))));
+          h('td', {},
+            w.status ? h('span', { class: 'stchip', style: `--c:${STATUS[w.status.id].color}` }, `${STATUS[w.status.id].name} ${w.status.ch}%`) : null,
+            w.recoil ? h('span', { class: 'recoilRisk' }, 'Exposed +' + w.recoil + ' hit') : null,
+            !w.status && !w.recoil ? '—' : null))))));
     const weak = Object.keys(ATK).filter(k => CHART[k][M.armor] > 1), res = Object.keys(ATK).filter(k => CHART[k][M.armor] < 1);
-    b.appendChild(h('section', { class: 'pilots' }, list, h('div', { class: 'pdetail' },
-      h('div', { class: 'ptop' }, art, h('div', { class: 'pinfo' }, h('h2', {}, M.name), h('div', { class: 'muted' }, M.cls + ' · pilot ' + NAMES[pid]), h('p', { class: 'small' }, M.desc),
+    b.appendChild(h('section', { class: 'pilots hangar' }, list, h('div', { class: 'pdetail' },
+      h('div', { class: 'ptop' }, art, h('div', { class: 'pinfo' }, h('h2', {}, M.name),
+        h('div', { class: 'hangarCrew' }, portrait(pid, 48, 60, 'pilotThumbnail'), h('div', {}, h('b', {}, NAMES[pid]), h('div', { class: 'muted small' }, M.cls))),
+        h('p', { class: 'small' }, M.desc),
+        maneuver ? h('p',{class:'maneuverBrief'},h('b',{},maneuver.name+' · '+maneuver.cost+' EN'),h('span',{},maneuver.text+' Once per mission.')) : null,
         h('div', { class: 'kv four' }, h('span', {}, 'Armor class'), h('b', { style: `color:${ARMOR[M.armor].color}` }, ARMOR[M.armor].name), h('span', {}, 'Size'), h('b', {}, M.size), h('span', {}, 'Move'), h('b', {}, ms.move), h('span', {}, 'Flight'), h('b', {}, ms.fly ? 'Yes' : 'No'), h('span', {}, 'Terrain A/L/S/Sp'), h('b', {}, `${ter.air} ${ter.lnd} ${ter.sea} ${ter.spc}`)),
         h('div', { class: 'wr' }, h('span', { class: 'muted' }, 'Weak to '), weak.map(chip), h('span', { class: 'muted' }, '  Resists '), res.map(chip)),
         ms.barrier ? h('div', { class: 'tag', style: '--c:#c9a6ff' }, `${ms.barrier.name}: −${ms.barrier.val} damage`) : null)),

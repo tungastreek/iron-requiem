@@ -103,30 +103,42 @@ const CB = (() => {
   }
   function weapons(u) {
     if (u.escortPath) return [];
-    const m = MECHS[u.mech]; let list = m.weapons;
-    if (typeof COMBOS !== 'undefined') list=list.concat(COMBOS.weapons(u));
-    if (u.mode === 'fighter' && u.mech === 'sylph') list = list.filter(w => w.anim === 'vulcan' || w.name === 'Beam Pistol').concat([W('Strafe Run', 'KIN', 2800, 1, 3, { acc: 15, ammo: 0, en: 15, anim: 'vulcan', crit: 15 })]);
+    const m = MECHS[u.mech];
+    let list = m.weapons.map((w,idx)=>({...w,idx}));
+    if (u.mode === 'fighter' && u.mech === 'sylph') {
+      list = list.filter(w => w.anim === 'vulcan' || w.name === 'Beam Pistol');
+      list.push({...W('Strafe Run', 'KIN', 2800, 1, 3, { acc: 15, en: 15, anim: 'rifle', crit: 15 }),idx:m.weapons.length});
+    }
+    if (typeof COMBOS !== 'undefined') list.push(...COMBOS.weapons(u).map((w,i)=>({...w,idx:m.weapons.length+1+i})));
     const up = (u.team === 'player' && SAVE.mechs[u.mech]) ? (SAVE.mechs[u.mech].up.wpn || 0) : Math.floor((u.lvl || 1) / 6);
     const sk = skills(u), fx = classFx(u);
-    return list.map((w, i) => {
-      const o = Object.assign({}, w, { idx: i, pow: w.pow + up * UPG.wpn.per });
-      if (o.rmax > 1) o.rmax += fx.range + (o.post ? fx.postRange : 0);
-      else if (o.post && o.cat === 'R') o.rmax += fx.postRange;
+    return list.map(w => {
+      const o = {...w, pow:w.pow + up * UPG.wpn.per};
+      if (!o.combo && o.cat === 'R' && o.rmax > 1) {
+        const anchored = !o.post && (o.role === 'Rail' || o.role === 'Siege' || o.role === 'Beam');
+        const steady = Number(o.rmax >= 4 && (fx.range > 0 || sk.has('cap_odessa')));
+        o.rmax = Math.min(anchored ? 7 : 5, o.rmax + steady);
+        if (o.post) o.moveMax = Math.min(o.rmax, 4, o.moveMax + Number(fx.postRange > 0));
+      }
       if (o.finisher) o.will = Math.max(0, o.will - fx.finisherWill);
       if (o.ammo) o.ammo = Math.ceil(o.ammo * (1 + fx.ammo));
       if (!o.status && fx.slow) o.status = { id: 'SLOW', ch: fx.slow };
-      if (sk.has('cap_odessa') && o.rmax > 1 && o.cat === 'R') o.rmax += 1;
       if (sk.has('cap_rei') && o.finisher) o.will = Math.max(0, o.will - 10);
       if (sk.has('cap_gunnar') && o.ammo) o.ammo = Math.ceil(o.ammo * 1.5);
       return o;
     });
   }
   function dist(a, b) { return Math.abs(a.x - b.x) + Math.abs(a.y - b.y); }
+  function weaponRange(w, moved = false) {
+    return { min:w.rmin, max:moved ? (w.post ? w.moveMax ?? w.rmax : 0) : w.rmax };
+  }
   function usable(u, w, d, moved, counter, target) {
-    if(w.combo&&(counter||!COMBOS.partner(u,w)||(target&&!COMBOS.canTarget(u,w,target))))return 'partner';
-    if (d != null && (d < w.rmin || d > w.rmax)) return 'range';
-    const fx = classFx(u);
-    if (moved && !counter && (!w.post || (fx.moveLimit && (u.moveDistance || 0) > fx.moveLimit))) return 'move';
+    if (w.combo && (counter || !COMBOS.partner(u,w) || (target && !COMBOS.canTarget(u,w,target)))) return 'partner';
+    const mobile = counter ? (u.moveDistance || 0) > 0 : moved;
+    const {min,max} = weaponRange(w,mobile);
+    const limit = classFx(u).moveLimit;
+    if (mobile && (max < min || (!counter && limit && (u.moveDistance || 0) > limit))) return 'move';
+    if (d != null && (d < min || d > max)) return 'range';
     if (w.en && u.en < w.en) return 'en';
     if (w.ammo && (u.ammo[w.idx] == null ? w.ammo : u.ammo[w.idx]) <= 0) return 'ammo';
     if (w.will && u.will < w.will) return 'will';
@@ -175,7 +187,10 @@ const CB = (() => {
     if (df.soloEvade && !(G.map?.units || []).some(o => o !== d && o.team === d.team && o.hp > 0 && dist(d,o) <= 2)) h -= df.soloEvade;
     if (w.cat === 'R') h -= df.rangedEvade;
     for (const o of G.map?.units || []) if (o.team !== a.team && o.hp > 0 && dist(o,a) === 1) h -= classFx(o).guardPenalty;
-    if (a.buf.focus && !w.support) h += 30; if (d.buf.focus) h -= 30;
+    if (a.buf.focus && !w.support) h += SPIRIT_TUNING.focusHit;
+    if (d.buf.focus) h -= SPIRIT_TUNING.focusEvade;
+    h += d.recoil || 0;
+    if (!w.support && a.buf.rangeLock) h += 25;
     if (a.status.JAM) h -= 25;
     h += prevailF(a) * 20;
     if (skills(d).has('cap_mira')) h -= 20;
@@ -187,6 +202,7 @@ const CB = (() => {
     if (w.support && !w.supportCrit) return 0;
     const ap = pstats(a), dp = pstats(d); const pf = partFx(a);
     let c = ap.SKL / 4 + w.crit + classFx(a).crit + (pf.crit || 0) - dp.SKL / 4 + 4;
+    if (!w.support && a.buf.rangeLock) c += 15;
     if (skills(a).has('cap_odessa')) c += 30;
     return Math.max(0, Math.min(100, Math.round(c)));
   }
@@ -212,7 +228,7 @@ const CB = (() => {
     const offense = Number(masteries(a).includes(w.type)) * .15 + prevailF(a) * .3 + posMods(a, d).dmg
       + Number(sa.has('cap_rei') && w.type === 'SPIR') * .20 + Number(sa.has('cap_yuna') && w.type === 'SPIR') * .25
       + Number(sa.has('cap_gunnar') && ['KIN', 'EXPL'].includes(w.type)) * .25 + Number(sa.has('cap_brann') && a.will >= 140) * .15
-      + .1 * (a.fury || 0) + af.damage + (w.cat === 'M' ? af.melee : af.ranged)
+      + (CLASSES.attackEdge?.(a,d,w,SAVE) || 0) + .1 * (a.fury || 0) + af.damage + (w.cat === 'M' ? af.melee : af.ranged)
       + (a.moveDistance ? Math.min(.30, Math.floor(a.moveDistance / 2) * af.afterburn) : af.stationary)
       + (w.type === 'SPIR' ? af.spiritDamage : 0) + (w.counter ? af.counterDamage : 0)
       + (['vulcan','rifle'].includes(w.anim) && w.pow < 3000 ? af.lightDamage : 0) + (typeof ENEMIES !== 'undefined' ? ENEMIES.damageMultiplier(a, w) - 1 : 0);
@@ -224,10 +240,10 @@ const CB = (() => {
     let dmg = Math.max(atk * .12, atk - def) * typeMult(a, d, w) * TER_MULT[terRank(a)] / (terRank(d) === 'S' ? 1.05 : 1);
     dmg *= (1 + Math.min(.60, offense)) * (1 - Math.min(.60, defense));
     if (crit) dmg *= Math.min(1.75, 1.5 + af.critPower);
-    if (a.buf.valor && !w.support) dmg *= 2;
+    if (a.buf.valor && !w.support) dmg *= SPIRIT_TUNING.valor;
     if (w.support) dmg *= w.supportPower || .5;
     if (w.counterScale) dmg *= w.counterScale;
-    if (d.buf.ironwall) dmg *= .25;
+    if (d.buf.ironwall) dmg *= SPIRIT_TUNING.ironwall;
     if (w.intercepted) dmg *= 1 - RULES.clamp(df.interceptReduction,0,.5);
     const difficulty = RULES.mode(SAVE);
     if (a.team === 'enemy') dmg *= difficulty.attack;
@@ -235,13 +251,14 @@ const CB = (() => {
     if (a.team === 'player' && G.map?.assisted) dmg *= 1.10;
     dmg *= rand;
     let barrier = null;
-    if (dm.barrier && !dm.barrier.bypass.includes(w.type) && !sa.has('cap_yuna') && (a.resonance || 0) < 100 && d.en >= dm.barrier.en) {
+    if (dm.barrier && !(dm.barrier.disruptedByShock && d.status?.SHOCK) && !dm.barrier.bypass.includes(w.type) && !sa.has('cap_yuna') && (a.resonance || 0) < 100 && d.en >= dm.barrier.en) {
       barrier = dm.barrier;
       dmg -= dm.barrier.val;
     }
-    const cap = a.team === 'enemy' && d.team !== 'enemy' && !w.telegraphed && ['easy', 'normal'].includes(SAVE.difficulty || 'normal')
-      ? Math.floor(dm.hp * .60) : Infinity;
-    return { dmg: Math.min(cap, Math.max(10, Math.round(dmg))), barrier, capped: dmg > cap };
+    const cap = a.team === 'enemy' && d.team !== 'enemy' && !w.telegraphed && difficulty.damageCap
+      ? Math.floor(dm.hp * difficulty.damageCap) : Infinity;
+    const resolved = Math.min(cap, Math.max(10, Math.round(dmg)));
+    return { dmg: d.buf.braced ? Math.max(10, Math.round(resolved * .7)) : resolved, barrier, capped: dmg > cap };
   }
   function forecast(a, d, w, mode) {
     const veil = classFx(d).phaseVeil && !d.veilUsed && d.hp > mstats(d).hp/2;
@@ -276,7 +293,16 @@ const CB = (() => {
     u.will = RULES.clamp(before + n, 50, willCap(u));
     if (classFx(u).resonance && u.will > before) u.resonance = Math.min(100, (u.resonance || 0) + (u.will - before) * 4);
   }
+  function recoilAfter(w) {
+    return w && !w.counter && !w.support ? w.recoil || 0 : 0;
+  }
+  function responseForecast(a,d,response,opening) {
+    const exposure=Math.max(0,recoilAfter(opening)-(d.recoil||0));
+    return forecast(a,d,{...response,counter:true,hitBoost:(response.hitBoost||0)+exposure},'none');
+  }
   function spend(u, w) {
+    const recoil=recoilAfter(w);
+    if (recoil) u.recoil=Math.max(recoil,u.recoil||0);
     if (w.combo) {
       const p = COMBOS.partner(u,w);
       if (p) {
@@ -293,10 +319,14 @@ const CB = (() => {
     if(typeof ENEMIES!=='undefined')ENEMIES.spent(a);
     const sa = skills(a), sd = skills(d), w = r.w || {};
     if (w.counter) a.counterUsed = true;
-    if (!w.support) a.openingUsed = true;
+    if (!w.support) { a.openingUsed = true; a.buf.rangeLock = false; }
     if (r.veiled) d.veilUsed = true;
-    if (!w.support && a.resonance >= 100) a.resonance = 0;
+    if (!w.support && a.resonance >= 100) {
+      a.resonance = 0;
+      if (r.hit) CLASSES.coreRelease?.(a,SAVE);
+    }
     if (r.hit) {
+      d.buf.braced = false;
       if (classFx(a).purge) for (const key of Object.keys(d.buf)) d.buf[key] = false;
       const guard = classFx(d).lastStand && !d.lastStandUsed && r.dmg >= d.hp;
       if (guard) { d.lastStandUsed = true; r.dmg = Math.max(0, d.hp - 1); }
@@ -332,5 +362,5 @@ const CB = (() => {
     }
     return best;
   }
-  return { classFx, classAura, posMods, pushes, flank, formation, highGround, ter, env, terRank, skills, pstats, mstats, partFx, weapons, usable, dist, hitChance, critChance, damage, forecast, roll, applyResult, spend, addWill, willCap, bestWeapon, typeMult };
+  return { classFx, classAura, posMods, pushes, flank, formation, highGround, ter, env, terRank, skills, pstats, mstats, partFx, weapons, weaponRange, usable, dist, hitChance, critChance, damage, forecast, responseForecast, roll, applyResult, spend, addWill, willCap, bestWeapon, typeMult };
 })();

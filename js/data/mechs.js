@@ -1,11 +1,47 @@
 // ===== Mech roster =====
 // w(): weapon helper.  cat M = melee (uses MEL), R = ranged (uses RNG)
 'use strict';
+// Doctrine defines a weapon's ceiling and how far it reaches off a moving frame.
+// The individual weapon can narrow that envelope for a distinct role.
+const WEAPON_DOCTRINES = {
+  vulcan: ['Sidearm', 2, 2],
+  rifle: ['Rifle', 4, 3],
+  missile: ['Missile', 5, 3],
+  cannon: ['Siege', 6, 0],
+  beam: ['Beam', 5, 3],
+  megabeam: ['Siege', 6, 0],
+  railgun: ['Rail', 7, 0],
+  slash: ['Blade', 2, 2],
+  multislash: ['Blade', 2, 2],
+  punch: ['Strike', 3, 2],
+  drill: ['Strike', 1, 1],
+  harpoon: ['Tether', 4, 2],
+  breath: ['Breath', 3, 2],
+  spores: ['Field', 4, 2],
+  funnel: ['Drone', 5, 3],
+  gravity: ['Gravity', 4, 2],
+  nullring: ['Field', 4, 2],
+  spirit: ['Resonance', 4, 2],
+  lightning: ['Shock', 4, 2],
+  sonar: ['Shock', 3, 2],
+  shieldburst: ['Field', 3, 2],
+  wave: ['Field', 4, 3],
+  plasma: ['Plasma', 4, 2],
+  finisher: ['Finisher', 4, 2],
+};
 function W(name, type, pow, rmin, rmax, o = {}) {
-  return Object.assign({
-    name, type, pow, rmin, rmax, acc: 0, crit: 0, en: 0, ammo: 0, will: 0, post: true,
-    cat: (type === 'BLADE' || o.melee) ? 'M' : 'R', anim: 'rifle', status: null, finisher: false,
-  }, o);
+  const anim = o.anim || 'rifle';
+  const [role, max, mobile] = o.combo ? ['Combination', 2, 2] :
+    o.finisher ? WEAPON_DOCTRINES.finisher : WEAPON_DOCTRINES[anim] || WEAPON_DOCTRINES.rifle;
+  const far = Math.min(rmax, max);
+  const near = Math.min(rmin, far);
+  const moveMax = o.post === false ? 0 : Math.min(far, o.moveMax ?? mobile);
+  const recoil = ['Rail','Siege'].includes(role) && moveMax<near ? 12 : 0;
+  return {
+    acc: 0, crit: 0, en: 0, ammo: 0, will: 0,
+    cat: (type === 'BLADE' || o.melee) ? 'M' : 'R', status: null, finisher: false,
+    ...o, name, type, pow, rmin:near, rmax:far, post:moveMax >= near, moveMax, role, anim, recoil,
+  };
 }
 const SIZE_SCALE = { S: 0.82, M: 1.0, L: 1.22, XL: 1.5 };
 const SIZE_HIT = { S: -10, M: 0, L: 8, XL: 18 };
@@ -43,7 +79,7 @@ const MECHS = {
     vis: { body: 'humanoid', c1: '#f3f5fa', c2: '#14a3a3', c3: '#ff8fb3', g: '#7dffea', bulk: 0.82, h: 0.95, head: 'visor', shoulder: 'round', back: 'wings', weapon: 'rifle', chest: 'plate', legs: 'digit' },
     weapons: [
       W('Head Vulcans', 'KIN', 1600, 1, 2, { acc: 25, ammo: 20, anim: 'vulcan' }),
-      W('Beam Pistol', 'BEAM', 2300, 1, 4, { acc: 15, crit: 10, en: 8, anim: 'rifle' }),
+      W('Beam Pistol', 'BEAM', 2300, 1, 3, { acc: 15, crit: 10, en: 8, anim: 'rifle', moveMax: 2 }),
       W('Wire Talon', 'BLADE', 2600, 1, 3, { acc: 15, crit: 15, en: 10, anim: 'slash', status: { id: 'SLOW', ch: 45 } }),
       W('Gale Dance', 'BLADE', 4400, 1, 1, { en: 45, will: 120, acc: 25, crit: 30, finisher: true, anim: 'finisher', seq: ['multislash'], cut: 'Try and keep up — Gale Dance!' }),
     ],
@@ -191,7 +227,7 @@ const MECHS = {
     weapons: [W('Beam Rifle', 'BEAM', 2700, 1, 6, { acc: 15, anim: 'rifle' }), W('Executor Sword', 'BLADE', 3100, 1, 1, { acc: 15, crit: 15, anim: 'slash' }), W('Judgement Lance', 'BEAM', 3600, 2, 6, { anim: 'beam', status: { id: 'JAM', ch: 25 } })],
   },
   sovereign: {
-    name: 'SOVEREIGN', cls: 'Concord Supreme Command Frame', armor: 'HEAVY', size: 'XL', hp: 40000, en: 300, arm: 1700, mob: 85, move: 4, fly: true,
+    name: 'SOVEREIGN', cls: 'Concord Supreme Command Frame', armor: 'HEAVY', size: 'XL', hp: 33500, en: 300, arm: 1700, mob: 85, move: 4, fly: true,
     abil: { barrier: { name: 'Aegis Field', val: 1200, en: 10, bypass: ['GRAV'] } },
     vis: { body: 'humanoid', c1: '#e8e3d3', c2: '#1b2233', c3: '#d4af37', g: '#ff3355', bulk: 1.4, h: 1.15, head: 'crown', shoulder: 'spike', back: 'cannons', weapon: 'cannon', chest: 'gem', legs: 'skirt', cape: true },
     weapons: [W('Sovereign Rifles', 'BEAM', 3300, 1, 6, { acc: 15, anim: 'rifle' }), W('Judgement Missiles', 'EXPL', 3600, 2, 7, { anim: 'missile' }), W('Lethe Ray', 'GRAV', 4600, 2, 8, { anim: 'megabeam', status: { id: 'BREAK', ch: 40 } }), W('Iron Sceptre', 'BLADE', 3900, 1, 2, { anim: 'slash', crit: 20 })],
@@ -228,14 +264,14 @@ const MECHS = {
     weapons: [W('Herald Lance', 'BLADE', 3600, 1, 2, { acc: 20, crit: 20, anim: 'multislash' }), W('Choir of Light', 'BEAM', 3700, 2, 7, { anim: 'funnel' }), W('Event Horizon', 'GRAV', 4400, 2, 6, { en: 25, will: 110, post: false, anim: 'gravity', status: { id: 'BREAK', ch: 40 } })],
   },
   aurelion: {
-    name: 'AURELION', cls: 'Vael Emperor-Ark', armor: 'VOID', size: 'XL', hp: 58000, en: 400, arm: 1800, mob: 110, move: 4, fly: true,
-    abil: { barrier: { name: 'Sovereign Prism', val: 1800, en: 10, bypass: ['SPIR'] }, regenHP: 0.04 },
+    name: 'AURELION', cls: 'Vael Emperor-Ark', armor: 'VOID', size: 'XL', hp: 47000, en: 400, arm: 1800, mob: 110, move: 4, fly: true,
+    abil: { barrier: { name: 'Sovereign Prism', val: 1450, en: 12, bypass: ['SPIR', 'GRAV'], disruptedByShock: true }, regenHP: 0.0155 },
     vis: { body: 'humanoid', c1: '#fff6d8', c2: '#2a1650', c3: '#ffcf4a', g: '#ffe08a', bulk: 1.3, h: 1.2, head: 'crown', shoulder: 'fin', back: 'feather', weapon: 'sword', chest: 'gem', legs: 'skirt', cape: true },
     weapons: [W('Ark Blade', 'BLADE', 4000, 1, 2, { acc: 20, crit: 25, anim: 'multislash' }), W('Stellar Choir', 'SPIR', 4200, 2, 7, { anim: 'funnel' }), W('Exodus Ray', 'GRAV', 5000, 2, 8, { en: 35, post: false, anim: 'megabeam', status: { id: 'BREAK', ch: 40 } }), W('Sun Requiem', 'PLAS', 4800, 1, 5, { anim: 'plasma', status: { id: 'BURN', ch: 50 } })],
   },
   hollow: {
-    name: 'THE HOLLOW', cls: 'Avatar of the Silence', armor: 'VOID', size: 'XL', hp: 80000, en: 999, arm: 1900, mob: 100, move: 3, fly: true,
-    abil: { barrier: { name: 'Unwriting', val: 1700, en: 0, bypass: ['SPIR'] }, regenHP: 0.02 },
+    name: 'THE HOLLOW', cls: 'Avatar of the Silence', armor: 'VOID', size: 'XL', hp: 65000, en: 999, arm: 1900, mob: 100, move: 3, fly: true,
+    abil: { barrier: { name: 'Unwriting', val: 1700, en: 0, bypass: ['SPIR'] }, regenHP: 0.015 },
     vis: { body: 'hollow', c1: '#05040a', c2: '#1a1030', c3: '#ffffff', g: '#ffffff' },
     weapons: [W('Erasure', 'GRAV', 4600, 1, 3, { acc: 20, anim: 'gravity', status: { id: 'BREAK', ch: 50 } }), W('Stilled Chorus', 'SPIR', 4600, 2, 8, { en: 35, post: false, anim: 'megabeam', status: { id: 'JAM', ch: 50 } }), W('Entropy Rain', 'EXPL', 4200, 2, 7, { anim: 'missile', status: { id: 'SHOCK', ch: 40 } })],
   },

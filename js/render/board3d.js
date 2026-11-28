@@ -4,8 +4,8 @@
 const BOARD3D = (() => {
   const height = {m:.70, h:.26, w:-.12, f:.05, c:.10, b:.12, x:.32};
   const climate = {
-    urban:'#f8b789', ice:'#d7efff', hive:'#ff9275', coast:'#9de7ff',
-    space:'#a8a5ff', vael:'#be9aff', colony:'#9dafff', elevator:'#ffd09f',
+    urban:'#e1b691', ice:'#c5d5d6', hive:'#d98572', coast:'#acd2c5',
+    space:'#adbdc7', vael:'#c7a6b8', colony:'#b9c7c7', elevator:'#e5c2a1',
   };
   let renderer, scene, camera, surface, ray, texture, snapshot, state, width, heightPx, failed = false;
   const elevation = (x,y) => height[state.rows[y]?.[x]] || 0;
@@ -48,8 +48,8 @@ const BOARD3D = (() => {
   function addDetails() {
     const seed = state.ch.map.seed, pick = (x,y)=>((x*91 + y*137 + seed*83) % 997)/997;
     const groups = {
-      f:{geometry:new THREE.ConeGeometry(.16,.35,5), colors:['#315c44','#458259','#6c8e5a'], z:.16},
-      b:{geometry:new THREE.CylinderGeometry(.065,.10,.28,5),colors:['#ffbd63','#6dd9ff'],z:.14},
+      f:{geometry:new THREE.ConeGeometry(.16,.35,5), colors:['#495a55','#697972','#889589'], z:.16},
+      b:{geometry:new THREE.CylinderGeometry(.065,.10,.28,5),colors:['#ba684c','#9ec8bd'],z:.14},
       h:{geometry:new THREE.ConeGeometry(.13,.38,5),colors:['#a56e90','#7e3c78','#d7c361'],z:.18},
       v:{geometry:new THREE.OctahedronGeometry(.115),colors:['#bca8fb','#a99eef','#cdebff'],z:.19},
       a:{geometry:new THREE.DodecahedronGeometry(.12,0), colors:['#5b596a','#637087'],z:.1},
@@ -73,6 +73,49 @@ const BOARD3D = (() => {
     }
   }
 
+  function addTerrainStructures() {
+    const theme = state.ch.map.theme;
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(state.w+.16,.20,state.h+.16),
+      new THREE.MeshLambertMaterial({color:'#172736'}));
+    deck.position.set(state.w/2,-.69,state.h/2);
+    scene.add(deck);
+    const lanes = new THREE.InstancedMesh(new THREE.BoxGeometry(.26,.055,.075),
+      new THREE.MeshBasicMaterial({color:climate[theme] || '#93ceec'}), state.w+state.h);
+    const part = new THREE.Object3D();
+    let slot = 0;
+    // The front and starboard skirts identify the edges of the map at a glance.
+    for (let x=0; x<state.w; x++) {
+      part.position.set(x+.50,-.62,state.h+.08);
+      part.updateMatrix(); lanes.setMatrixAt(slot++,part.matrix);
+    }
+    part.rotation.y = Math.PI/2;
+    for (let y=0; y<state.h; y++) {
+      part.position.set(state.w+.08,-.62,y+.50);
+      part.updateMatrix(); lanes.setMatrixAt(slot++,part.matrix);
+    }
+    scene.add(lanes);
+
+    const sites = [];
+    for (let y=0; y<state.h; y++) for (let x=0; x<state.w; x++) {
+      if (state.tile(x,y) === 'c' && (x*7+y*13+state.ch.map.seed)%5 < 2) sites.push([x,y]);
+    }
+    if (!sites.length) return;
+    // Low-profile service blocks leave the centre of the tile free for tokens.
+    const footing = new THREE.InstancedMesh(new THREE.BoxGeometry(.25,.22,.26),
+      new THREE.MeshLambertMaterial({color:'#53667b'}),sites.length);
+    const cap = new THREE.InstancedMesh(new THREE.BoxGeometry(.29,.055,.30),
+      new THREE.MeshLambertMaterial({color:climate[theme] || '#b3cbd9'}),sites.length);
+    part.rotation.y = 0;
+    sites.forEach(([x,y],i)=>{
+      const level = elevation(x,y);
+      part.position.set(x+.22,level+.11,y+.24);
+      part.updateMatrix(); footing.setMatrixAt(i,part.matrix);
+      part.position.y += .12;
+      part.updateMatrix(); cap.setMatrixAt(i,part.matrix);
+    });
+    scene.add(footing,cap);
+  }
+
   function build(map, painted, W, H) {
     if (failed || !W || !H) return false;
     try {
@@ -93,9 +136,10 @@ const BOARD3D = (() => {
       const {data,cells} = geometry();
       surface = new THREE.Mesh(data,new THREE.MeshLambertMaterial({map:texture,vertexColors:true,side:THREE.DoubleSide}));
       surface.userData.cells = cells;
-      scene.add(surface, new THREE.AmbientLight('#eef6ff',.82));
+      scene.add(surface, new THREE.AmbientLight('#e8e4d7',.97));
+      addTerrainStructures();
       addDetails();
-      const key = new THREE.DirectionalLight(climate[map.theme] || '#ffcf9d',.47);
+      const key = new THREE.DirectionalLight(climate[map.theme] || '#dcccaa',.34);
       key.position.set(-5,10,-4); scene.add(key);
       camera = new THREE.PerspectiveCamera(27,W/H,.1,10000);
       const target = new THREE.Vector3(map.w/2,.02,map.h/2);
@@ -127,5 +171,10 @@ const BOARD3D = (() => {
     const hit = ray.intersectObject(surface,false)[0];
     return hit ? surface.userData.cells[hit.faceIndex] : null;
   }
-  return {build, project, pick, get image(){return snapshot;}};
+  function diagnostics() {
+    if (!renderer) return null;
+    const {render,memory} = renderer.info;
+    return {...render,...memory,pixelRatio:renderer.getPixelRatio()};
+  }
+  return {build, project, pick, diagnostics, get image(){return snapshot;}};
 })();

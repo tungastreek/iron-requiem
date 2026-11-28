@@ -513,9 +513,13 @@ const ART = (() => {
   // ---------- Portraits ----------
   const portraitCache = {};
   function portrait(pid, expr = 'normal', w = 240, h = 300) {
-    const key = pid + expr + w + 'x' + h;
+    const apid = pid === 'rei' && typeof SAVE !== 'undefined' && SAVE.hero?.gender === 'f' ? 'rina' : pid;
+    const key = `${apid}/${expr}/${w}x${h}`;
     if (portraitCache[key]) return portraitCache[key];
-    if (typeof ASSETS !== 'undefined') { const apid = pid === 'rei' && typeof SAVE !== 'undefined' && SAVE.hero && SAVE.hero.gender === 'f' ? 'rina' : pid; const art = ASSETS.portrait(apid, expr, w, h); if (art) { portraitCache[key] = art; return art; } }
+    if (typeof ASSETS !== 'undefined') {
+      const art = ASSETS.portrait(apid, expr, w, h);
+      if (art) { portraitCache[key] = art; return art; }
+    }
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     drawPortrait(c.getContext('2d'), PORTRAITS[pid] || PORTRAITS.grunt_c, w, h, expr);
     portraitCache[key] = c; return c;

@@ -1,7 +1,7 @@
 // ===== Game controller, save/load, title & setup =====
 'use strict';
 const SAVE_KEY = 'iron-requiem-save-v1';
-const SAVE_VERSION = 3;
+const SAVE_VERSION = 4;
 const SAVE_SLOTS = [{ id: 'auto', key: SAVE_KEY, label: 'Autosave' }, ...[1, 2, 3].map(n => ({ id: String(n), key: 'iron-requiem-slot-' + n, label: 'Slot ' + n }))];
 function newPilotSave(pid, lvl) {
   let L = lvl;
@@ -17,7 +17,7 @@ function migrate(raw) {
   if (!object(raw)) throw new Error('This is not an Iron Requiem save.');
   const scan = x => { if (!x || typeof x !== 'object') return; for (const k of Object.keys(x)) { if (['__proto__', 'constructor', 'prototype'].includes(k)) throw new Error('This save contains an invalid field.'); scan(x[k]); } };
   scan(raw);
-  if (![1, 2, SAVE_VERSION].includes(raw.v)) throw new Error('Unsupported save version. Keep this file for the game version that created it.');
+  if (![1, 2, 3, SAVE_VERSION].includes(raw.v)) throw new Error('Unsupported save version. Keep this file for the game version that created it.');
   if (raw.chapter !== null && (!raw.chapter || !CHAPTERS[raw.chapter])) throw new Error('The saved chapter is not available in this game.');
   if (!Array.isArray(raw.roster) || !raw.roster.length || raw.roster.some(p => typeof p !== 'string' || !PILOTS[p]) || new Set(raw.roster).size !== raw.roster.length) throw new Error('The saved pilot roster is invalid.');
   if (!object(raw.pilots) || !number(raw.credits)) throw new Error('The saved pilot progress or credits are invalid.');
@@ -31,13 +31,20 @@ function migrate(raw) {
     if (p.kills == null) p.kills = 0;
     if (!number(p.kills)) throw new Error('Invalid pilot kill count: ' + NAMES[pid]);
     if (raw.v < SAVE_VERSION) {
-      const legacy = buildTree(pid).flatMap(branch => branch.nodes);
-      const invested = legacy.reduce((sum, node) => sum + (p.nodes[node.id] ? node.cost : 0), 0);
-      p.pp += Math.ceil(invested * 1.1);
+      let refund;
+      if (raw.v === 3) refund = CLASSES.spentV3(p,pid);
+      else {
+        const legacy = buildTree(pid).flatMap(branch => branch.nodes);
+        const invested = legacy.reduce((sum,node) => sum + (p.nodes[node.id] ? node.cost : 0),0);
+        refund = Math.ceil(invested * 1.1);
+      }
+      p.pp += refund;
       p.nodes = {};
+      if (refund) s.retrained = raw.v === 3 ? 'doctrines' : 'legacy';
     }
     p.deeds ??= {};
     if (!object(p.deeds) || Object.values(p.deeds).some(v => !number(v))) throw new Error('Invalid mastery deeds.');
+    if (raw.v < SAVE_VERSION && p.deeds.ranged) p.deeds.longHits = Math.max(p.deeds.longHits || 0,p.deeds.ranged);
     p.respecs ??= 0;
     if (!number(p.respecs) || !Number.isInteger(p.respecs)) throw new Error('Invalid retraining count.');
 
@@ -60,7 +67,6 @@ function migrate(raw) {
   }
   if (Object.entries(s.refits).some(([id,v])=>!REFITS[id] || v>REFITS[id].max)) throw new Error('Invalid refit rank.');
   if (Object.values(s.ranks).some(v => !['S','A','B','C'].includes(v))) throw new Error('Invalid mission rank.');
-  if (raw.v < SAVE_VERSION) s.retrained = true;
   s.codex = s.codex == null ? [] : s.codex; s.endings = s.endings == null ? [] : s.endings;
   if (!Array.isArray(s.codex) || s.codex.some(x => typeof x !== 'string') || !Array.isArray(s.endings) || s.endings.some(x => typeof x !== 'string')) throw new Error('Invalid campaign records.');
   if (s.auxiliary != null && (!Array.isArray(s.auxiliary) || s.auxiliary.length > 4 + Math.min(1,s.refits.wing || 0) || s.auxiliary.some(p => !s.roster.includes(p)) || new Set(s.auxiliary).size !== s.auxiliary.length)) throw new Error('Invalid auxiliary wing.');
@@ -94,7 +100,11 @@ const GAME = (() => {
   function loadSave() { return slots().filter(s => s.save).sort((a, b) => b.save.meta.savedAt - a.save.meta.savedAt)[0]?.save || null; }
   function saveSlot(id) { const info = slot(id); if (info.id === 'auto') return persist(true); stamp(); return write(info.key, JSON.stringify(SAVE)); }
   function deleteSlot(id) { const info = slot(id); try { localStorage.removeItem(info.key); memory.delete(info.key); return true; } catch (e) { memory.set(info.key, null); storageError(); return false; } }
-  function useSave(s) { if (G.map) MAP.stop(); SAVE = migrate(s); if(typeof QUALITY!=='undefined') QUALITY.syncMotion(); applyHero(); playing = true; sessionAt = Date.now(); hideAll(); toIntermission(); if (SAVE.retrained) { delete SAVE.retrained; persist(); UI.toast?.('Pilots retrained. Legacy skills were refunded with a 10% bonus.'); } }
+  function useSave(s) { if (G.map) MAP.stop(); SAVE = migrate(s); if(typeof QUALITY!=='undefined') QUALITY.syncMotion(); applyHero(); playing = true; sessionAt = Date.now(); hideAll(); toIntermission(); if (SAVE.retrained) {
+    const legacy = SAVE.retrained === 'legacy' || SAVE.retrained === true;
+    delete SAVE.retrained; persist();
+    UI.toast?.(legacy ? 'Legacy skills refunded with a 10% bonus.' : 'Previous skills refunded. Choose doctrines in Pilots & Skills.');
+  } }
   function loadSlot(id) { const s = slots().find(s => s.id === String(id)); if (!s?.save) throw new Error(s?.error || 'This slot is empty.'); useSave(s.save); }
   function exportJSON() { tick(); return JSON.stringify(migrate(playing ? SAVE : loadSave() || SAVE), null, 2); }
   function importJSON(text) { if (typeof text !== 'string' || text.length > 2e6) throw new Error('Paste an Iron Requiem save smaller than 2 MB.'); let s; try { s = JSON.parse(text); } catch (e) { throw new Error('The pasted text is not valid JSON.'); } const clean = migrate(s); useSave(clean); return clean; }
@@ -182,10 +192,11 @@ const GAME = (() => {
             ART.drawMech(ctx, mech.vis, { t: .5 }); ctx.restore();
           }
         }
+        const maneuver = CLASSES.maneuver(id);
         return h('button', { id: 'frame-' + path, type: 'button', class: 'pick' + (st.path === path ? ' on' : ''), 'aria-pressed': String(st.path === path), onclick: () => {
           st.path = path; selectCard('frame-' + path); SFX.play('select');
         } }, canvas, h('span', { class: 'pickDetails' }, h('span', { class: 'eyebrow' }, role), h('strong', {}, mech.name),
-          h('span', {}, description), h('span', { class: 'muted' }, `${ARMOR[mech.armor].name} · HP ${mech.hp.toLocaleString()} · Move ${mech.move}`)));
+          h('span', {}, description), h('span', { class:'frameManeuver' }, h('b',{},maneuver.name+' · '), maneuver.text), h('span', { class: 'muted' }, `${ARMOR[mech.armor].name} · HP ${mech.hp.toLocaleString()} · Move ${mech.move}`)));
       };
       $('#setupStep').textContent = step === 1 ? 'New game · 1 of 2' : 'New game · 2 of 2';
       $('#setupTitle').textContent = step === 1 ? 'Choose your pilot' : 'Choose your robot';
