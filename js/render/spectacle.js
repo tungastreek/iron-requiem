@@ -60,6 +60,8 @@ const SPECTACLE = (() => {
     fork:'BEAM',tether:'KIN',scan:'BEAM',shield:'KIN',null:'VOID',crest:'GRAV',
   };
   const knownFamilies = new Set(Object.keys(names));
+  const dashFamilies = new Set(['edge','crosscut','knuckle','auger']);
+  const railFamilies = new Set(['beam','lance','rail','fork','scan','null']);
   const clamp = k => Math.max(0, Math.min(1, k));
   const out = k => 1-(1-clamp(k))**3;
   const hash = value => {
@@ -74,10 +76,21 @@ const SPECTACLE = (() => {
     const [rim, ink, core] = typePalette[family === 'null' ? 'VOID' : weapon.type || familyType[family]] || [INK, inks[family], PAPER];
     const burst = family==='repeat' ? 6 : family==='salvo' ? (weapon.big ? 8 : 5)
       : family==='crosscut' ? 3 : family==='bolt' ? (weapon.type==='BEAM' ? 2 : 3) : 1;
+    // Beat timing (ir-battle-director): windup + telegraph 480–1100 ms, hold 90–160,
+    // dash 230–320, projectile 260–600, beam sustain 360–650, long impact tails.
+    const special = mass>=1.2;
+    const span = (v,lo,hi) => Math.round(Math.max(lo,Math.min(hi,v)));
+    const paced = {
+      charge: special ? span(charge*1.8,850,1250) : span(charge*1.35,480,950),
+      travel: dashFamilies.has(family) ? span(travel,230,320)
+        : railFamilies.has(family) ? span(travel*1.6,360,650) : span(travel*1.25,260,600),
+      impact: weapon.finisher ? 1600 : span(impact*1.15,1100,1500),
+      hold: special ? 160 : family==='rail' ? 130 : 90,
+    };
     return {
-      family, label:names[family], charge, travel, impact:weapon.finisher?1350:Math.max(860,impact), count, power:mass, pose, rim, ink, core,
-      seed, burst, heavy:mass>=1.2, energy:weapon.type==='BEAM', type:weapon.type, finisher:!!weapon.finisher, combo:!!weapon.combo,
-      melee:['edge','crosscut','auger'].includes(family), hold:mass>=1.2 ? 90 : family==='rail' ? 65 : 36,
+      family, label:names[family], charge:paced.charge, travel:paced.travel, impact:paced.impact, count, power:mass, pose, rim, ink, core,
+      seed, burst, heavy:special, energy:weapon.type==='BEAM', type:weapon.type, finisher:!!weapon.finisher, combo:!!weapon.combo,
+      melee:['edge','crosscut','auger'].includes(family), hold:paced.hold,
     };
   }
   function valid(spec) {

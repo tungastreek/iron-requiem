@@ -10,7 +10,7 @@ function newPilotSave(pid, lvl) {
   return { lvl: L, exp: 0, pp: RULES.earnedPP(L) + (typeof SAVE === 'undefined' ? 0 : SAVE.replay?.[pid] || 0), nodes: {}, kills: 0, deeds: {} };
 }
 function defaultSave() {
-  return { v: SAVE_VERSION, chapter: 'c1', hero: { name: 'Rei Kasuga', gender: 'm', path: 'real' }, flags: { res: 0 }, difficulty: 'normal', merits: 0, refits: {}, bonds: {}, defeats: {}, ranks: {}, credits: 5000, roster: ['rei', 'mira'], pilots: { rei: { lvl: 1, exp: 0, pp: 2, nodes: {}, kills: 0 }, mira: { lvl: 1, exp: 0, pp: 2, nodes: {}, kills: 0 } }, mechs: {}, inventory: { plating: 1 }, codex: [], settings: { anim: 'full', defAuto: false, autoEnd: false, sfx: 0.7, music: 0.4, graphics: 'auto' }, endings: [], meta: { savedAt: 0, playtime: 0 } };
+  return { v: SAVE_VERSION, chapter: 'c1', hero: { name: 'Rei Kasuga', gender: 'm', path: 'real' }, flags: { res: 0 }, difficulty: 'normal', merits: 0, refits: {}, bonds: {}, defeats: {}, ranks: {}, credits: 5000, roster: ['rei', 'mira'], pilots: { rei: { lvl: 1, exp: 0, pp: 2, nodes: {}, kills: 0 }, mira: { lvl: 1, exp: 0, pp: 2, nodes: {}, kills: 0 } }, mechs: {}, inventory: { plating: 1 }, codex: [], settings: { anim: 'full', camera: 'full', defAuto: false, autoEnd: false, sfx: 0.7, music: 0.4, graphics: 'auto' }, endings: [], meta: { savedAt: 0, playtime: 0 } };
 }
 function migrate(raw) {
   const object = x => x && typeof x === 'object' && !Array.isArray(x), number = (x, min = 0) => Number.isFinite(x) && x >= min;
@@ -71,7 +71,8 @@ function migrate(raw) {
   if (!Array.isArray(s.codex) || s.codex.some(x => typeof x !== 'string') || !Array.isArray(s.endings) || s.endings.some(x => typeof x !== 'string')) throw new Error('Invalid campaign records.');
   if (s.auxiliary != null && (!Array.isArray(s.auxiliary) || s.auxiliary.length > 4 + Math.min(1,s.refits.wing || 0) || s.auxiliary.some(p => !s.roster.includes(p)) || new Set(s.auxiliary).size !== s.auxiliary.length)) throw new Error('Invalid auxiliary wing.');
   s.settings = Object.assign({}, d.settings, object(s.settings) ? s.settings : {});
-  if (!['full', 'fast', 'off'].includes(s.settings.anim) || !['auto', 'high', 'low'].includes(s.settings.graphics) || !number(s.settings.sfx) || s.settings.sfx > 1 || !number(s.settings.music) || s.settings.music > 1) throw new Error('Invalid sound or animation settings.');
+  if (s.settings.camera != null && !['full', 'gentle', 'static'].includes(s.settings.camera)) s.settings.camera = 'full';
+  if (!['cinematic', 'full', 'fast', 'off'].includes(s.settings.anim) || !['auto', 'high', 'low'].includes(s.settings.graphics) || !number(s.settings.sfx) || s.settings.sfx > 1 || !number(s.settings.music) || s.settings.music > 1) throw new Error('Invalid sound or animation settings.');
   s.settings.reduceMotion = s.settings.reduceMotion == null ? null : !!s.settings.reduceMotion;
   s.settings.defAuto = !!s.settings.defAuto; s.settings.autoEnd = !!s.settings.autoEnd;
   s.meta = Object.assign({}, object(s.meta) ? s.meta : {}, { savedAt: number(s.meta?.savedAt) ? s.meta.savedAt : 0, playtime: number(s.meta?.playtime) ? s.meta.playtime : 0 });

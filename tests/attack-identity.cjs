@@ -110,13 +110,15 @@ for(const [reaction,duration,distance] of [['launch',435,117],['hurl',460,138]])
   assert(Math.abs(sample.x-distance)<.01 && sample.y<0 && sample.tilt>0);
   assert.notEqual(sample.squash,1);
 }
-const special=SPECTACLE.profile('punch');
+// Specials (big, combo, finisher) open on an attacker close-up; ordinary attacks stay wide.
+const special=SPECTACLE.profile('punch',{name:'Rocket Knuckle',pow:4800,big:true});
 const show=BATTLE_DIRECTOR.compile(special);
-const close=show.evaluateAt(special.charge*.85);
+const close=show.evaluateAt(special.charge*.25);
+assert.equal(BATTLE_DIRECTOR.compile(SPECTACLE.profile('punch')).evaluateAt(100).close,false,'ordinary punches stay wide');
 const leftFrame={},rightFrame={};
 BATTLE_DIRECTOR.framing(close,330,950,1280,720,leftFrame);
 BATTLE_DIRECTOR.framing(close,950,330,1280,720,rightFrame);
-assert(leftFrame.zoom>=2 && leftFrame.zoom<=2.6);
+assert(leftFrame.zoom>=1.6 && leftFrame.zoom<=2.1,'special close-up within the comfort zoom band');
 assert(Math.abs(leftFrame.x+rightFrame.x)<.01,'Right-side close-up mirrors the left');
 console.log(`PASS: ${SPECTACLE.kinds.length} authored timelines, ${slice.length} slice sequences, minimum ${minimum}/6 distinct logic channels`);
 

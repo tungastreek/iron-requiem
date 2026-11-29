@@ -4,6 +4,7 @@ const SCENE = (() => {
   const W = 1280, H = 720, GROUND = 560;
   let cv, ctx, ecv, ectx, bcv, bctx, raf = 0, use3D = false, bgCv = null, bgCtx = null;
   let now = 0, fxNow = 0, last = 0, timeScale = 1, hitstop = 0, running = false, skipAll = false;
+  let cameraMode = 'full';
   let shake = 0, bgOff = 0, bgKey = 'sky', lastShock = -Infinity, visualClock = 0;
   let activeShot = null, frameError = null, screenX = 0, screenY = 0, screenZoom = 1;
   const sampledShot = { camera:[.5,0,1], actor:[0,0,0], plateMix:0 };
@@ -100,7 +101,8 @@ const SCENE = (() => {
         const power=Math.max(0,1-(now-a.rim.start)/a.rim.duration);
         const rim=c.createLinearGradient(425,700,608,456);
         rim.addColorStop(0,ART.rgba(a.rim.color,0));
-        rim.addColorStop(1,ART.rgba(a.rim.color,(.34+.31*power)*Math.sin(Math.PI*Math.min(1,power*.92))));
+        rim.addColorStop(.62,ART.rgba(a.rim.color,0));
+        rim.addColorStop(1,ART.rgba(a.rim.color,(.16+.14*power)*Math.sin(Math.PI*Math.min(1,power*.92))));
         c.fillStyle=rim; c.fillRect(0,0,900,900);
       }
       if (a.flashFrames>0 && !reducedMotion()) {
@@ -111,14 +113,16 @@ const SCENE = (() => {
       c.globalCompositeOperation='source-over';
     }
     // afterimages
-    a.after.forEach(g => { ctx.save(); ctx.globalAlpha = g.a * 0.5; ctx.translate(g.x, g.y); ctx.scale(a.dir, 1); ctx.filter = 'hue-rotate(160deg) saturate(2)'; ctx.drawImage(g.img, -450, -700); ctx.restore(); });
+    a.after.forEach(g => { ctx.save(); ctx.globalAlpha = g.a * 0.32; ctx.translate(g.x, g.y); ctx.scale(a.dir, 1); ctx.drawImage(g.img, -450, -700); ctx.restore(); });
     ctx.save(); ctx.globalAlpha = a.alpha; ctx.translate(a.x + a.ox, a.y + a.oy); if (a.tilt) ctx.rotate(a.tilt); ctx.scale(a.dir, 1); ctx.drawImage(a.cv, -450, -700); ctx.restore();
   }
-  function afterimage(a) { if (use3D && !a.spr) { R3D.ghost(a); return; } const img = document.createElement('canvas'); img.width = 900; img.height = 900; img.getContext('2d').drawImage(a.cv, 0, 0); a.after.push({ img, x: a.x + a.ox, y: a.y + a.oy, a: 1 }); if (a.after.length > 6) a.after.shift(); }
+  function afterimage(a) { if (use3D && !a.spr) { R3D.ghost(a); return; } const img = document.createElement('canvas'); img.width = 900; img.height = 900; img.getContext('2d').drawImage(a.cv, 0, 0); a.after.push({ img, x: a.x + a.ox, y: a.y + a.oy, a: 1 }); if (a.after.length > 3) a.after.shift(); }
 
   // ---------- text pops ----------
   function popText(x, y, str, col, size = 42, life = 1100, opt = {}) { texts.push({ x, y, str, col, size, life, age: 0, vy: opt.vy != null ? opt.vy : -0.6, italic: opt.italic !== false }); }
 
+  // Fixed framing height for an actor: its core, ignoring animated offsets.
+  function coreHeight(a) { const an = a.anchors; return a.y + (an ? an.coreY + 8 : -70) * (a.scale || 1); }
   // Camera and body share a sampled clock with the scheduled contact events.
   function stageMotion(still) {
     let x = 0, y = 0;
@@ -130,7 +134,7 @@ const SCENE = (() => {
         const [along, vertical, approach] = sampledShot.actor;
         a.ox = opts.ox + along*a.dir + approach*gap;
         a.oy = opts.oy + vertical;
-        BATTLE_DIRECTOR.framing(sampledShot,a.x,d.x,W,H,shotFrame);
+        BATTLE_DIRECTOR.framing(sampledShot,a.x,d.x,W,H,shotFrame,coreHeight(a),coreHeight(d));
         screenZoom=shotFrame.zoom;
         x=shotFrame.x; y=shotFrame.y;
       }
@@ -181,6 +185,12 @@ const SCENE = (() => {
     ctx.restore();
   }
 
+  // Trauma shake (threejs-gameplay-systems game-feel): offset grows with trauma²,
+  // smooth value noise instead of a sine, at most about 11 px; gentle camera halves it.
+  function shakeOffset(t, amount) { const trauma = Math.min(1, amount / 20); return 11 * trauma * trauma * (cameraMode === 'gentle' ? .5 : cameraMode === 'static' ? .35 : 1); }
+  function shakeNoise(x, seed) { const i = Math.floor(x), f = x - i, h = n => { const v = Math.sin((n + seed) * 127.1) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; }; const u = f * f * (3 - 2 * f); return h(i) * (1 - u) + h(i + 1) * u; }
+  // Whip-pans are smeared so the eye does not try to track a sharp moving image.
+  function whipSmear(amount, dir) { if (amount <= .05) return; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); for (let i = 1; i <= 4; i++) { ctx.globalAlpha = .2 * amount; ctx.drawImage(cv, -dir * i * 18 * amount, 0); } ctx.restore(); }
   // ---------- render loop ----------
   function frame(ts) {
     if (!running) return;
@@ -203,11 +213,11 @@ const SCENE = (() => {
     // tweens
     for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]; const k = Math.min(1, (now - tw.start) / tw.dur); const e = tw.ease(k); for (const key in tw.to) tw.obj[key] = tw.from[key] + (tw.to[key] - tw.from[key]) * e; if (k >= 1) { tweens.splice(i, 1); tw.r(); } }
     for (let i = waiters.length - 1; i >= 0; i--) if (now >= waiters[i].t) { waiters[i].r(); waiters.splice(i, 1); }
-    for (const k in actors) { const a = actors[k]; if (!a) continue; if (a.poseTo) { const p = Math.min(1, (now - a.poseStart) / a.poseDur); a.pose = ART.lerpPose(a.poseFrom, a.poseTo, EASE.out(p)); if (p >= 1) a.poseTo = null; } a.flash = Math.max(0, a.flash - dt / 120); a.after.forEach(g => g.a -= dt / 300); a.after = a.after.filter(g => g.a > 0); a.dispHP += (a.hp - a.dispHP) * Math.min(1, dt / 94);
+    for (const k in actors) { const a = actors[k]; if (!a) continue; if (a.poseTo) { const p = Math.min(1, (now - a.poseStart) / a.poseDur); a.pose = ART.lerpPose(a.poseFrom, a.poseTo, EASE.out(p)); if (p >= 1) a.poseTo = null; } a.flash = Math.max(0, a.flash - dt / 120); a.after.forEach(g => g.a -= dt / 150); a.after = a.after.filter(g => g.a > 0); a.dispHP += (a.hp - a.dispHP) * Math.min(1, dt / 94);
       if (now-a.hpAt > 220) a.ghostHP += (a.hp-a.ghostHP)*Math.min(1,dt/240);
     }
     bgOff += 20 * dt / 1000;
-    shake *= Math.pow(0.9, fxDt / 16);
+    shake = Math.max(0, shake - 36 * fxDt / 1000);
     // ---- draw
     const t = now / 1000;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -215,8 +225,9 @@ const SCENE = (() => {
     ctx.save();
     const still = reducedMotion();
     stageMotion(still);
-    const sx = screenX + (still ? 0 : Math.sin(fxNow*.13)*shake*.66);
-    const sy = screenY + (still ? 0 : Math.sin(fxNow*.086)*shake*.25);
+    const quake = still || (activeShot && sampledShot.moving) ? 0 : shakeOffset(fxNow, shake);
+    const sx = screenX + quake * shakeNoise(fxNow * .031, 1.7);
+    const sy = screenY + quake * .22 * shakeNoise(fxNow * .027, 5.3);
     const zoom = screenZoom;
     const vfx=typeof BATTLE_VFX!=='undefined' ? BATTLE_VFX : null;
     vfx?.begin(!skipAll&&!use3D&&(typeof QUALITY==='undefined'||!QUALITY.low),sx,sy,zoom,
@@ -265,6 +276,7 @@ const SCENE = (() => {
       const flecks = BATTLE_PARTICLES.frame(fxNow,sx,sy,zoom);
       if (flecks) { ctx.globalCompositeOperation = 'screen'; ctx.drawImage(flecks,0,0); ctx.globalCompositeOperation = 'source-over'; }
     }
+    if (!still && activeShot && sampledShot.whip>0) whipSmear(sampledShot.whip, activeShot.a.dir);
     if (!still && activeShot && sampledShot.holdMix>0) {
       ctx.fillStyle = ART.rgba('#070a1a',sampledShot.holdMix);
       ctx.fillRect(0,0,W,H);
@@ -519,11 +531,14 @@ const SCENE = (() => {
       || kind==='megabeam'&&(w.chestBeam||a.m.vis.body!=='humanoid')) return 'core';
     return 'hand';
   }
-  async function playSequence(kind,a,d,w,res,st,final) {
+  async function playSequence(kind,a,d,w,res,st,final,leadIn=false) {
     if (skipAll) return;
     const profile = SPECTACLE.profile(kind,w), still = reducedMotion();
     profile.finisher = profile.finisher && final;
-    const sequence = BATTLE_DIRECTOR.compile(profile,{ final,finisher:!!w.finisher });
+    // Finisher lead-in strikes are brisk two-shots; the close-up, whip and long
+    // aftermath are saved for the final blow so the whole move stays near 5–7 s.
+    if (leadIn) { profile.heavy = false; profile.combo = false; profile.charge = Math.round(Math.max(380, Math.min(620, profile.charge * .5))); }
+    const sequence = BATTLE_DIRECTOR.compile(profile,{ final,finisher:!!w.finisher&&final,camera:cameraMode });
     const socket = attackSocket(kind,a,w);
     const pose = kind==='megabeam' && socket==='hand' ? 'aim' : profile.pose;
     const aim = center(d);
@@ -599,7 +614,7 @@ const SCENE = (() => {
     if (ev.w.finisher) {
       banner = null; await cutIn(a, ev.w, ev.comboPartner?actors.S:null);
       const seq = ev.w.seq || ['slash'];
-      for (let i = 0; i < seq.length; i++) await playSequence(seq[i], ev.comboPartner&&actors.S&&i%2&&i<seq.length-1?actors.S:a, d, ev.w, ev.res, st, i === seq.length - 1);
+      for (let i = 0; i < seq.length; i++) await playSequence(seq[i], ev.comboPartner&&actors.S&&i%2&&i<seq.length-1?actors.S:a, d, ev.w, ev.res, st, i === seq.length - 1, i < seq.length - 1);
     } else {
       if (ev.w.big) {
         banner=null;
@@ -630,7 +645,7 @@ const SCENE = (() => {
     try {
       restoreScore=typeof SFX.battle==='function'?SFX.battle(opts.left,opts.right,typeof G!=='undefined'?G.map?.ch:null):null;
       frameError = null;
-      running = true; skipAll = false; timeScale = SAVE.settings.anim === 'fast' ? 2 : 1; now = 0; fxNow = 0; last = 0;
+      running = true; skipAll = false; timeScale = SAVE.settings.anim === 'fast' ? 2 : SAVE.settings.anim === 'cinematic' ? .8 : 1; cameraMode = ['full','gentle','static'].includes(SAVE.settings.camera) ? SAVE.settings.camera : 'full'; now = 0; fxNow = 0; last = 0;
       SFX.battleRate?.(timeScale);
       weaponTitle = null; hitstop = 0; shake = 0;
       if (typeof BATTLE_PARTICLES!=='undefined') BATTLE_PARTICLES.reset();
