@@ -98,6 +98,7 @@ const CB = (() => {
     if (u.status && u.status.SHOCK) o.mob -= 20;
     if (u.status && u.status.BREAK) o.arm = Math.round(o.arm * 0.65);
     if (u.status && u.status.SLOW) o.move = Math.max(1, o.move - 2);
+    if (u.status && u.status.SUPPRESSED) o.move = Math.max(1, o.move - 1);
     if (u.mode === 'fighter') { o.move += 2; o.mob += 10; }
     return typeof ENEMIES!=='undefined'?ENEMIES.mechStats(u,o):o;
   }
@@ -142,6 +143,7 @@ const CB = (() => {
     if (w.en && u.en < w.en) return 'en';
     if (w.ammo && (u.ammo[w.idx] == null ? w.ammo : u.ammo[w.idx]) <= 0) return 'ammo';
     if (w.will && u.will < w.will) return 'will';
+    if (u.status?.SILENCED && (w.will || w.finisher || w.combo)) return 'silenced';
     return null;
   }
   function tileBonus(u) {
@@ -192,6 +194,7 @@ const CB = (() => {
     h += d.recoil || 0;
     if (!w.support && a.buf.rangeLock) h += 25;
     if (a.status.JAM) h -= 25;
+    if (d.status?.MARKED && !w.support) h += 15;
     h += prevailF(a) * 20;
     if (skills(d).has('cap_mira')) h -= 20;
     if(typeof ENEMIES!=='undefined')h+=ENEMIES.accuracy(a)+ENEMIES.aura(a,G.map)-ENEMIES.aura(d,G.map);
@@ -358,6 +361,7 @@ const CB = (() => {
       let v = f.dmg * (f.hit / 100);
       if (f.dmg >= d.hp) v += 5000 * (f.hit / 100);
       if (w.finisher && !counter) v *= 1.05;
+      if (!counter && typeof VERBS !== 'undefined' && VERBS.active(a, w)) v *= 1.06;
       if (v > bv) { bv = v; best = w; }
     }
     return best;

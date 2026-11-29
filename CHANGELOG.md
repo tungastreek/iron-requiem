@@ -24,6 +24,14 @@ Changes since the V3 Depth and Spectacle baseline at `04aa41b`.
 - Rebuilt Ashfall's terrain with blended materials, irregular ridges, instanced ruins and trees, animated stormwater and dusk lighting with drifting ash. The map information pane shows the lead unit when idle, hover reveals terrain or unit details, and secret hints glint.
 - Added 20 dedicated map avatars, completing the 26-unit opening roster across both starting routes and the recruitment options. Halcyon, Executor and Behemoth use 2×2 art.
 
+### Review 2 pass
+
+- Calmer, slower battles. Each attack is a few held shots joined by hard cuts, with at most one eased move per shot and one smeared whip-pan per special. Camera moves are capped at one screen width and one zoom step per second. Close-ups frame the machine instead of the sky. Shake uses horizontal trauma noise and stays still while the camera moves. Ordinary attacks take about 2 s, specials about 2.5–3 s, and finishers about 5.5 s, with brisk lead-in strikes. Settings add Cinematic battle speed and a Battle camera option (Full, Gentle, Static).
+- Map avatars follow form changes. Sylph uses separate robot and fighter sheets (it starts in robot mode), and Alteon Zero and Zero S have their own avatars. A transform plays a squash and a white flash, and the Zero awakening adds a light pillar. A missing form sheet falls back to the base form with a badge.
+- Impact effects have small hot cores, interior rays and flow, irregular silhouettes and a hue-preserving tone curve. The knuckle burst is a jagged starburst, beam hits splash, plasma licks outward, the finisher column is bright flame, and missiles chain fireballs.
+- The map grid is visible again, with a setting and the G key. Terrain roles have distinct colours, and city blocks are taller. Stormwater stops animating when redraws are slow.
+- Weapon families act on the map. Harpoons reel and gravity pulls the target in. Rotary guns suppress movement, plasma and breath scorch the ground, sonar marks, and null fields silence Will-gated weapons. Lightning chains, rails and lances pierce, and missiles splash. Tags appear on the forecast and the weapon list, and enemies use the same rules.
+
 ### Content and verification
 
 - Added the V4 handoff and asset requests, the art, battle, map and story project skills, and import, art audit, map readability and attack identity checks. Wired the V4 art into the web and offline launch paths.

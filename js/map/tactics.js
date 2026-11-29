@@ -412,6 +412,15 @@ const MAP = (() => {
       link({x:ax,y:ay},{x:bx,y:by},'#e8fcff');
       ctx.restore();
     }
+    // burning tiles (SCORCH verb)
+    if (st.burning) for (const key of Object.keys(st.burning)) {
+      const [bx, by] = key.split(',').map(Number); if (!revealed(bx, by)) continue;
+      const [px, py] = center(bx, by), flick = motion ? .5 + .5 * Math.sin(t * 9 + bx * 3 + by) : .6;
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ART.glowDot(ctx, px, py + T * .12, T * .42, '#ff6a1f', .32 + .18 * flick);
+      for (let i = 0; i < 4; i++) { const k = (t * .9 + i * .25 + bx * .13) % 1; ART.glowDot(ctx, px + (i - 1.5) * T * .16, py + T * .2 - k * T * .55, T * .06, '#ffc15a', (1 - k) * .8); }
+      ctx.restore();
+    }
     // secrets (sensor sweep shimmer)
     for (const s of st.secrets) {
       if (s.found) continue;
@@ -920,9 +929,20 @@ const MAP = (() => {
     const af = CB.classFx(a);
     const movable = r1.hit && d.hp > 0 && !d.escortPath && !CB.classFx(d).steady && MECHS[d.mech].size !== 'XL' && !MECHS[d.mech].ship;
     const grav = w.type === 'GRAV';
-    const pull = movable && typeof ENEMIES !== 'undefined' ? ENEMIES.pullTile(st,a,d,grav && af.gravityPull && !af.gravityPush ? {...w,pull:true} : w) : null;
+    const verb = typeof VERBS !== 'undefined' ? VERBS.active(a, w) : null;
+    const verbPull = verb === 'reel' || verb === 'pull';
+    const pull = movable && typeof ENEMIES !== 'undefined' ? ENEMIES.pullTile(st,a,d,(grav && af.gravityPull && !af.gravityPush) || verbPull ? {...w,pull:true} : w) : null;
     if (pull) { await animateMove(d,[[pull.x,pull.y]],true); floater(d.x,d.y,'PULLED','#ffb347',14); }
     else if (movable && (CB.pushes(w) || (grav && af.gravityPush) || (w.cat === 'M' && af.meleePush))) await knockback(a,d,1+af.pushDistance);
+    // map verbs: what this weapon family does on the grid (HANDOFF_V4 §4.3)
+    if (verb && st === map) await VERBS.apply(st, a, d, w, r1, {
+      floater, sleep, pull: async () => !!pull,
+      damage: async (t, amount, meta) => {
+        t.hp = Math.max(0, t.hp - amount); t.flash = performance.now();
+        floater(t.x, t.y, meta.label + ' -' + amount, meta.color, 14); SFX.play('hit'); await sleep(260);
+        if (t.hp <= 0) { rewards(a, t, true, false); await unitDown(t); }
+      },
+    });
     // rewards & deaths
     for (const e of events) rewards(e.actor,e.target,e.hpAfter <= 0,e.w.support);
     for (const unit of [a,d]) {
@@ -988,6 +1008,7 @@ const MAP = (() => {
       if ((phase === 'enemy') !== (u.team === 'enemy')) u.guardUsed = 0;
     }
     await UI.phaseBanner(phase, st.turn);
+    if (phase === 'player' && typeof VERBS !== 'undefined') VERBS.burnTick(st, u => !CB.mstats(u).fly, floater);
     for (const u of st.units) {
       if (u.hp <= 0) continue;
       if (phase === 'player' && u.team !== 'enemy') u.buf.braced = false;

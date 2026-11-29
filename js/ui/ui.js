@@ -319,7 +319,7 @@ const UI = (() => {
       const why = CB.usable(u,w,null,moved);
       const hasTarget = G.map.units.some(o => o.hp>0 && (o.team==='enemy')!==(u.team==='enemy')
         && MAP.revealed(o.x,o.y) && CB.usable(u,w,CB.dist(u,o),moved,false,o)===null);
-      const blocked = {move:'Cannot fire after this move',en:'Low EN',ammo:'Out of ammo',will:'Requires '+w.will+' Will',partner:'Partner unavailable'}[why];
+      const blocked = {move:'Cannot fire after this move',en:'Low EN',ammo:'Out of ammo',will:'Requires '+w.will+' Will',partner:'Partner unavailable',silenced:'Silenced'}[why];
       const reason = blocked || (hasTarget ? '' : 'No target in range');
       pnl.appendChild(h('button',{class:'wbtn'+(w.finisher?' fin':''),disabled:reason?'disabled':null,
         onclick:()=>{SFX.play('select');pnl.hidden=true;$('#actMenu').hidden=true;MAP.beginAttack(u,w);}},
@@ -327,6 +327,7 @@ const UI = (() => {
         h('span',{class:'wp'},w.pow),h('span',{class:'wr2'},rangeText(w,moved)),
         h('span',{class:'we'},w.en ? w.en+' EN'+(w.combo?' each':'') : w.ammo ? (u.ammo[w.idx] ?? w.ammo)+' rds' : '—'),
         w.status ? h('span',{class:'stchip',style:'--c:'+STATUS[w.status.id].color},STATUS[w.status.id].name+' '+w.status.ch+'%') : null,
+        typeof VERBS !== 'undefined' && VERBS.of(w) ? h('span',{class:'stchip',style:'--c:'+VERBS.info[VERBS.of(w)].color,title:VERBS.info[VERBS.of(w)].desc},VERBS.label(w)) : null,
         w.recoil ? h('span', { class: 'recoilRisk weaponRisk' }, recoilText(w)) : null,
         reason ? h('span',{class:'why'},reason) : null));
     }
@@ -388,6 +389,7 @@ const UI = (() => {
     if (pm.eva) mods.push(`Target formation −${pm.eva} hit`);
     if (w.status) mods.push(`${STATUS[w.status.id].name} ${w.status.ch}%`);
     if (CB.pushes(w) && !['XL'].includes(MECHS[d.mech].size)) mods.push('KNOCKBACK');
+    if (typeof VERBS !== 'undefined' && VERBS.active(a, w)) mods.push(VERBS.describe(w));
     if (mods.length) body.appendChild(h('div', { class: 'fmods' }, mods.map(m => h('span', { class: 'tag' }, m))));
     f.appendChild(h('div', { class: 'frow' },
       h('button', { class: 'btn primary', onclick: () => MAP.confirmAttack() }, 'Attack'),
@@ -465,7 +467,7 @@ const UI = (() => {
       openingManeuver ? h('p',{class:'maneuverBrief'},
         h('b',{},openingManeuver.name+' · '+openingManeuver.cost+' EN'),
         h('span',{},openingManeuver.text+' Select your frame twice to open its commands without moving.')) : null,
-      h('p', { class: 'muted small' }, 'Tactics: allies next to your target give FLANK bonuses (an ally directly opposite you is a PINCER). Adjacent allies boost evasion. Heavy blows knock enemies back into obstacles. Gold "?" shimmers mark buried secrets. Press T for threat range.'),
+      h('p', { class: 'muted small' }, 'Tactics: allies next to your target give FLANK bonuses (an ally directly opposite you is a PINCER). Adjacent allies boost evasion. Heavy blows knock enemies back into obstacles. Weapon families also act on the map, shown as tags: harpoons REEL, gravity PULLs, rotary guns SUPPRESS movement, plasma SCORCHes the ground, sonar MARKs, null fields SILENCE, lightning CHAINs, rails and lances PIERCE, missiles SPLASH. Gold "?" shimmers mark buried secrets. Press T for threat range.'),
       h('button', { class: 'btn primary', onclick: () => close() }, 'Begin')));
   }
   function mapMenu() {

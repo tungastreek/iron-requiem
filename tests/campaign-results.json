@@ -5,13 +5,13 @@
     "trueRoute": true,
     "seed": 17,
     "result": "win",
-    "turns": 3,
-    "actions": 8,
+    "turns": 6,
+    "actions": 17,
     "losses": [],
     "events": [
-      "e2",
       "e0",
-      "e1"
+      "e1",
+      "e2"
     ],
     "roster": [
       "rei",
@@ -35,8 +35,8 @@
     "trueRoute": true,
     "seed": 17,
     "result": "win",
-    "turns": 9,
-    "actions": 54,
+    "turns": 11,
+    "actions": 66,
     "losses": [],
     "events": [
       "e0",
@@ -68,9 +68,11 @@
     "trueRoute": true,
     "seed": 17,
     "result": "win",
-    "turns": 3,
-    "actions": 15,
-    "losses": [],
+    "turns": 4,
+    "actions": 23,
+    "losses": [
+      "corin"
+    ],
     "events": [
       "e0",
       "e1"
@@ -100,8 +102,8 @@
     "trueRoute": true,
     "seed": 17,
     "result": "win",
-    "turns": 2,
-    "actions": 17,
+    "turns": 4,
+    "actions": 22,
     "losses": [],
     "events": [],
     "roster": [
@@ -130,12 +132,15 @@
     "route": "A",
     "trueRoute": true,
     "seed": 17,
-    "result": "win",
-    "turns": 2,
-    "actions": 15,
-    "losses": [],
+    "result": "loss",
+    "turns": 5,
+    "actions": 29,
+    "losses": [
+      "rei",
+      "corin"
+    ],
     "events": [
-      "e1"
+      "e0"
     ],
     "roster": [
       "rei",
@@ -156,18 +161,20 @@
       "sparedLucien": false,
       "scarredLucien": false
     },
-    "defeat": "",
-    "credits": 25435
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
   },
   {
     "chapter": "i3",
     "route": "A",
     "trueRoute": true,
     "seed": 17,
-    "result": "win",
+    "result": "loss",
     "turns": 3,
-    "actions": 24,
-    "losses": [],
+    "actions": 21,
+    "losses": [
+      "rei"
+    ],
     "events": [],
     "roster": [
       "rei",
@@ -190,8 +197,8 @@
       "sparedLucien": false,
       "scarredLucien": false
     },
-    "defeat": "",
-    "credits": 21815
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
   },
   {
     "chapter": "c4",
@@ -200,10 +207,8 @@
     "seed": 17,
     "result": "win",
     "turns": 3,
-    "actions": 22,
-    "losses": [
-      "odessa"
-    ],
+    "actions": 23,
+    "losses": [],
     "events": [
       "e0"
     ],
@@ -237,8 +242,8 @@
     "trueRoute": true,
     "seed": 17,
     "result": "win",
-    "turns": 2,
-    "actions": 19,
+    "turns": 4,
+    "actions": 30,
     "losses": [],
     "events": [],
     "roster": [
@@ -271,10 +276,11 @@
     "trueRoute": true,
     "seed": 17,
     "result": "win",
-    "turns": 2,
-    "actions": 18,
+    "turns": 5,
+    "actions": 38,
     "losses": [],
     "events": [
+      "e0",
       "e1"
     ],
     "roster": [
@@ -300,7 +306,7 @@
       "scarredLucien": false
     },
     "defeat": "",
-    "credits": 47625
+    "credits": 53125
   },
   {
     "chapter": "c6a",
@@ -308,10 +314,10 @@
     "trueRoute": true,
     "seed": 17,
     "result": "win",
-    "turns": 2,
-    "actions": 20,
+    "turns": 5,
+    "actions": 35,
     "losses": [
-      "corin"
+      "anika"
     ],
     "events": [
       "e1",
@@ -348,9 +354,14 @@
     "trueRoute": true,
     "seed": 17,
     "result": "win",
-    "turns": 3,
-    "actions": 23,
-    "losses": [],
+    "turns": 6,
+    "actions": 36,
+    "losses": [
+      "mira",
+      "anika",
+      "corin",
+      "hugo"
+    ],
     "events": [],
     "roster": [
       "rei",
@@ -385,14 +396,16 @@
     "trueRoute": true,
     "seed": 17,
     "result": "win",
-    "turns": 4,
-    "actions": 36,
-    "losses": [],
+    "turns": 6,
+    "actions": 48,
+    "losses": [
+      "corin"
+    ],
     "events": [
       "e0",
       "e1",
-      "e3",
-      "e2"
+      "e2",
+      "e3"
     ],
     "roster": [
       "rei",
@@ -429,9 +442,12 @@
     "trueRoute": true,
     "seed": 17,
     "result": "win",
-    "turns": 3,
-    "actions": 35,
-    "losses": [],
+    "turns": 10,
+    "actions": 69,
+    "losses": [
+      "corin",
+      "leda"
+    ],
     "events": [],
     "roster": [
       "rei",
@@ -459,7 +475,7 @@
       "scarredLucien": false
     },
     "defeat": "",
-    "credits": 41998
+    "credits": 46398
   },
   {
     "chapter": "c8",
@@ -467,10 +483,20 @@
     "trueRoute": true,
     "seed": 17,
     "result": "win",
-    "turns": 3,
-    "actions": 35,
-    "losses": [],
-    "events": [],
+    "turns": 11,
+    "actions": 59,
+    "losses": [
+      "mira",
+      "brann",
+      "anika",
+      "corin",
+      "leda",
+      "hugo"
+    ],
+    "events": [
+      "e0",
+      "e1"
+    ],
     "roster": [
       "rei",
       "mira",
@@ -497,7 +523,7 @@
       "scarredLucien": false
     },
     "defeat": "",
-    "credits": 80625
+    "credits": 69965
   },
   {
     "chapter": "i7",
@@ -505,9 +531,12 @@
     "trueRoute": true,
     "seed": 17,
     "result": "win",
-    "turns": 3,
-    "actions": 28,
-    "losses": [],
+    "turns": 6,
+    "actions": 41,
+    "losses": [
+      "gunnar",
+      "anika"
+    ],
     "events": [],
     "roster": [
       "rei",
@@ -543,9 +572,13 @@
     "trueRoute": true,
     "seed": 17,
     "result": "win",
-    "turns": 3,
-    "actions": 25,
-    "losses": [],
+    "turns": 5,
+    "actions": 34,
+    "losses": [
+      "gunnar",
+      "anika",
+      "hugo"
+    ],
     "events": [],
     "roster": [
       "rei",
@@ -580,65 +613,20 @@
     "route": "A",
     "trueRoute": true,
     "seed": 17,
-    "result": "win",
-    "turns": 4,
-    "actions": 47,
+    "result": "loss",
+    "turns": 15,
+    "actions": 87,
     "losses": [
-      "odessa",
-      "jin",
-      "corin"
-    ],
-    "events": [
-      "e0",
-      "e1"
-    ],
-    "roster": [
-      "rei",
       "mira",
+      "brann",
+      "gunnar",
       "ilse",
-      "gunnar",
       "anika",
       "corin",
-      "odessa",
       "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi",
-      "jin",
-      "orran",
-      "vale",
-      "yuna"
-    ],
-    "flags": {
-      "route": "A",
-      "zero": true,
-      "trueRoute": true,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 71535
-  },
-  {
-    "chapter": "c10",
-    "route": "A",
-    "trueRoute": true,
-    "seed": 17,
-    "result": "win",
-    "turns": 5,
-    "actions": 42,
-    "losses": [
-      "brann",
-      "gunnar",
-      "odessa",
-      "jin",
-      "anika",
-      "corin",
       "hugo"
     ],
     "events": [
-      "e1",
       "e0"
     ],
     "roster": [
@@ -662,12 +650,62 @@
     "flags": {
       "route": "A",
       "zero": true,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "Capt. Ilse Varga has been shot down.",
+    "credits": 0
+  },
+  {
+    "chapter": "c10",
+    "route": "A",
+    "trueRoute": true,
+    "seed": 17,
+    "result": "loss",
+    "turns": 15,
+    "actions": 75,
+    "losses": [
+      "rei",
+      "mira",
+      "brann",
+      "yuna",
+      "anika",
+      "corin",
+      "leda",
+      "hugo"
+    ],
+    "events": [
+      "e0",
+      "e1"
+    ],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi",
+      "jin",
+      "orran",
+      "vale",
+      "yuna"
+    ],
+    "flags": {
+      "route": "A",
+      "zero": true,
       "trueRoute": true,
       "sparedLucien": false,
       "scarredLucien": false
     },
-    "defeat": "",
-    "credits": 67115
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
   },
   {
     "chapter": "c1",
@@ -675,13 +713,13 @@
     "trueRoute": true,
     "seed": 17,
     "result": "win",
-    "turns": 3,
-    "actions": 8,
+    "turns": 6,
+    "actions": 17,
     "losses": [],
     "events": [
-      "e2",
       "e0",
-      "e1"
+      "e1",
+      "e2"
     ],
     "roster": [
       "rei",
@@ -705,8 +743,8 @@
     "trueRoute": true,
     "seed": 17,
     "result": "win",
-    "turns": 9,
-    "actions": 54,
+    "turns": 11,
+    "actions": 66,
     "losses": [],
     "events": [
       "e0",
@@ -738,9 +776,11 @@
     "trueRoute": true,
     "seed": 17,
     "result": "win",
-    "turns": 3,
-    "actions": 15,
-    "losses": [],
+    "turns": 4,
+    "actions": 23,
+    "losses": [
+      "corin"
+    ],
     "events": [
       "e0",
       "e1"
@@ -770,8 +810,8 @@
     "trueRoute": true,
     "seed": 17,
     "result": "win",
-    "turns": 2,
-    "actions": 17,
+    "turns": 4,
+    "actions": 22,
     "losses": [],
     "events": [],
     "roster": [
@@ -800,12 +840,15 @@
     "route": "B",
     "trueRoute": true,
     "seed": 17,
-    "result": "win",
-    "turns": 2,
-    "actions": 15,
-    "losses": [],
+    "result": "loss",
+    "turns": 5,
+    "actions": 29,
+    "losses": [
+      "rei",
+      "corin"
+    ],
     "events": [
-      "e1"
+      "e0"
     ],
     "roster": [
       "rei",
@@ -826,18 +869,20 @@
       "sparedLucien": false,
       "scarredLucien": false
     },
-    "defeat": "",
-    "credits": 25435
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
   },
   {
     "chapter": "i3",
     "route": "B",
     "trueRoute": true,
     "seed": 17,
-    "result": "win",
+    "result": "loss",
     "turns": 3,
-    "actions": 24,
-    "losses": [],
+    "actions": 21,
+    "losses": [
+      "rei"
+    ],
     "events": [],
     "roster": [
       "rei",
@@ -860,8 +905,8 @@
       "sparedLucien": false,
       "scarredLucien": false
     },
-    "defeat": "",
-    "credits": 21815
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
   },
   {
     "chapter": "c4",
@@ -870,10 +915,8 @@
     "seed": 17,
     "result": "win",
     "turns": 3,
-    "actions": 22,
-    "losses": [
-      "odessa"
-    ],
+    "actions": 23,
+    "losses": [],
     "events": [
       "e0"
     ],
@@ -907,8 +950,8 @@
     "trueRoute": true,
     "seed": 17,
     "result": "win",
-    "turns": 2,
-    "actions": 19,
+    "turns": 4,
+    "actions": 30,
     "losses": [],
     "events": [],
     "roster": [
@@ -941,11 +984,14 @@
     "trueRoute": true,
     "seed": 17,
     "result": "win",
-    "turns": 2,
-    "actions": 19,
-    "losses": [],
+    "turns": 4,
+    "actions": 28,
+    "losses": [
+      "mira"
+    ],
     "events": [
-      "e0"
+      "e0",
+      "e2"
     ],
     "roster": [
       "rei",
@@ -970,7 +1016,7 @@
       "scarredLucien": false
     },
     "defeat": "",
-    "credits": 31220
+    "credits": 33020
   },
   {
     "chapter": "c6b",
@@ -978,11 +1024,14 @@
     "trueRoute": true,
     "seed": 17,
     "result": "win",
-    "turns": 3,
-    "actions": 21,
-    "losses": [],
+    "turns": 5,
+    "actions": 34,
+    "losses": [
+      "leda"
+    ],
     "events": [
-      "e2"
+      "e3",
+      "e1"
     ],
     "roster": [
       "rei",
@@ -1014,1352 +1063,14 @@
     "trueRoute": true,
     "seed": 17,
     "result": "win",
-    "turns": 3,
-    "actions": 22,
-    "losses": [],
-    "events": [],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi",
-      "orran",
-      "vale"
-    ],
-    "flags": {
-      "route": "B",
-      "zero": false,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 31015
-  },
-  {
-    "chapter": "c7",
-    "route": "B",
-    "trueRoute": true,
-    "seed": 17,
-    "result": "win",
-    "turns": 4,
-    "actions": 33,
-    "losses": [
-      "corin"
-    ],
-    "events": [
-      "e0",
-      "e1",
-      "e2",
-      "e3"
-    ],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi",
-      "orran",
-      "vale",
-      "jin",
-      "sera"
-    ],
-    "flags": {
-      "route": "B",
-      "zero": true,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 31220
-  },
-  {
-    "chapter": "i6",
-    "route": "B",
-    "trueRoute": true,
-    "seed": 17,
-    "result": "win",
-    "turns": 4,
-    "actions": 35,
-    "losses": [],
-    "events": [],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi",
-      "orran",
-      "vale",
-      "jin"
-    ],
-    "flags": {
-      "route": "B",
-      "zero": true,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 41998
-  },
-  {
-    "chapter": "c8",
-    "route": "B",
-    "trueRoute": true,
-    "seed": 17,
-    "result": "win",
-    "turns": 4,
-    "actions": 41,
-    "losses": [
-      "brann",
-      "gunnar",
-      "leda"
-    ],
-    "events": [
-      "e0",
-      "e1"
-    ],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi",
-      "orran",
-      "vale",
-      "jin",
-      "lucien"
-    ],
-    "flags": {
-      "route": "B",
-      "zero": true,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 74285
-  },
-  {
-    "chapter": "i7",
-    "route": "B",
-    "trueRoute": true,
-    "seed": 17,
-    "result": "win",
-    "turns": 3,
-    "actions": 29,
-    "losses": [],
-    "events": [],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi",
-      "orran",
-      "vale",
-      "jin",
-      "lucien"
-    ],
-    "flags": {
-      "route": "B",
-      "zero": true,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 40980
-  },
-  {
-    "chapter": "i8",
-    "route": "B",
-    "trueRoute": true,
-    "seed": 17,
-    "result": "win",
-    "turns": 2,
-    "actions": 23,
-    "losses": [],
-    "events": [],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi",
-      "orran",
-      "vale",
-      "jin",
-      "lucien"
-    ],
-    "flags": {
-      "route": "B",
-      "zero": true,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 41540
-  },
-  {
-    "chapter": "c9",
-    "route": "B",
-    "trueRoute": true,
-    "seed": 17,
-    "result": "win",
-    "turns": 4,
-    "actions": 44,
-    "losses": [
-      "jin",
-      "lucien"
-    ],
-    "events": [
-      "e0",
-      "e1"
-    ],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi",
-      "orran",
-      "vale",
-      "jin",
-      "lucien"
-    ],
-    "flags": {
-      "route": "B",
-      "zero": true,
-      "trueRoute": true,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 71535
-  },
-  {
-    "chapter": "c10",
-    "route": "B",
-    "trueRoute": true,
-    "seed": 17,
-    "result": "win",
-    "turns": 4,
-    "actions": 38,
-    "losses": [
-      "brann",
-      "gunnar",
-      "odessa",
-      "jin",
-      "corin",
-      "hugo"
-    ],
-    "events": [
-      "e1",
-      "e0"
-    ],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi",
-      "orran",
-      "vale",
-      "jin",
-      "lucien"
-    ],
-    "flags": {
-      "route": "B",
-      "zero": true,
-      "trueRoute": true,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 70715
-  },
-  {
-    "chapter": "c1",
-    "route": "A",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 3,
-    "actions": 4,
-    "losses": [],
-    "events": [
-      "e2",
-      "e0",
-      "e1"
-    ],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar"
-    ],
-    "flags": {
-      "route": "A",
-      "zero": false,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 17520
-  },
-  {
-    "chapter": "i1",
-    "route": "A",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 9,
-    "actions": 54,
-    "losses": [],
-    "events": [
-      "e0",
-      "e1",
-      "e2",
-      "e3"
-    ],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin"
-    ],
-    "flags": {
-      "route": "A",
-      "zero": false,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 16630
-  },
-  {
-    "chapter": "c2",
-    "route": "A",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 3,
-    "actions": 16,
-    "losses": [],
-    "events": [
-      "e0",
-      "e1"
-    ],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa"
-    ],
-    "flags": {
-      "route": "A",
-      "zero": false,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 16190
-  },
-  {
-    "chapter": "i2",
-    "route": "A",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 2,
-    "actions": 17,
-    "losses": [],
-    "events": [],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo"
-    ],
-    "flags": {
-      "route": "A",
-      "zero": false,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 17070
-  },
-  {
-    "chapter": "c3",
-    "route": "A",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 2,
-    "actions": 15,
-    "losses": [],
-    "events": [
-      "e1"
-    ],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann"
-    ],
-    "flags": {
-      "route": "A",
-      "zero": false,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 25435
-  },
-  {
-    "chapter": "i3",
-    "route": "A",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 3,
-    "actions": 24,
-    "losses": [],
-    "events": [],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi"
-    ],
-    "flags": {
-      "route": "A",
-      "zero": false,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 21815
-  },
-  {
-    "chapter": "c4",
-    "route": "A",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 3,
-    "actions": 23,
-    "losses": [],
-    "events": [
-      "e0"
-    ],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi"
-    ],
-    "flags": {
-      "route": "A",
-      "zero": false,
-      "trueRoute": false,
-      "sparedLucien": true,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 22655
-  },
-  {
-    "chapter": "i4",
-    "route": "A",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 2,
-    "actions": 19,
-    "losses": [],
-    "events": [],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi"
-    ],
-    "flags": {
-      "route": "A",
-      "zero": false,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 22650
-  },
-  {
-    "chapter": "c5a",
-    "route": "A",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 2,
-    "actions": 21,
-    "losses": [],
-    "events": [
-      "e1"
-    ],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi",
-      "jin"
-    ],
-    "flags": {
-      "route": "A",
-      "zero": false,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 47625
-  },
-  {
-    "chapter": "c6a",
-    "route": "A",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 2,
-    "actions": 21,
-    "losses": [
-      "odessa"
-    ],
-    "events": [
-      "e1",
-      "e0"
-    ],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi",
-      "jin"
-    ],
-    "flags": {
-      "route": "A",
-      "zero": false,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 30415
-  },
-  {
-    "chapter": "i5",
-    "route": "A",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 3,
-    "actions": 30,
-    "losses": [],
-    "events": [],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi",
-      "jin",
-      "orran",
-      "vale"
-    ],
-    "flags": {
-      "route": "A",
-      "zero": false,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 31015
-  },
-  {
-    "chapter": "c7",
-    "route": "A",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 4,
+    "turns": 6,
     "actions": 36,
     "losses": [
-      "corin"
-    ],
-    "events": [
-      "e0",
-      "e1",
-      "e3",
-      "e2"
-    ],
-    "roster": [
-      "rei",
       "mira",
-      "ilse",
-      "gunnar",
       "anika",
       "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi",
-      "jin",
-      "orran",
-      "vale",
-      "yuna",
-      "sera"
-    ],
-    "flags": {
-      "route": "A",
-      "zero": true,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 31220
-  },
-  {
-    "chapter": "i6",
-    "route": "A",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 3,
-    "actions": 35,
-    "losses": [],
-    "events": [],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi",
-      "jin",
-      "orran",
-      "vale",
-      "yuna"
-    ],
-    "flags": {
-      "route": "A",
-      "zero": true,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 41998
-  },
-  {
-    "chapter": "c8",
-    "route": "A",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 4,
-    "actions": 38,
-    "losses": [
-      "brann"
-    ],
-    "events": [
-      "e0",
-      "e1"
-    ],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi",
-      "jin",
-      "orran",
-      "vale",
-      "yuna"
-    ],
-    "flags": {
-      "route": "A",
-      "zero": true,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 74285
-  },
-  {
-    "chapter": "i7",
-    "route": "A",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 3,
-    "actions": 31,
-    "losses": [],
-    "events": [],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi",
-      "jin",
-      "orran",
-      "vale",
-      "yuna"
-    ],
-    "flags": {
-      "route": "A",
-      "zero": true,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 40980
-  },
-  {
-    "chapter": "i8",
-    "route": "A",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 3,
-    "actions": 25,
-    "losses": [],
-    "events": [],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi",
-      "jin",
-      "orran",
-      "vale",
-      "yuna"
-    ],
-    "flags": {
-      "route": "A",
-      "zero": true,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 41540
-  },
-  {
-    "chapter": "c9",
-    "route": "A",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 5,
-    "actions": 49,
-    "losses": [
-      "brann",
-      "odessa",
-      "jin"
-    ],
-    "events": [
-      "e0",
-      "e1"
-    ],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi",
-      "jin",
-      "orran",
-      "vale",
-      "yuna"
-    ],
-    "flags": {
-      "route": "A",
-      "zero": true,
-      "trueRoute": true,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 71535
-  },
-  {
-    "chapter": "c10",
-    "route": "A",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 4,
-    "actions": 41,
-    "losses": [
-      "brann",
-      "gunnar",
-      "jin",
-      "anika",
-      "corin"
-    ],
-    "events": [
-      "e1",
-      "e0"
-    ],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi",
-      "jin",
-      "orran",
-      "vale",
-      "yuna"
-    ],
-    "flags": {
-      "route": "A",
-      "zero": true,
-      "trueRoute": true,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 68915
-  },
-  {
-    "chapter": "c1",
-    "route": "B",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 3,
-    "actions": 4,
-    "losses": [],
-    "events": [
-      "e2",
-      "e0",
-      "e1"
-    ],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar"
-    ],
-    "flags": {
-      "route": "B",
-      "zero": false,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 17520
-  },
-  {
-    "chapter": "i1",
-    "route": "B",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 9,
-    "actions": 54,
-    "losses": [],
-    "events": [
-      "e0",
-      "e1",
-      "e2",
-      "e3"
-    ],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin"
-    ],
-    "flags": {
-      "route": "B",
-      "zero": false,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 16630
-  },
-  {
-    "chapter": "c2",
-    "route": "B",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 3,
-    "actions": 16,
-    "losses": [],
-    "events": [
-      "e0",
-      "e1"
-    ],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa"
-    ],
-    "flags": {
-      "route": "B",
-      "zero": false,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 16190
-  },
-  {
-    "chapter": "i2",
-    "route": "B",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 2,
-    "actions": 17,
-    "losses": [],
-    "events": [],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
       "hugo"
     ],
-    "flags": {
-      "route": "B",
-      "zero": false,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 17070
-  },
-  {
-    "chapter": "c3",
-    "route": "B",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 2,
-    "actions": 15,
-    "losses": [],
-    "events": [
-      "e1"
-    ],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann"
-    ],
-    "flags": {
-      "route": "B",
-      "zero": false,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 25435
-  },
-  {
-    "chapter": "i3",
-    "route": "B",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 3,
-    "actions": 24,
-    "losses": [],
-    "events": [],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi"
-    ],
-    "flags": {
-      "route": "B",
-      "zero": false,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 21815
-  },
-  {
-    "chapter": "c4",
-    "route": "B",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 3,
-    "actions": 23,
-    "losses": [],
-    "events": [
-      "e0"
-    ],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi"
-    ],
-    "flags": {
-      "route": "B",
-      "zero": false,
-      "trueRoute": false,
-      "sparedLucien": true,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 22655
-  },
-  {
-    "chapter": "i4",
-    "route": "B",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 2,
-    "actions": 19,
-    "losses": [],
-    "events": [],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi"
-    ],
-    "flags": {
-      "route": "B",
-      "zero": false,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 22650
-  },
-  {
-    "chapter": "c5b",
-    "route": "B",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 3,
-    "actions": 25,
-    "losses": [
-      "corin"
-    ],
-    "events": [
-      "e0"
-    ],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi",
-      "yuna"
-    ],
-    "flags": {
-      "route": "B",
-      "zero": false,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 33020
-  },
-  {
-    "chapter": "c6b",
-    "route": "B",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 3,
-    "actions": 23,
-    "losses": [],
-    "events": [
-      "e2"
-    ],
-    "roster": [
-      "rei",
-      "mira",
-      "ilse",
-      "gunnar",
-      "anika",
-      "corin",
-      "odessa",
-      "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi"
-    ],
-    "flags": {
-      "route": "B",
-      "zero": false,
-      "trueRoute": false,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 45050
-  },
-  {
-    "chapter": "i5",
-    "route": "B",
-    "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 3,
-    "actions": 24,
-    "losses": [],
     "events": [],
     "roster": [
       "rei",
@@ -2391,20 +1102,18 @@
     "chapter": "c7",
     "route": "B",
     "trueRoute": true,
-    "seed": 29,
+    "seed": 17,
     "result": "win",
-    "turns": 4,
-    "actions": 32,
+    "turns": 6,
+    "actions": 48,
     "losses": [
-      "mira",
-      "jin",
       "corin"
     ],
     "events": [
       "e0",
       "e1",
-      "e3",
-      "e2"
+      "e2",
+      "e3"
     ],
     "roster": [
       "rei",
@@ -2438,11 +1147,14 @@
     "chapter": "i6",
     "route": "B",
     "trueRoute": true,
-    "seed": 29,
+    "seed": 17,
     "result": "win",
-    "turns": 3,
-    "actions": 32,
-    "losses": [],
+    "turns": 10,
+    "actions": 69,
+    "losses": [
+      "corin",
+      "leda"
+    ],
     "events": [],
     "roster": [
       "rei",
@@ -2469,17 +1181,24 @@
       "scarredLucien": false
     },
     "defeat": "",
-    "credits": 41998
+    "credits": 46398
   },
   {
     "chapter": "c8",
     "route": "B",
     "trueRoute": true,
-    "seed": 29,
+    "seed": 17,
     "result": "win",
-    "turns": 4,
-    "actions": 37,
-    "losses": [],
+    "turns": 11,
+    "actions": 59,
+    "losses": [
+      "mira",
+      "brann",
+      "anika",
+      "corin",
+      "leda",
+      "hugo"
+    ],
     "events": [
       "e0",
       "e1"
@@ -2510,17 +1229,20 @@
       "scarredLucien": false
     },
     "defeat": "",
-    "credits": 74285
+    "credits": 69965
   },
   {
     "chapter": "i7",
     "route": "B",
     "trueRoute": true,
-    "seed": 29,
+    "seed": 17,
     "result": "win",
-    "turns": 3,
-    "actions": 26,
-    "losses": [],
+    "turns": 6,
+    "actions": 41,
+    "losses": [
+      "gunnar",
+      "anika"
+    ],
     "events": [],
     "roster": [
       "rei",
@@ -2554,11 +1276,15 @@
     "chapter": "i8",
     "route": "B",
     "trueRoute": true,
-    "seed": 29,
+    "seed": 17,
     "result": "win",
-    "turns": 2,
-    "actions": 23,
-    "losses": [],
+    "turns": 5,
+    "actions": 34,
+    "losses": [
+      "gunnar",
+      "anika",
+      "hugo"
+    ],
     "events": [],
     "roster": [
       "rei",
@@ -2592,18 +1318,22 @@
     "chapter": "c9",
     "route": "B",
     "trueRoute": true,
-    "seed": 29,
-    "result": "win",
-    "turns": 5,
-    "actions": 52,
+    "seed": 17,
+    "result": "loss",
+    "turns": 15,
+    "actions": 87,
     "losses": [
+      "mira",
       "brann",
       "gunnar",
-      "jin"
+      "ilse",
+      "anika",
+      "corin",
+      "leda",
+      "hugo"
     ],
     "events": [
-      "e0",
-      "e1"
+      "e0"
     ],
     "roster": [
       "rei",
@@ -2626,35 +1356,34 @@
     "flags": {
       "route": "B",
       "zero": true,
-      "trueRoute": true,
+      "trueRoute": false,
       "sparedLucien": false,
       "scarredLucien": false
     },
-    "defeat": "",
-    "credits": 71535
+    "defeat": "Capt. Ilse Varga has been shot down.",
+    "credits": 0
   },
   {
     "chapter": "c10",
     "route": "B",
     "trueRoute": true,
-    "seed": 29,
+    "seed": 17,
     "result": "loss",
-    "turns": 6,
-    "actions": 45,
+    "turns": 15,
+    "actions": 73,
     "losses": [
+      "mira",
       "brann",
       "gunnar",
-      "odessa",
       "ilse",
-      "jin",
-      "lucien",
       "anika",
       "corin",
+      "leda",
       "hugo"
     ],
     "events": [
-      "e1",
-      "e0"
+      "e0",
+      "e1"
     ],
     "roster": [
       "rei",
@@ -2688,15 +1417,15 @@
     "chapter": "c1",
     "route": "A",
     "trueRoute": true,
-    "seed": 71,
+    "seed": 29,
     "result": "win",
-    "turns": 3,
-    "actions": 4,
+    "turns": 5,
+    "actions": 16,
     "losses": [],
     "events": [
-      "e2",
       "e0",
-      "e1"
+      "e1",
+      "e2"
     ],
     "roster": [
       "rei",
@@ -2718,7 +1447,7 @@
     "chapter": "i1",
     "route": "A",
     "trueRoute": true,
-    "seed": 71,
+    "seed": 29,
     "result": "win",
     "turns": 9,
     "actions": 54,
@@ -2751,11 +1480,13 @@
     "chapter": "c2",
     "route": "A",
     "trueRoute": true,
-    "seed": 71,
+    "seed": 29,
     "result": "win",
-    "turns": 3,
-    "actions": 16,
-    "losses": [],
+    "turns": 5,
+    "actions": 29,
+    "losses": [
+      "corin"
+    ],
     "events": [
       "e0",
       "e1"
@@ -2783,11 +1514,13 @@
     "chapter": "i2",
     "route": "A",
     "trueRoute": true,
-    "seed": 71,
-    "result": "win",
+    "seed": 29,
+    "result": "loss",
     "turns": 2,
-    "actions": 17,
-    "losses": [],
+    "actions": 14,
+    "losses": [
+      "rei"
+    ],
     "events": [],
     "roster": [
       "rei",
@@ -2807,17 +1540,17 @@
       "sparedLucien": false,
       "scarredLucien": false
     },
-    "defeat": "",
-    "credits": 17070
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
   },
   {
     "chapter": "c3",
     "route": "A",
     "trueRoute": true,
-    "seed": 71,
+    "seed": 29,
     "result": "win",
-    "turns": 2,
-    "actions": 12,
+    "turns": 3,
+    "actions": 20,
     "losses": [],
     "events": [
       "e1"
@@ -2848,10 +1581,10 @@
     "chapter": "i3",
     "route": "A",
     "trueRoute": true,
-    "seed": 71,
+    "seed": 29,
     "result": "win",
-    "turns": 3,
-    "actions": 24,
+    "turns": 5,
+    "actions": 30,
     "losses": [],
     "events": [],
     "roster": [
@@ -2882,16 +1615,14 @@
     "chapter": "c4",
     "route": "A",
     "trueRoute": true,
-    "seed": 71,
-    "result": "win",
-    "turns": 3,
-    "actions": 22,
+    "seed": 29,
+    "result": "loss",
+    "turns": 4,
+    "actions": 25,
     "losses": [
-      "odessa"
+      "rei"
     ],
-    "events": [
-      "e0"
-    ],
+    "events": [],
     "roster": [
       "rei",
       "mira",
@@ -2910,11 +1641,1423 @@
       "route": "A",
       "zero": false,
       "trueRoute": false,
-      "sparedLucien": true,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
+  },
+  {
+    "chapter": "i4",
+    "route": "A",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "win",
+    "turns": 4,
+    "actions": 25,
+    "losses": [],
+    "events": [],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi"
+    ],
+    "flags": {
+      "route": "A",
+      "zero": false,
+      "trueRoute": false,
+      "sparedLucien": false,
       "scarredLucien": false
     },
     "defeat": "",
-    "credits": 22655
+    "credits": 22650
+  },
+  {
+    "chapter": "c5a",
+    "route": "A",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "win",
+    "turns": 5,
+    "actions": 35,
+    "losses": [],
+    "events": [
+      "e0",
+      "e1"
+    ],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi",
+      "jin"
+    ],
+    "flags": {
+      "route": "A",
+      "zero": false,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 53125
+  },
+  {
+    "chapter": "c6a",
+    "route": "A",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "win",
+    "turns": 5,
+    "actions": 35,
+    "losses": [
+      "anika"
+    ],
+    "events": [
+      "e1",
+      "e0"
+    ],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi",
+      "jin"
+    ],
+    "flags": {
+      "route": "A",
+      "zero": false,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 30415
+  },
+  {
+    "chapter": "i5",
+    "route": "A",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "win",
+    "turns": 6,
+    "actions": 45,
+    "losses": [
+      "hugo"
+    ],
+    "events": [],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi",
+      "jin",
+      "orran",
+      "vale"
+    ],
+    "flags": {
+      "route": "A",
+      "zero": false,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 31015
+  },
+  {
+    "chapter": "c7",
+    "route": "A",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "win",
+    "turns": 5,
+    "actions": 40,
+    "losses": [
+      "corin"
+    ],
+    "events": [
+      "e0",
+      "e1",
+      "e2",
+      "e3"
+    ],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi",
+      "jin",
+      "orran",
+      "vale",
+      "yuna",
+      "sera"
+    ],
+    "flags": {
+      "route": "A",
+      "zero": true,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 31220
+  },
+  {
+    "chapter": "i6",
+    "route": "A",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "turn-cap",
+    "turns": 36,
+    "actions": 115,
+    "losses": [
+      "mira",
+      "gunnar",
+      "anika",
+      "corin",
+      "leda",
+      "hugo"
+    ],
+    "events": [],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi",
+      "jin",
+      "orran",
+      "vale",
+      "yuna"
+    ],
+    "flags": {
+      "route": "A",
+      "zero": true,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 0
+  },
+  {
+    "chapter": "c8",
+    "route": "A",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "win",
+    "turns": 8,
+    "actions": 53,
+    "losses": [
+      "mira",
+      "brann",
+      "anika",
+      "corin",
+      "hugo"
+    ],
+    "events": [
+      "e0",
+      "e1"
+    ],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi",
+      "jin",
+      "orran",
+      "vale",
+      "yuna"
+    ],
+    "flags": {
+      "route": "A",
+      "zero": true,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 69965
+  },
+  {
+    "chapter": "i7",
+    "route": "A",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "win",
+    "turns": 7,
+    "actions": 49,
+    "losses": [
+      "anika",
+      "corin"
+    ],
+    "events": [],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi",
+      "jin",
+      "orran",
+      "vale",
+      "yuna"
+    ],
+    "flags": {
+      "route": "A",
+      "zero": true,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 40980
+  },
+  {
+    "chapter": "i8",
+    "route": "A",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "win",
+    "turns": 7,
+    "actions": 38,
+    "losses": [
+      "gunnar",
+      "anika",
+      "corin",
+      "hugo"
+    ],
+    "events": [],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi",
+      "jin",
+      "orran",
+      "vale",
+      "yuna"
+    ],
+    "flags": {
+      "route": "A",
+      "zero": true,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 41540
+  },
+  {
+    "chapter": "c9",
+    "route": "A",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "loss",
+    "turns": 15,
+    "actions": 72,
+    "losses": [
+      "rei",
+      "mira",
+      "brann",
+      "gunnar",
+      "anika",
+      "corin",
+      "leda",
+      "hugo"
+    ],
+    "events": [
+      "e0"
+    ],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi",
+      "jin",
+      "orran",
+      "vale",
+      "yuna"
+    ],
+    "flags": {
+      "route": "A",
+      "zero": true,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
+  },
+  {
+    "chapter": "c10",
+    "route": "A",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "loss",
+    "turns": 15,
+    "actions": 73,
+    "losses": [
+      "mira",
+      "brann",
+      "ilse",
+      "yuna",
+      "anika",
+      "corin",
+      "leda",
+      "hugo"
+    ],
+    "events": [
+      "e0",
+      "e1"
+    ],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi",
+      "jin",
+      "orran",
+      "vale",
+      "yuna"
+    ],
+    "flags": {
+      "route": "A",
+      "zero": true,
+      "trueRoute": true,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "Capt. Ilse Varga has been shot down.",
+    "credits": 0
+  },
+  {
+    "chapter": "c1",
+    "route": "B",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "win",
+    "turns": 5,
+    "actions": 16,
+    "losses": [],
+    "events": [
+      "e0",
+      "e1",
+      "e2"
+    ],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar"
+    ],
+    "flags": {
+      "route": "B",
+      "zero": false,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 17520
+  },
+  {
+    "chapter": "i1",
+    "route": "B",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "win",
+    "turns": 9,
+    "actions": 54,
+    "losses": [],
+    "events": [
+      "e0",
+      "e1",
+      "e2",
+      "e3"
+    ],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin"
+    ],
+    "flags": {
+      "route": "B",
+      "zero": false,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 16630
+  },
+  {
+    "chapter": "c2",
+    "route": "B",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "win",
+    "turns": 5,
+    "actions": 29,
+    "losses": [
+      "corin"
+    ],
+    "events": [
+      "e0",
+      "e1"
+    ],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa"
+    ],
+    "flags": {
+      "route": "B",
+      "zero": false,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 16190
+  },
+  {
+    "chapter": "i2",
+    "route": "B",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "loss",
+    "turns": 2,
+    "actions": 14,
+    "losses": [
+      "rei"
+    ],
+    "events": [],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo"
+    ],
+    "flags": {
+      "route": "B",
+      "zero": false,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
+  },
+  {
+    "chapter": "c3",
+    "route": "B",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "win",
+    "turns": 3,
+    "actions": 20,
+    "losses": [],
+    "events": [
+      "e1"
+    ],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann"
+    ],
+    "flags": {
+      "route": "B",
+      "zero": false,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 25435
+  },
+  {
+    "chapter": "i3",
+    "route": "B",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "win",
+    "turns": 5,
+    "actions": 30,
+    "losses": [],
+    "events": [],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi"
+    ],
+    "flags": {
+      "route": "B",
+      "zero": false,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 21815
+  },
+  {
+    "chapter": "c4",
+    "route": "B",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "loss",
+    "turns": 4,
+    "actions": 25,
+    "losses": [
+      "rei"
+    ],
+    "events": [],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi"
+    ],
+    "flags": {
+      "route": "B",
+      "zero": false,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
+  },
+  {
+    "chapter": "i4",
+    "route": "B",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "win",
+    "turns": 4,
+    "actions": 25,
+    "losses": [],
+    "events": [],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi"
+    ],
+    "flags": {
+      "route": "B",
+      "zero": false,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 22650
+  },
+  {
+    "chapter": "c5b",
+    "route": "B",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "win",
+    "turns": 5,
+    "actions": 38,
+    "losses": [
+      "mira",
+      "anika",
+      "corin"
+    ],
+    "events": [
+      "e0",
+      "e2",
+      "e3"
+    ],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi",
+      "yuna"
+    ],
+    "flags": {
+      "route": "B",
+      "zero": false,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 33020
+  },
+  {
+    "chapter": "c6b",
+    "route": "B",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "loss",
+    "turns": 4,
+    "actions": 25,
+    "losses": [
+      "rei"
+    ],
+    "events": [],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi"
+    ],
+    "flags": {
+      "route": "B",
+      "zero": false,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
+  },
+  {
+    "chapter": "i5",
+    "route": "B",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "win",
+    "turns": 6,
+    "actions": 45,
+    "losses": [
+      "hugo"
+    ],
+    "events": [],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi",
+      "orran",
+      "vale"
+    ],
+    "flags": {
+      "route": "B",
+      "zero": false,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 31015
+  },
+  {
+    "chapter": "c7",
+    "route": "B",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "win",
+    "turns": 5,
+    "actions": 40,
+    "losses": [
+      "corin"
+    ],
+    "events": [
+      "e0",
+      "e1",
+      "e2",
+      "e3"
+    ],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi",
+      "orran",
+      "vale",
+      "jin",
+      "sera"
+    ],
+    "flags": {
+      "route": "B",
+      "zero": true,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 31220
+  },
+  {
+    "chapter": "i6",
+    "route": "B",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "turn-cap",
+    "turns": 36,
+    "actions": 115,
+    "losses": [
+      "mira",
+      "gunnar",
+      "anika",
+      "corin",
+      "leda",
+      "hugo"
+    ],
+    "events": [],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi",
+      "orran",
+      "vale",
+      "jin"
+    ],
+    "flags": {
+      "route": "B",
+      "zero": true,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 0
+  },
+  {
+    "chapter": "c8",
+    "route": "B",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "win",
+    "turns": 8,
+    "actions": 53,
+    "losses": [
+      "mira",
+      "brann",
+      "anika",
+      "corin",
+      "hugo"
+    ],
+    "events": [
+      "e0",
+      "e1"
+    ],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi",
+      "orran",
+      "vale",
+      "jin",
+      "lucien"
+    ],
+    "flags": {
+      "route": "B",
+      "zero": true,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 69965
+  },
+  {
+    "chapter": "i7",
+    "route": "B",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "win",
+    "turns": 7,
+    "actions": 49,
+    "losses": [
+      "anika",
+      "corin"
+    ],
+    "events": [],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi",
+      "orran",
+      "vale",
+      "jin",
+      "lucien"
+    ],
+    "flags": {
+      "route": "B",
+      "zero": true,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 40980
+  },
+  {
+    "chapter": "i8",
+    "route": "B",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "win",
+    "turns": 7,
+    "actions": 38,
+    "losses": [
+      "gunnar",
+      "anika",
+      "corin",
+      "hugo"
+    ],
+    "events": [],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi",
+      "orran",
+      "vale",
+      "jin",
+      "lucien"
+    ],
+    "flags": {
+      "route": "B",
+      "zero": true,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 41540
+  },
+  {
+    "chapter": "c9",
+    "route": "B",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "loss",
+    "turns": 15,
+    "actions": 72,
+    "losses": [
+      "rei",
+      "mira",
+      "brann",
+      "gunnar",
+      "anika",
+      "corin",
+      "leda",
+      "hugo"
+    ],
+    "events": [
+      "e0"
+    ],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi",
+      "orran",
+      "vale",
+      "jin",
+      "lucien"
+    ],
+    "flags": {
+      "route": "B",
+      "zero": true,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
+  },
+  {
+    "chapter": "c10",
+    "route": "B",
+    "trueRoute": true,
+    "seed": 29,
+    "result": "loss",
+    "turns": 15,
+    "actions": 77,
+    "losses": [
+      "rei",
+      "mira",
+      "brann",
+      "gunnar",
+      "anika",
+      "corin",
+      "leda",
+      "hugo"
+    ],
+    "events": [
+      "e0",
+      "e1"
+    ],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi",
+      "orran",
+      "vale",
+      "jin",
+      "lucien"
+    ],
+    "flags": {
+      "route": "B",
+      "zero": true,
+      "trueRoute": true,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
+  },
+  {
+    "chapter": "c1",
+    "route": "A",
+    "trueRoute": true,
+    "seed": 71,
+    "result": "win",
+    "turns": 6,
+    "actions": 19,
+    "losses": [
+      "mira"
+    ],
+    "events": [
+      "e0",
+      "e1",
+      "e2"
+    ],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar"
+    ],
+    "flags": {
+      "route": "A",
+      "zero": false,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 17520
+  },
+  {
+    "chapter": "i1",
+    "route": "A",
+    "trueRoute": true,
+    "seed": 71,
+    "result": "loss",
+    "turns": 1,
+    "actions": 6,
+    "losses": [
+      "rei"
+    ],
+    "events": [
+      "e0"
+    ],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin"
+    ],
+    "flags": {
+      "route": "A",
+      "zero": false,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
+  },
+  {
+    "chapter": "c2",
+    "route": "A",
+    "trueRoute": true,
+    "seed": 71,
+    "result": "win",
+    "turns": 4,
+    "actions": 26,
+    "losses": [],
+    "events": [
+      "e0",
+      "e1"
+    ],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa"
+    ],
+    "flags": {
+      "route": "A",
+      "zero": false,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 16190
+  },
+  {
+    "chapter": "i2",
+    "route": "A",
+    "trueRoute": true,
+    "seed": 71,
+    "result": "win",
+    "turns": 3,
+    "actions": 18,
+    "losses": [],
+    "events": [],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo"
+    ],
+    "flags": {
+      "route": "A",
+      "zero": false,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 17070
+  },
+  {
+    "chapter": "c3",
+    "route": "A",
+    "trueRoute": true,
+    "seed": 71,
+    "result": "win",
+    "turns": 5,
+    "actions": 29,
+    "losses": [
+      "hugo"
+    ],
+    "events": [
+      "e0",
+      "e1"
+    ],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann"
+    ],
+    "flags": {
+      "route": "A",
+      "zero": false,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "",
+    "credits": 28995
+  },
+  {
+    "chapter": "i3",
+    "route": "A",
+    "trueRoute": true,
+    "seed": 71,
+    "result": "loss",
+    "turns": 5,
+    "actions": 29,
+    "losses": [
+      "rei"
+    ],
+    "events": [],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi"
+    ],
+    "flags": {
+      "route": "A",
+      "zero": false,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
+  },
+  {
+    "chapter": "c4",
+    "route": "A",
+    "trueRoute": true,
+    "seed": 71,
+    "result": "loss",
+    "turns": 2,
+    "actions": 16,
+    "losses": [
+      "rei"
+    ],
+    "events": [],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi"
+    ],
+    "flags": {
+      "route": "A",
+      "zero": false,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
   },
   {
     "chapter": "i4",
@@ -2922,8 +3065,8 @@
     "trueRoute": true,
     "seed": 71,
     "result": "win",
-    "turns": 2,
-    "actions": 19,
+    "turns": 5,
+    "actions": 33,
     "losses": [],
     "events": [],
     "roster": [
@@ -2956,10 +3099,11 @@
     "trueRoute": true,
     "seed": 71,
     "result": "win",
-    "turns": 2,
-    "actions": 21,
+    "turns": 5,
+    "actions": 39,
     "losses": [],
     "events": [
+      "e0",
       "e1"
     ],
     "roster": [
@@ -2985,7 +3129,7 @@
       "scarredLucien": false
     },
     "defeat": "",
-    "credits": 47625
+    "credits": 53125
   },
   {
     "chapter": "c6a",
@@ -2993,8 +3137,8 @@
     "trueRoute": true,
     "seed": 71,
     "result": "win",
-    "turns": 2,
-    "actions": 21,
+    "turns": 5,
+    "actions": 35,
     "losses": [],
     "events": [
       "e1",
@@ -3031,9 +3175,11 @@
     "trueRoute": true,
     "seed": 71,
     "result": "win",
-    "turns": 3,
-    "actions": 23,
-    "losses": [],
+    "turns": 5,
+    "actions": 38,
+    "losses": [
+      "hugo"
+    ],
     "events": [],
     "roster": [
       "rei",
@@ -3068,10 +3214,10 @@
     "trueRoute": true,
     "seed": 71,
     "result": "win",
-    "turns": 4,
-    "actions": 35,
+    "turns": 5,
+    "actions": 36,
     "losses": [
-      "mira"
+      "brann"
     ],
     "events": [
       "e0",
@@ -3114,9 +3260,13 @@
     "trueRoute": true,
     "seed": 71,
     "result": "win",
-    "turns": 3,
-    "actions": 35,
-    "losses": [],
+    "turns": 12,
+    "actions": 76,
+    "losses": [
+      "mira",
+      "gunnar",
+      "corin"
+    ],
     "events": [],
     "roster": [
       "rei",
@@ -3144,20 +3294,27 @@
       "scarredLucien": false
     },
     "defeat": "",
-    "credits": 43098
+    "credits": 47498
   },
   {
     "chapter": "c8",
     "route": "A",
     "trueRoute": true,
     "seed": 71,
-    "result": "win",
-    "turns": 4,
-    "actions": 39,
+    "result": "loss",
+    "turns": 20,
+    "actions": 94,
     "losses": [
-      "brann"
+      "mira",
+      "brann",
+      "ilse",
+      "anika",
+      "corin",
+      "leda",
+      "hugo"
     ],
     "events": [
+      "e0",
       "e1"
     ],
     "roster": [
@@ -3185,8 +3342,8 @@
       "sparedLucien": false,
       "scarredLucien": false
     },
-    "defeat": "",
-    "credits": 80625
+    "defeat": "Capt. Ilse Varga has been shot down.",
+    "credits": 0
   },
   {
     "chapter": "i7",
@@ -3194,9 +3351,13 @@
     "trueRoute": true,
     "seed": 71,
     "result": "win",
-    "turns": 3,
-    "actions": 26,
-    "losses": [],
+    "turns": 7,
+    "actions": 44,
+    "losses": [
+      "gunnar",
+      "anika",
+      "corin"
+    ],
     "events": [],
     "roster": [
       "rei",
@@ -3232,9 +3393,12 @@
     "trueRoute": true,
     "seed": 71,
     "result": "win",
-    "turns": 3,
-    "actions": 29,
-    "losses": [],
+    "turns": 5,
+    "actions": 36,
+    "losses": [
+      "anika",
+      "corin"
+    ],
     "events": [],
     "roster": [
       "rei",
@@ -3269,16 +3433,21 @@
     "route": "A",
     "trueRoute": true,
     "seed": 71,
-    "result": "win",
-    "turns": 5,
-    "actions": 47,
+    "result": "loss",
+    "turns": 16,
+    "actions": 105,
     "losses": [
-      "odessa",
-      "yuna"
+      "mira",
+      "brann",
+      "gunnar",
+      "ilse",
+      "anika",
+      "corin",
+      "leda",
+      "hugo"
     ],
     "events": [
-      "e0",
-      "e1"
+      "e0"
     ],
     "roster": [
       "rei",
@@ -3301,31 +3470,32 @@
     "flags": {
       "route": "A",
       "zero": true,
-      "trueRoute": true,
+      "trueRoute": false,
       "sparedLucien": false,
       "scarredLucien": false
     },
-    "defeat": "",
-    "credits": 71535
+    "defeat": "Capt. Ilse Varga has been shot down.",
+    "credits": 0
   },
   {
     "chapter": "c10",
     "route": "A",
     "trueRoute": true,
     "seed": 71,
-    "result": "win",
-    "turns": 5,
-    "actions": 45,
+    "result": "loss",
+    "turns": 14,
+    "actions": 69,
     "losses": [
+      "mira",
       "brann",
-      "gunnar",
-      "jin",
+      "ilse",
+      "yuna",
       "anika",
       "corin",
+      "leda",
       "hugo"
     ],
     "events": [
-      "e1",
       "e0"
     ],
     "roster": [
@@ -3353,8 +3523,8 @@
       "sparedLucien": false,
       "scarredLucien": false
     },
-    "defeat": "",
-    "credits": 67115
+    "defeat": "Capt. Ilse Varga has been shot down.",
+    "credits": 0
   },
   {
     "chapter": "c1",
@@ -3362,13 +3532,15 @@
     "trueRoute": true,
     "seed": 71,
     "result": "win",
-    "turns": 3,
-    "actions": 4,
-    "losses": [],
+    "turns": 6,
+    "actions": 19,
+    "losses": [
+      "mira"
+    ],
     "events": [
-      "e2",
       "e0",
-      "e1"
+      "e1",
+      "e2"
     ],
     "roster": [
       "rei",
@@ -3391,15 +3563,14 @@
     "route": "B",
     "trueRoute": true,
     "seed": 71,
-    "result": "win",
-    "turns": 9,
-    "actions": 54,
-    "losses": [],
+    "result": "loss",
+    "turns": 1,
+    "actions": 6,
+    "losses": [
+      "rei"
+    ],
     "events": [
-      "e0",
-      "e1",
-      "e2",
-      "e3"
+      "e0"
     ],
     "roster": [
       "rei",
@@ -3416,8 +3587,8 @@
       "sparedLucien": false,
       "scarredLucien": false
     },
-    "defeat": "",
-    "credits": 16630
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
   },
   {
     "chapter": "c2",
@@ -3425,8 +3596,8 @@
     "trueRoute": true,
     "seed": 71,
     "result": "win",
-    "turns": 3,
-    "actions": 16,
+    "turns": 4,
+    "actions": 26,
     "losses": [],
     "events": [
       "e0",
@@ -3457,8 +3628,8 @@
     "trueRoute": true,
     "seed": 71,
     "result": "win",
-    "turns": 2,
-    "actions": 17,
+    "turns": 3,
+    "actions": 18,
     "losses": [],
     "events": [],
     "roster": [
@@ -3488,10 +3659,13 @@
     "trueRoute": true,
     "seed": 71,
     "result": "win",
-    "turns": 2,
-    "actions": 12,
-    "losses": [],
+    "turns": 5,
+    "actions": 29,
+    "losses": [
+      "hugo"
+    ],
     "events": [
+      "e0",
       "e1"
     ],
     "roster": [
@@ -3514,17 +3688,19 @@
       "scarredLucien": false
     },
     "defeat": "",
-    "credits": 25435
+    "credits": 28995
   },
   {
     "chapter": "i3",
     "route": "B",
     "trueRoute": true,
     "seed": 71,
-    "result": "win",
-    "turns": 3,
-    "actions": 24,
-    "losses": [],
+    "result": "loss",
+    "turns": 5,
+    "actions": 29,
+    "losses": [
+      "rei"
+    ],
     "events": [],
     "roster": [
       "rei",
@@ -3547,23 +3723,21 @@
       "sparedLucien": false,
       "scarredLucien": false
     },
-    "defeat": "",
-    "credits": 21815
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
   },
   {
     "chapter": "c4",
     "route": "B",
     "trueRoute": true,
     "seed": 71,
-    "result": "win",
-    "turns": 3,
-    "actions": 22,
+    "result": "loss",
+    "turns": 2,
+    "actions": 16,
     "losses": [
-      "odessa"
+      "rei"
     ],
-    "events": [
-      "e0"
-    ],
+    "events": [],
     "roster": [
       "rei",
       "mira",
@@ -3582,11 +3756,11 @@
       "route": "B",
       "zero": false,
       "trueRoute": false,
-      "sparedLucien": true,
+      "sparedLucien": false,
       "scarredLucien": false
     },
-    "defeat": "",
-    "credits": 22655
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
   },
   {
     "chapter": "i4",
@@ -3594,8 +3768,8 @@
     "trueRoute": true,
     "seed": 71,
     "result": "win",
-    "turns": 2,
-    "actions": 19,
+    "turns": 5,
+    "actions": 33,
     "losses": [],
     "events": [],
     "roster": [
@@ -3628,13 +3802,16 @@
     "trueRoute": true,
     "seed": 71,
     "result": "win",
-    "turns": 3,
-    "actions": 21,
+    "turns": 9,
+    "actions": 66,
     "losses": [
-      "mira"
+      "brann",
+      "corin"
     ],
     "events": [
-      "e0"
+      "e0",
+      "e2",
+      "e3"
     ],
     "roster": [
       "rei",
@@ -3659,7 +3836,7 @@
       "scarredLucien": false
     },
     "defeat": "",
-    "credits": 31220
+    "credits": 33020
   },
   {
     "chapter": "c6b",
@@ -3667,11 +3844,11 @@
     "trueRoute": true,
     "seed": 71,
     "result": "win",
-    "turns": 3,
-    "actions": 24,
+    "turns": 4,
+    "actions": 31,
     "losses": [],
     "events": [
-      "e2"
+      "e3"
     ],
     "roster": [
       "rei",
@@ -3695,7 +3872,7 @@
       "scarredLucien": false
     },
     "defeat": "",
-    "credits": 45050
+    "credits": 41750
   },
   {
     "chapter": "i5",
@@ -3703,9 +3880,11 @@
     "trueRoute": true,
     "seed": 71,
     "result": "win",
-    "turns": 3,
-    "actions": 21,
-    "losses": [],
+    "turns": 5,
+    "actions": 38,
+    "losses": [
+      "hugo"
+    ],
     "events": [],
     "roster": [
       "rei",
@@ -3739,11 +3918,10 @@
     "trueRoute": true,
     "seed": 71,
     "result": "win",
-    "turns": 4,
-    "actions": 32,
+    "turns": 5,
+    "actions": 36,
     "losses": [
-      "brann",
-      "corin"
+      "brann"
     ],
     "events": [
       "e0",
@@ -3785,9 +3963,13 @@
     "trueRoute": true,
     "seed": 71,
     "result": "win",
-    "turns": 4,
-    "actions": 34,
-    "losses": [],
+    "turns": 12,
+    "actions": 76,
+    "losses": [
+      "mira",
+      "gunnar",
+      "corin"
+    ],
     "events": [],
     "roster": [
       "rei",
@@ -3814,18 +3996,24 @@
       "scarredLucien": false
     },
     "defeat": "",
-    "credits": 41998
+    "credits": 47498
   },
   {
     "chapter": "c8",
     "route": "B",
     "trueRoute": true,
     "seed": 71,
-    "result": "win",
-    "turns": 4,
-    "actions": 37,
+    "result": "loss",
+    "turns": 20,
+    "actions": 94,
     "losses": [
-      "brann"
+      "mira",
+      "brann",
+      "ilse",
+      "anika",
+      "corin",
+      "leda",
+      "hugo"
     ],
     "events": [
       "e0",
@@ -3856,8 +4044,8 @@
       "sparedLucien": false,
       "scarredLucien": false
     },
-    "defeat": "",
-    "credits": 74285
+    "defeat": "Capt. Ilse Varga has been shot down.",
+    "credits": 0
   },
   {
     "chapter": "i7",
@@ -3865,9 +4053,13 @@
     "trueRoute": true,
     "seed": 71,
     "result": "win",
-    "turns": 3,
-    "actions": 29,
-    "losses": [],
+    "turns": 7,
+    "actions": 44,
+    "losses": [
+      "gunnar",
+      "anika",
+      "corin"
+    ],
     "events": [],
     "roster": [
       "rei",
@@ -3903,9 +4095,12 @@
     "trueRoute": true,
     "seed": 71,
     "result": "win",
-    "turns": 3,
-    "actions": 25,
-    "losses": [],
+    "turns": 5,
+    "actions": 36,
+    "losses": [
+      "anika",
+      "corin"
+    ],
     "events": [],
     "roster": [
       "rei",
@@ -3940,65 +4135,20 @@
     "route": "B",
     "trueRoute": true,
     "seed": 71,
-    "result": "win",
-    "turns": 4,
-    "actions": 47,
+    "result": "loss",
+    "turns": 16,
+    "actions": 105,
     "losses": [
-      "jin",
-      "lucien"
-    ],
-    "events": [
-      "e0",
-      "e1"
-    ],
-    "roster": [
-      "rei",
       "mira",
+      "brann",
+      "gunnar",
       "ilse",
-      "gunnar",
       "anika",
       "corin",
-      "odessa",
       "leda",
-      "hugo",
-      "brann",
-      "noor",
-      "emi",
-      "orran",
-      "vale",
-      "jin",
-      "lucien"
-    ],
-    "flags": {
-      "route": "B",
-      "zero": true,
-      "trueRoute": true,
-      "sparedLucien": false,
-      "scarredLucien": false
-    },
-    "defeat": "",
-    "credits": 71535
-  },
-  {
-    "chapter": "c10",
-    "route": "B",
-    "trueRoute": true,
-    "seed": 71,
-    "result": "win",
-    "turns": 5,
-    "actions": 39,
-    "losses": [
-      "brann",
-      "gunnar",
-      "odessa",
-      "jin",
-      "lucien",
-      "anika",
-      "corin",
       "hugo"
     ],
     "events": [
-      "e1",
       "e0"
     ],
     "roster": [
@@ -4022,33 +4172,81 @@
     "flags": {
       "route": "B",
       "zero": true,
+      "trueRoute": false,
+      "sparedLucien": false,
+      "scarredLucien": false
+    },
+    "defeat": "Capt. Ilse Varga has been shot down.",
+    "credits": 0
+  },
+  {
+    "chapter": "c10",
+    "route": "B",
+    "trueRoute": true,
+    "seed": 71,
+    "result": "loss",
+    "turns": 15,
+    "actions": 80,
+    "losses": [
+      "mira",
+      "brann",
+      "gunnar",
+      "ilse",
+      "anika",
+      "corin",
+      "leda",
+      "hugo"
+    ],
+    "events": [
+      "e0",
+      "e1"
+    ],
+    "roster": [
+      "rei",
+      "mira",
+      "ilse",
+      "gunnar",
+      "anika",
+      "corin",
+      "odessa",
+      "leda",
+      "hugo",
+      "brann",
+      "noor",
+      "emi",
+      "orran",
+      "vale",
+      "jin",
+      "lucien"
+    ],
+    "flags": {
+      "route": "B",
+      "zero": true,
       "trueRoute": true,
       "sparedLucien": false,
       "scarredLucien": false
     },
-    "defeat": "",
-    "credits": 68915
+    "defeat": "Capt. Ilse Varga has been shot down.",
+    "credits": 0
   },
   {
     "chapter": "c9",
     "route": "A",
     "trueRoute": false,
     "seed": 17,
-    "result": "win",
-    "turns": 5,
-    "actions": 51,
+    "result": "loss",
+    "turns": 14,
+    "actions": 78,
     "losses": [
-      "mira",
+      "rei",
       "brann",
-      "odessa",
-      "jin",
-      "yuna",
-      "corin"
+      "gunnar",
+      "anika",
+      "corin",
+      "leda",
+      "hugo"
     ],
-    "events": [
-      "e0",
-      "e1"
-    ],
+    "events": [],
     "roster": [
       "rei",
       "mira",
@@ -4074,29 +4272,27 @@
       "sparedLucien": false,
       "scarredLucien": false
     },
-    "defeat": "",
-    "credits": 110195
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
   },
   {
     "chapter": "c9",
     "route": "B",
     "trueRoute": false,
     "seed": 17,
-    "result": "win",
-    "turns": 5,
-    "actions": 56,
+    "result": "loss",
+    "turns": 14,
+    "actions": 78,
     "losses": [
+      "rei",
+      "brann",
       "gunnar",
-      "odessa",
-      "jin",
-      "lucien",
+      "anika",
       "corin",
+      "leda",
       "hugo"
     ],
-    "events": [
-      "e0",
-      "e1"
-    ],
+    "events": [],
     "roster": [
       "rei",
       "mira",
@@ -4122,26 +4318,27 @@
       "sparedLucien": false,
       "scarredLucien": false
     },
-    "defeat": "",
-    "credits": 110195
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
   },
   {
     "chapter": "c9",
     "route": "A",
     "trueRoute": false,
     "seed": 29,
-    "result": "win",
-    "turns": 5,
-    "actions": 50,
+    "result": "loss",
+    "turns": 23,
+    "actions": 131,
     "losses": [
+      "rei",
       "brann",
-      "odessa",
-      "jin",
-      "corin"
+      "gunnar",
+      "anika",
+      "corin",
+      "hugo"
     ],
     "events": [
-      "e0",
-      "e1"
+      "e0"
     ],
     "roster": [
       "rei",
@@ -4168,26 +4365,27 @@
       "sparedLucien": false,
       "scarredLucien": false
     },
-    "defeat": "",
-    "credits": 110195
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
   },
   {
     "chapter": "c9",
     "route": "B",
     "trueRoute": false,
     "seed": 29,
-    "result": "win",
-    "turns": 7,
-    "actions": 69,
+    "result": "loss",
+    "turns": 23,
+    "actions": 131,
     "losses": [
+      "rei",
       "brann",
-      "jin",
+      "gunnar",
+      "anika",
       "corin",
       "hugo"
     ],
     "events": [
-      "e0",
-      "e1"
+      "e0"
     ],
     "roster": [
       "rei",
@@ -4214,25 +4412,29 @@
       "sparedLucien": false,
       "scarredLucien": false
     },
-    "defeat": "",
-    "credits": 110195
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
   },
   {
     "chapter": "c9",
     "route": "A",
     "trueRoute": false,
     "seed": 71,
-    "result": "win",
-    "turns": 4,
-    "actions": 47,
+    "result": "loss",
+    "turns": 17,
+    "actions": 99,
     "losses": [
+      "rei",
+      "mira",
       "brann",
-      "jin",
-      "corin"
+      "gunnar",
+      "anika",
+      "corin",
+      "leda",
+      "hugo"
     ],
     "events": [
-      "e0",
-      "e1"
+      "e0"
     ],
     "roster": [
       "rei",
@@ -4259,27 +4461,29 @@
       "sparedLucien": false,
       "scarredLucien": false
     },
-    "defeat": "",
-    "credits": 110195
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
   },
   {
     "chapter": "c9",
     "route": "B",
     "trueRoute": false,
     "seed": 71,
-    "result": "win",
-    "turns": 6,
-    "actions": 59,
+    "result": "loss",
+    "turns": 17,
+    "actions": 99,
     "losses": [
+      "rei",
+      "mira",
       "brann",
       "gunnar",
-      "odessa",
-      "jin",
-      "lucien"
+      "anika",
+      "corin",
+      "leda",
+      "hugo"
     ],
     "events": [
-      "e0",
-      "e1"
+      "e0"
     ],
     "roster": [
       "rei",
@@ -4306,7 +4510,7 @@
       "sparedLucien": false,
       "scarredLucien": false
     },
-    "defeat": "",
-    "credits": 110195
+    "defeat": "Rei Kasuga has been shot down.",
+    "credits": 0
   }
 ]

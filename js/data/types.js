@@ -47,6 +47,9 @@ const STATUS = {
   BREAK: { name: 'Armor Break', color: '#ff4d6d', icon: '⛨', turns: 2, desc: 'Armor value −35%.' },
   SLOW:  { name: 'Slow',        color: '#6ec6ff', icon: '❄', turns: 2, desc: 'Movement −2.' },
   JAM:   { name: 'Jammed',      color: '#b06cff', icon: '◎', turns: 2, desc: 'Accuracy −25%.' },
+  SUPPRESSED: { name: 'Suppressed', color: '#ffe19a', icon: '⇣', turns: 2, desc: 'Movement −1.' },
+  MARKED:     { name: 'Marked',     color: '#84dccf', icon: '⌖', turns: 2, desc: 'Attackers gain +15 hit.' },
+  SILENCED:   { name: 'Silenced',   color: '#c0b2e2', icon: '∅', turns: 2, desc: 'Cannot use Will-gated weapons or finishers.' },
 };
 
 const TERRAIN = {
