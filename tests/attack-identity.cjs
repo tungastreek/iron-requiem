@@ -199,7 +199,11 @@ async function renderedIdentity(url) {
     }
     for(const k of showcase) {
       const {energy}=metrics[k].frames[2];
-      assert(energy.hot>=.02&&energy.hot<=.06,k+' HDR coverage '+energy.hot);
+      // A small hot core inside a coloured body (review 2 §C): the HDR core is present
+      // but stays a minority of the lit effect, so bodies keep their damage-type colour.
+      const coreShare=energy.hot/Math.max(1e-6,energy.area);
+      assert(energy.hot>=.002,k+' HDR core present '+energy.hot);
+      assert(coreShare<=(k==='kaiser-inferno'?.5:.35),k+' HDR core share '+coreShare.toFixed(3));
       assert(energy.width>=.15&&energy.width<=(k==='kaiser-inferno'?.70:.35),k+' impact width '+energy.width);
       assert(metrics[k].bloomChanged>.005,k+' bloom comparison '+metrics[k].bloomChanged);
     }

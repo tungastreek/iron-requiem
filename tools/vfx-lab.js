@@ -76,7 +76,7 @@ function draw({sceneOnly=false}={}) {
     BATTLE_DIRECTOR.drawDashPlate(ctx,previewWidth,previewHeight,shot.plateMix,1,time);
   }
   const golden=Math.max(0,Math.sin(Math.PI*time/Math.max(1,sequence.release)));
-  const attackerLight=!sceneOnly && time<sequence.release ? {ink:active.ink,strength:golden*.58} : null;
+  const attackerLight=!sceneOnly && time<sequence.release ? {ink:active.ink,strength:golden*.2} : null;
   const struck=!sceneOnly && !opts.still && impactAge>=0 && impactAge<40 ? {ink:active.core,strength:impactAge<22?.76:.46,hit:true} : null;
   const L=drawFrame(el('actor').value,attackX,attackY,1,time>=sequence.release && time<sequence.duration ? 2 : time<active.charge ? 1 : 0,0,1,attackerLight);
   const R=drawFrame(el('target').value,right+reaction.x,ground+reaction.y,-1,time>=sequence.contact && time<sequence.duration ? 3 : 0,reaction.tilt,reaction.squash,struck);
