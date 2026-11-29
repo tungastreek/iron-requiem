@@ -53,6 +53,12 @@ const SPECTACLE = (() => {
     SPIR:['#00261a','#4dffa6','#f0fff7'],
     VOID:['#000000','#3b0f4f','#ff4dd2'],
   };
+  const familyType = {
+    bolt:'KIN',repeat:'KIN',shell:'EXPL',salvo:'EXPL',beam:'BEAM',lance:'BEAM',
+    edge:'BLADE',crosscut:'BLADE',knuckle:'KIN',auger:'KIN',drone:'BEAM',
+    plasma:'PLAS',singularity:'GRAV',chorus:'SPIR',breath:'PLAS',rail:'KIN',
+    fork:'BEAM',tether:'KIN',scan:'BEAM',shield:'KIN',null:'VOID',crest:'GRAV',
+  };
   const knownFamilies = new Set(Object.keys(names));
   const clamp = k => Math.max(0, Math.min(1, k));
   const out = k => 1-(1-clamp(k))**3;
@@ -65,12 +71,12 @@ const SPECTACLE = (() => {
     const [family,charge,travel,impact,count,pose] = specs[kind] || specs.rifle;
     const seed = hash(weapon.name || kind || 'rifle');
     const mass = weapon.combo || weapon.finisher || weapon.big ? 1.25 : weapon.pow >= 4200 ? 1.12 : weapon.pow >= 2600 ? 1 : .77;
-    const [rim, ink, core] = typePalette[family === 'null' ? 'VOID' : weapon.type] || [INK, inks[family], PAPER];
+    const [rim, ink, core] = typePalette[family === 'null' ? 'VOID' : weapon.type || familyType[family]] || [INK, inks[family], PAPER];
     const burst = family==='repeat' ? 6 : family==='salvo' ? (weapon.big ? 8 : 5)
       : family==='crosscut' ? 3 : family==='bolt' ? (weapon.type==='BEAM' ? 2 : 3) : 1;
     return {
       family, label:names[family], charge, travel, impact, count, power:mass, pose, rim, ink, core,
-      seed, burst, heavy:mass>=1.2, energy:weapon.type==='BEAM', type:weapon.type,
+      seed, burst, heavy:mass>=1.2, energy:weapon.type==='BEAM', type:weapon.type, finisher:!!weapon.finisher, combo:!!weapon.combo,
       melee:['edge','crosscut','auger'].includes(family), hold:mass>=1.2 ? 90 : family==='rail' ? 65 : 36,
     };
   }

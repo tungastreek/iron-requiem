@@ -1,0 +1,23 @@
+# Changelog
+
+## V4 Elevate preview
+
+Changes since the V3 Depth and Spectacle baseline at `04aa41b`.
+
+### Art and interface
+
+- Restored the painted world, portrait and terrain assets across the title, story, bridge and battle presentation. Added desktop and portrait title paintings, a falcon-wing mark and a darker Command Deck treatment.
+- Added Ashfall, coastal and lab battle paintings, a Kaiser awakening illustration, and new Kaiser and Gigas pose atlases with socket coordinates. The backdrop loader accepts separate sky, far, mid and floor layers as well as legacy layers and single paintings.
+- Added dedicated tactical avatars for Alteon, Gigas, Sylph, Kaiser, the Crawler and the Lancer. Each atlas supports idle, movement, attack and damage frames. Team bases use line patterns alongside color. The map can still draw units with legacy sprites.
+
+### Battle and 3D effects
+
+- Added sampled camera shots, body movement and target reactions for all 23 weapon families, with larger actor framing, windup poses, brief holds, and damage-scaled hitstop. The HUD shows a delayed HP drain. A presentation error now returns control to the map and applies the resolved combat result.
+- Expanded the Three.js effects into distinct mesh sequences. Rifles fire narrow tracers, beams carry braided cores, missiles arc in depth, blades leave banked ribbons and a delayed split, plasma leaves molten debris, and gravity wells pull debris inward before release. Final hits in finisher sequences add a layered climax.
+- Added socket-following charge effects, impact shockwaves, localized heat haze and gravity lensing, plus depth-softened smoke and ground contact. The renderer uses half-float targets, selective bloom and a smaller effects buffer on compact screens. Reduced motion keeps the 3D silhouettes and suppresses the optical impact effects. Low quality and unsupported hardware use the Canvas effects.
+- Updated the Choreo Lab to run the same 3D renderer as live battles. It can scrub the windup through aftermath, compare bloom and Canvas previews, and export a frame strip or an edited effect profile.
+
+### Content and verification
+
+- Added the V4 handoff and asset requests, the art, battle, map and story project skills, and import, art audit, map readability and attack identity checks. Wired the V4 art into the web and offline launch paths.
+- The opening slice covers Ashfall through The Kaiser Awakens. Full layered stages, additional tactical avatars, the story and cold-open rewrite, external audio and voice, and Ace Objectives remain in development.

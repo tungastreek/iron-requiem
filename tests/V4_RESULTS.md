@@ -15,4 +15,11 @@ The launch path, reach/Spirit and recoil regressions, finale logic, deterministi
 
 The map check measured the six imported sheets and their team rings. The remaining opening-roster sheets are listed as missing by the strict check. The dimmed player ring measured 5.57:1 against its backing. The Ashfall backdrop measured a .224 value span against the current .24 art-audit threshold, so the art gate remains open.
 
-No new browser playthrough, visual scorecard, device benchmarks or listening session was run. The original V4 handoff remains the acceptance bar for the full slice. Dedicated terrain materials and props, the full layered stage and hero rigs, the story/cold open, external audio and voice, and Ace Objectives are still pending.
+The original V4 handoff remains the acceptance bar for the full slice. Dedicated terrain materials and props, the full layered stage and hero rigs, the story and cold open, external audio and voice, and Ace Objectives are still pending.
+
+## 3D combat VFX
+
+- The mesh regression sampled 460 layouts across all 23 weapon families, with 23 distinct shape sequences. The opening-slice test measured a minimum separation of five of its six logic channels.
+- Chrome played all ten opening-slice effects in the Choreo Lab from windup to aftermath. The [frame comparison](evidence/v4/signature-vfx-motion.jpg) covers four phases and compares the impact with bloom disabled and with Canvas. The isolated WebGL regression checks visible output, depth masks, sprite texture resizing and the compact tier.
+- The busiest sampled lab frame used 20 effect meshes and 26 draw calls including the depth and composite passes. The [compact reduced-motion sample](evidence/v4/compact-reduced-motion.jpg) used 13 effect meshes and 19 total calls. Idle frames skipped the effects render. Desktop Chrome reported a 16.94 ms mean frame interval across the live test. The phone viewport used desktop emulation, so physical-device performance remains unmeasured.
+- Chrome cleared the targeting, forecast, battle and return-to-map flow on desktop High and emulated phone Low. The [desktop battle recording](evidence/v4/desktop-high-battle.webm) shows the live combat route. A fresh extraction of the preview ZIP resolved a map attack and recovered from an injected presentation failure.

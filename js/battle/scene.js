@@ -199,7 +199,8 @@ const SCENE = (() => {
     const sy = screenY + (still ? 0 : Math.sin(fxNow*.086)*shake*.25);
     const zoom = screenZoom;
     const vfx=typeof BATTLE_VFX!=='undefined' ? BATTLE_VFX : null;
-    vfx?.begin(!skipAll&&!still&&!use3D&&(typeof QUALITY==='undefined'||!QUALITY.low),sx,sy,zoom);
+    vfx?.begin(!skipAll&&!use3D&&(typeof QUALITY==='undefined'||!QUALITY.low),sx,sy,zoom,
+      {reduced:still,compact:innerWidth<760||matchMedia('(pointer: coarse)').matches});
     ctx.translate(W / 2 + sx, H / 2 + sy); ctx.scale(zoom, zoom); ctx.translate(-W / 2, -H / 2);
     if (use3D) {
       if (!ASSETS.drawBattleBG(bgCtx, W, H, bgKey, bgOff)) ART.drawBG(bgCtx, W, H, bgKey, t, bgOff);
@@ -311,7 +312,7 @@ const SCENE = (() => {
     ctx.fillStyle='#fff0d1'; ctx.font='800 28px system-ui'; ctx.fillText(ticket.name.toUpperCase(),20,45,w-55);
     ctx.restore();
   }
-  function effect(stage, profile, from, to, duration=profile[stage], ground) {
+  function effect(stage, profile, from, to, duration=profile[stage], ground, impactFrame=false) {
     if (skipAll) return;
     const impact = stage === 'impact';
     if (impact && !reducedMotion() && typeof QUALITY!=='undefined' && !QUALITY.low && typeof BATTLE_PARTICLES!=='undefined'
@@ -319,8 +320,10 @@ const SCENE = (() => {
       BATTLE_PARTICLES.burst(from[0],from[1],Math.sign(from[0]-to[0]) || 1,profile,profile.ink,fxNow);
     }
     FX({life:duration,impact,draw(c,e,k){
-      if (typeof BATTLE_VFX!=='undefined'&&BATTLE_VFX.queue(stage,profile,k,from,to,ground)) return;
-      SPECTACLE.paint(c,profile,stage,k,from[0],from[1],to[0],to[1],
+      const source = typeof from==='function' ? from() : from;
+      if (typeof BATTLE_VFX!=='undefined'&&BATTLE_VFX.queue(stage,profile,k,source,to,ground,impactFrame)) return;
+      if (stage==='hold') return;
+      SPECTACLE.paint(c,profile,stage,k,source[0],source[1],to[0],to[1],
         {still:reducedMotion(),low:typeof QUALITY!=='undefined'&&QUALITY.low,ground});
     }});
   }
@@ -430,12 +433,14 @@ const SCENE = (() => {
     const share = Math.max(0,Math.min(1,res.dmg/d.maxHP));
     hitstop = still ? 0 : Math.min(180,60 + share*95 + (res.crit ? 28 : 0));
     shake = Math.max(shake,guard?4:8+share*11);
-    if (!still && visualClock-lastShock >= 340) {
+    const canFlash = !still && visualClock-lastShock >= 340;
+    if (canFlash) {
       d.flash = guard?.12:isLarge?.4:.22;
       lastShock = visualClock;
     }
     if (!guard) effect('impact',profile,where,source,profile.impact,
-      d.fly||['space','vael'].includes(bgKey) ? undefined : d.y+4);
+      d.fly||['space','vael'].includes(bgKey) ? undefined : d.y+4,
+      canFlash && (isLarge || res.crit || profile.family==='knuckle'));
     d.hp = st.hpAfter;
     d.hpAt = now;
     popText(cx,cy-42,String(res.dmg),res.crit?'#ffbd7c':'#fff1d5',res.crit?62:49,1310);
@@ -485,6 +490,7 @@ const SCENE = (() => {
   async function playSequence(kind,a,d,w,res,st,final) {
     if (skipAll) return;
     const profile = SPECTACLE.profile(kind,w), still = reducedMotion();
+    profile.finisher = profile.finisher && final;
     const sequence = BATTLE_DIRECTOR.compile(profile,{ final,finisher:!!w.finisher });
     const socket = attackSocket(kind,a,w);
     const pose = kind==='megabeam' && socket==='hand' ? 'aim' : profile.pose;
@@ -504,11 +510,14 @@ const SCENE = (() => {
     }
     if (profile.family==='repeat'||profile.family==='auger') a.opts.spin = 3;
     if (profile.family==='plasma'||profile.family==='lance') a.opts.coreGlow = .7;
-    const from = anchor(a,socket);
-    sound('charge',profile,from);
-    effect('charge',profile,from,destination);
+    const emission = () => anchor(a,socket);
+    const ground = d.fly||['space','vael'].includes(bgKey) ? undefined : d.y+4;
+    sound('charge',profile,emission());
+    effect('charge',profile,emission,destination);
     const start = now;
     try {
+      await wait(profile.charge);
+      effect('hold',profile,emission,destination,Math.max(1,start+sequence.release-now));
       for (let i=0; i<sequence.strikes.length; i++) {
         const strike = sequence.strikes[i];
         await wait(Math.max(0,start+strike.at-now));
@@ -522,7 +531,7 @@ const SCENE = (() => {
         const muzzle = anchor(a,socket);
         const finish = sequence.strikes.length===1 ? destination : [destination[0],destination[1]+(i-(sequence.strikes.length-1)/2)*12];
         sound('release',profile,muzzle);
-        effect('travel',profile,muzzle,finish,strike.travel+12);
+        effect('travel',profile,muzzle,finish,strike.travel+12,ground);
         await wait(Math.max(0,start+strike.contact-now));
         react(d,a,res,profile,st,strike.commit,res.hit?finish:aim);
       }

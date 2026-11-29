@@ -7,18 +7,19 @@
 <main>
   <header><h1>Iron Requiem Choreo Lab</h1><p>Scrub the camera and the attack. Export a frame strip or an edited effect profile.</p></header>
   <div class="controls">
-    <label>Attacker <select id="actor"><option>alteon</option><option>bastion</option><option>carmine</option><option>seraphyne</option></select></label>
+    <label>Attacker <select id="actor"><option>alteon</option><option>kaiser</option><option>bastion</option><option>carmine</option><option>seraphyne</option></select></label>
     <label>Target <select id="target"><option>crawler</option><option>lancer</option><option>aurelion</option><option>behemoth</option></select></label>
-    <label>Backdrop <select id="backdrop"><option>city</option><option>ice</option><option>hive</option><option>space</option><option>vael</option></select></label>
+    <label>Backdrop <select id="backdrop"><option value="fire_v4">Ashfall</option><option>city</option><option>ice</option><option>hive</option><option>space</option><option>vael</option></select></label>
     <label>Animation <select id="animation"></select></label>
     <label>Power <select id="tier"><option value="2200">Light</option><option value="3500">Medium</option><option value="5000">Full</option></select></label>
   </div>
-  <canvas id="preview" width="1000" height="540" aria-label="Battle effect preview"></canvas>
+  <canvas id="preview" width="1280" height="720" aria-label="Battle effect preview"></canvas>
   <div class="controls">
     <button id="play">Play</button>
     <label><input type="checkbox" id="loop"> Loop</label>
     <label><input type="checkbox" id="low"> Low quality</label>
     <label><input type="checkbox" id="motion"> Reduced motion</label>
+    <label><input type="checkbox" id="bloom" checked> Bloom</label>
     <label for="scrub">Timeline</label><input id="scrub" type="range" min="0" value="0" aria-label="Scrub timeline">
     <output id="clock"></output>
   </div>
@@ -33,6 +34,8 @@
 <script src="../assets/art-metadata.js"></script>
 <script src="../js/render/assets.js"></script>
 <script src="../js/render/spectacle.js"></script>
+<script src="../vendor/three/three.min.js"></script>
+<script src="../js/render/battle-vfx.js"></script>
 <script src="../js/data/choreo.js"></script>
 <script src="../js/battle/director.js"></script>
 <script src="vfx-lab.js"></script>

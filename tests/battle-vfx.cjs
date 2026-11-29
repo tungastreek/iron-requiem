@@ -14,7 +14,7 @@ function geometryChecks() {
   for(const kind of SPECTACLE.kinds) {
     const profile=SPECTACLE.profile(kind,{name:kind,pow:5200,big:true});
     const forms={};
-    for(const phase of ['charge','travel','impact']) {
+    for(const phase of ['charge','hold','travel','impact']) {
       for(const progress of [.03,.18,.42,.7,.95]){
         const mesh=[];
         BATTLE_VFX.layout((...args)=>mesh.push(args),phase,profile,progress,310,310,930,348,560);
@@ -32,7 +32,7 @@ function geometryChecks() {
     }
     fingerprints.add(Object.values(forms).join('|'));
   }
-  assert(fingerprints.size>=15,'Each weapon role should have a distinct shape sequence');
+  assert.equal(fingerprints.size,SPECTACLE.kinds.length,'Each weapon role should have a distinct shape sequence');
   BATTLE_VFX.begin(false,0,0,1);
   assert.equal(BATTLE_VFX.queue('charge',SPECTACLE.profile('beam'),.5,[2,6],[700,340]),false);
   return {families:SPECTACLE.kinds.length,layouts,uniqueShapeSequences:fingerprints.size,maxMeshes};
@@ -47,7 +47,9 @@ async function webglCheck() {
     const page=await browser.newPage();
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
-    page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
+    page.on('console',message=>{
+      if(message.type()==='error'||message.text().includes('GL_INVALID')) errors.push(message.text());
+    });
     for(const file of ['vendor/three/three.min.js','js/render/spectacle.js','js/render/battle-vfx.js'])
       await page.addScriptTag({content:source(file)});
     const result=await page.evaluate(()=>{
@@ -59,15 +61,19 @@ async function webglCheck() {
       page.drawImage(relief,860,170);
       const actor={visible:true,alpha:1,x:950,y:330,ox:0,oy:0,
         depthInk:{frame:relief,width:180,height:260,centerY:-30,flip:1}};
+      const resized=make(96,128);
+      resized.getContext('2d').drawImage(relief,0,0,96,128);
       const sample=make(64,36), px=sample.getContext('2d',{willReadFrequently:true});
       const basePixels=()=>{
         px.drawImage(base,0,0,64,36);
         return px.getImageData(0,0,64,36).data;
       };
       const before=basePixels(), signal={};
-      for(const kind of ['beam','railgun','missile','slash','gravity','shieldburst','plasma','spirit']) {
+      for(const key of ['beam','railgun','missile','slash','gravity','shieldburst','plasma','spirit','compactMissile']) {
+        const compact=key==='compactMissile', kind=compact?'missile':key;
+        actor.depthInk.frame=compact||key==='railgun'?resized:relief;
         const spec=SPECTACLE.profile(kind,{name:kind,pow:5300,big:true});
-        BATTLE_VFX.begin(true,0,0,1);
+        BATTLE_VFX.begin(true,0,0,1,{compact,reduced:compact,bloom:!compact});
         const stage=kind==='shieldburst'||kind==='gravity'?'impact':'travel';
         const start=stage==='impact'?[930,335]:[314,330], end=stage==='impact'?[310,330]:[936,335];
         if(!BATTLE_VFX.queue(stage,spec,.37,start,end,560)) throw Error('Missing WebGL2/HDR support');
@@ -80,13 +86,16 @@ async function webglCheck() {
           if(Math.max(Math.abs(before[i]-after[i]),Math.abs(before[i+1]-after[i+1]),Math.abs(before[i+2]-after[i+2]))>=12) changed++;
           if(after[i]+after[i+1]+after[i+2]>100) visible++;
         }
-        signal[kind]={changed,visible,...BATTLE_VFX.diagnostics()};
+        signal[key]={changed,visible,...BATTLE_VFX.diagnostics()};
       }
       return signal;
     });
     assert.deepEqual(errors,[]);
     for(const [name,signal] of Object.entries(result)){
-      assert(signal.hardware && signal.actors===1 && signal.bloom===3,name+' ran the complete depth, geometry and post chain');
+      const compact=name==='compactMissile';
+      assert(signal.hardware && signal.actors===1 && signal.floor,name+' ran the depth and geometry passes');
+      assert.equal(signal.bloom,compact?0:3);
+      assert(signal.geometry<=signal.limit && signal.calls<=signal.geometry+5,name+' stayed within its draw budget');
       assert(signal.changed>6 && signal.changed<1200,name+' produced bounded changed pixels');
       assert(signal.visible>1800,name+' preserved the painted stage');
     }

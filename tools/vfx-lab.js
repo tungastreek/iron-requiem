@@ -4,13 +4,12 @@ const canvas = el('preview'), ctx = canvas.getContext('2d');
 const config = el('config'), scrub = el('scrub');
 let active, sequence, started = null, frame = 0;
 const images = new Map(), requests = new Set();
+const previewWidth=canvas.width, previewHeight=canvas.height, ground=560;
 
 function image(path) {
   if (!images.has(path)) {
-    const art = new Image();
-    art.onload = draw;
-    art.src = path;
-    images.set(path,art);
+    images.set(path,null);
+    ASSETS.loadImage(path,'../').then(art=>{images.set(path,art);draw();});
   }
   return images.get(path);
 }
@@ -23,54 +22,73 @@ function drawFrame(id,x,y,dir,phase,tilt=0) {
     }
     return;
   }
-  const pose = art.frames[phase] || art.frames[0], scale = Math.min(335 / art.w,223 / (art.h*art.ground));
-  const w = pose.width*scale, h = pose.height*scale;
+  const pose = art.frames[phase] || art.frames[0], scale = Math.min(430 / art.w,282 / (art.h*art.ground));
+  const w = pose.width*scale, h = pose.height*scale, flip=art.meta?.facesLeft ? -dir : dir;
   ctx.save();
-  ctx.fillStyle='#01092180'; ctx.beginPath(); ctx.ellipse(x,452,w*.34,10,0,0,7); ctx.fill();
-  ctx.translate(x,y); ctx.rotate(tilt); ctx.scale(art.meta?.facesLeft ? -dir : dir,1);
+  ctx.fillStyle='#01092180'; ctx.beginPath(); ctx.ellipse(x,ground+2,w*.34,10,0,0,7); ctx.fill();
+  ctx.translate(x,y); ctx.rotate(tilt); ctx.scale(flip,1);
   ctx.drawImage(pose,-w/2,-h*art.ground,w,h); ctx.restore();
+  const muzzle=art.meta?.anchors?.muzzle;
+  const socket=muzzle
+    ? [x+(muzzle[0]-.5)*w*flip,y+(muzzle[1]-art.ground)*h]
+    : [x+dir*w*.32,y-h*art.ground*.56];
+  return {x,y,ox:0,oy:0,visible:true,alpha:1,socket,
+    depthInk:{frame:pose,width:w,height:h,centerY:h*(.5-art.ground),flip,tilt}};
 }
 function draw() {
   if (!active) return;
-  const time = Number(scrub.value), bg = image('../assets/battle/'+el('backdrop').value+'.png');
-  const opts={low:el('low').checked,still:el('motion').checked,ground:el('backdrop').value==='space'?undefined:453};
-  const shot=sequence.evaluateAt(time), left=255, right=745;
+  const time = Number(scrub.value), bg = image('assets/battle/'+el('backdrop').value);
+  const opts={low:el('low').checked,still:el('motion').checked,ground:el('backdrop').value==='space'?undefined:ground+4};
+  const shot=sequence.evaluateAt(time), left=330, right=950;
   const [focus,lift,zoom]=shot.camera;
   const [longitudinal,vertical,approach]=shot.actor;
   const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
   const lens=opts.still ? 1 : zoom;
-  const marginX=(lens-1)*500, marginY=(lens-1)*270;
-  const panX=clamp((500-left-(right-left)*focus)*lens,-marginX,marginX);
+  const midX=previewWidth*.5, midY=previewHeight*.5;
+  const marginX=(lens-1)*midX, marginY=(lens-1)*midY;
+  const panX=clamp((midX-left-(right-left)*focus)*lens,-marginX,marginX);
   const panY=clamp(-lift*lens,-marginY,marginY);
-  const attackX=left+(opts.still ? 0 : longitudinal*.78+approach*(right-left));
-  const attackY=450+(opts.still ? 0 : vertical*.75);
+  const attackX=left+(opts.still ? 0 : longitudinal+approach*(right-left));
+  const attackY=ground+(opts.still ? 0 : vertical);
   const reaction={x:0,y:0,tilt:0};
   if (!opts.still && time>=sequence.contact) {
     BATTLE_DIRECTOR.reactionAt(sequence.design.reaction,time-sequence.contact,1,reaction);
   }
+  BATTLE_VFX.begin(!opts.low,panX,panY,lens,
+    {reduced:opts.still,bloom:el('bloom').checked,compact:innerWidth<760});
   ctx.save();
-  ctx.translate(500+panX,270+panY); ctx.scale(lens,lens); ctx.translate(-500,-270);
-  ctx.fillStyle='#0a1425'; ctx.fillRect(0,0,1000,540);
-  if (bg.complete && bg.naturalWidth) ctx.drawImage(bg,0,0,1000,540);
-  ctx.fillStyle='#08122430'; ctx.fillRect(0,0,1000,540);
-  drawFrame(el('actor').value,attackX,attackY,1,time>=sequence.release && time<sequence.duration ? 2 : 0);
-  drawFrame(el('target').value,right+reaction.x*.78,450+reaction.y*.75,-1,time>=sequence.contact && time<sequence.duration ? 3 : 0,reaction.tilt);
+  ctx.translate(midX+panX,midY+panY); ctx.scale(lens,lens); ctx.translate(-midX,-midY);
+  ctx.fillStyle='#0a1425'; ctx.fillRect(0,0,previewWidth,previewHeight);
+  if (bg) ctx.drawImage(bg,0,0,previewWidth,previewHeight);
+  ctx.fillStyle='#08122430'; ctx.fillRect(0,0,previewWidth,previewHeight);
+  const L=drawFrame(el('actor').value,attackX,attackY,1,time>=sequence.release && time<sequence.duration ? 2 : time<active.charge ? 1 : 0);
+  const R=drawFrame(el('target').value,right+reaction.x,ground+reaction.y,-1,time>=sequence.contact && time<sequence.duration ? 3 : 0,reaction.tilt);
+  const source=L?.socket || [attackX+66,attackY-151], target=[right,ground-153];
+  const fire=(phase,k,from,to,floor,flash=false)=>{
+    if (k>=1 || BATTLE_VFX.queue(phase,active,k,from,to,floor,flash) || phase==='hold') return;
+    SPECTACLE.paint(ctx,active,phase,k,...from,...to,opts);
+  };
   if (time<active.charge) {
-    SPECTACLE.paint(ctx,active,'charge',time/active.charge,316,340,720,340,opts);
+    fire('charge',time/active.charge,source,target);
+  } else if (time<sequence.release) {
+    fire('hold',(time-active.charge)/(sequence.release-active.charge),source,target);
   } else {
     const strike=sequence.strikes.find(step=>time>=step.at && time<step.contact);
     if (strike) {
-      SPECTACLE.paint(ctx,active,'travel',(time-strike.at)/strike.travel,316,340,720,340,opts);
+      fire('travel',(time-strike.at)/strike.travel,source,target,opts.ground);
     } else if (time>=sequence.contact) {
-      SPECTACLE.paint(ctx,active,'impact',Math.min(1,(time-sequence.contact)/active.impact),720,340,316,340,opts);
+      fire('impact',(time-sequence.contact)/active.impact,target,source,opts.ground,active.heavy||active.family==='knuckle');
     }
   }
   ctx.restore();
+  const composite=BATTLE_VFX.render(canvas,{L,R});
+  if (composite) ctx.drawImage(composite,0,0);
   if (!opts.still && shot.holdMix) {
-    ctx.fillStyle=`rgba(7,10,26,${shot.holdMix})`; ctx.fillRect(0,0,1000,540);
+    ctx.fillStyle=`rgba(7,10,26,${shot.holdMix})`; ctx.fillRect(0,0,previewWidth,previewHeight);
   }
-  el('clock').value=shot.beat+' · '+time+' ms';
+  el('clock').value=(shot.beat==='result'&&time<sequence.contact+active.impact?'aftermath':shot.beat)+' · '+time+' ms';
 }
+
 function update() {
   try {
     const value=JSON.parse(config.value);
@@ -83,7 +101,11 @@ function update() {
   } catch (error) { el('notice').value=error.message; }
 }
 function profile() {
-  config.value=JSON.stringify(SPECTACLE.profile(el('animation').value,{pow:Number(el('tier').value)}),null,2);
+  const name=el('animation').value, finisher=name==='kaiser-inferno';
+  if (finisher) el('actor').value='kaiser';
+  config.value=JSON.stringify(SPECTACLE.profile(finisher?'megabeam':name,finisher
+    ? {name:'Final Kaiser Inferno',type:'PLAS',finisher:true,pow:6500}
+    : {pow:Number(el('tier').value)}),null,2);
   update();
 }
 function stop() {
@@ -100,9 +122,10 @@ function tick(now) {
   frame=requestAnimationFrame(tick);
 }
 for (const kind of SPECTACLE.kinds) el('animation').append(new Option(kind,kind));
+el('animation').append(new Option('Final Kaiser Inferno (climax)','kaiser-inferno'));
 el('animation').value='gravity';
 el('animation').onchange=el('tier').onchange=profile;
-for (const id of ['actor','target','backdrop','low','motion']) el(id).onchange=draw;
+for (const id of ['actor','target','backdrop','low','motion','bloom']) el(id).onchange=draw;
 for (const select of [el('actor'),el('target')]) {
   for (const option of select.options) {
     const id = option.value;
@@ -122,7 +145,7 @@ el('strip').onclick=()=>{
   stop();
   const before=scrub.value;
   const strip=document.createElement('canvas');
-  const tileWidth=320, tileHeight=194, count=12;
+  const tileWidth=320, tileHeight=202, count=12;
   strip.width=tileWidth*4; strip.height=tileHeight*3;
   const output=strip.getContext('2d');
   output.fillStyle='#091322'; output.fillRect(0,0,strip.width,strip.height);
@@ -131,8 +154,8 @@ el('strip').onclick=()=>{
     scrub.value=Math.round(Number(scrub.max)*i/(count-1));
     draw();
     const x=(i%4)*tileWidth, y=Math.floor(i/4)*tileHeight;
-    output.drawImage(canvas,x,y,tileWidth,173);
-    output.fillText(el('clock').value,x+8,y+187);
+    output.drawImage(canvas,x,y,tileWidth,180);
+    output.fillText(el('clock').value,x+8,y+195);
   }
   scrub.value=before; draw();
   strip.toBlob(blob=>{ if (blob) download(blob,el('animation').value+'-choreography.png'); });
