@@ -75,7 +75,7 @@ const SPECTACLE = (() => {
     const burst = family==='repeat' ? 6 : family==='salvo' ? (weapon.big ? 8 : 5)
       : family==='crosscut' ? 3 : family==='bolt' ? (weapon.type==='BEAM' ? 2 : 3) : 1;
     return {
-      family, label:names[family], charge, travel, impact, count, power:mass, pose, rim, ink, core,
+      family, label:names[family], charge, travel, impact:weapon.finisher?1350:Math.max(860,impact), count, power:mass, pose, rim, ink, core,
       seed, burst, heavy:mass>=1.2, energy:weapon.type==='BEAM', type:weapon.type, finisher:!!weapon.finisher, combo:!!weapon.combo,
       melee:['edge','crosscut','auger'].includes(family), hold:mass>=1.2 ? 90 : family==='rail' ? 65 : 36,
     };

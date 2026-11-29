@@ -25,3 +25,7 @@ The release archive, browser captures, story route check, and rules evidence are
 ## Signal build
 
 Completed the direct Three.js combat layer, original combat cue bank, menu styling and six pilot expression atlases. Stationary Rail and Siege openers now expose the shooter, and the forecast represents that exposure. The [Signal web ZIP](Iron-Requiem-Signal-Web.zip) supersedes the earlier archives for publishing. See [Signal evidence](signal-evidence.md) for the verified game logic and the human playtest scope.
+
+## V4 preview review
+
+The review pass targets punch, beam, plasma, slash and Final Kaiser Inferno, Ashfall's diorama, and every c1–c3 avatar. The six approved sprites, paintings and tactical rules remain the art and gameplay baseline. Evidence and the scope of the next slice gate are in [V4 results](../tests/V4_RESULTS.md).

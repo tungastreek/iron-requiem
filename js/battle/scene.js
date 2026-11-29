@@ -7,7 +7,8 @@ const SCENE = (() => {
   let shake = 0, bgOff = 0, bgKey = 'sky', lastShock = -Infinity, visualClock = 0;
   let activeShot = null, frameError = null, screenX = 0, screenY = 0, screenZoom = 1;
   const sampledShot = { camera:[.5,0,1], actor:[0,0,0], plateMix:0 };
-  const sampledReaction = { x:0, y:0, tilt:0 };
+  const sampledReaction = { x:0, y:0, tilt:0, squash:1 };
+  const shotFrame={x:0,y:0,zoom:1};
   const parts = [], fxs = [], tweens = [], waiters = [], texts = [];
   let actors = {}; let cut = null; let banner = null; let weaponTitle = null;
   const reducedMotion = ()=>typeof QUALITY !== 'undefined' && QUALITY.reducedMotion;
@@ -53,7 +54,7 @@ const SCENE = (() => {
     const c = document.createElement('canvas'); c.width = 900; c.height = 900;
     const spr = (typeof ASSETS !== 'undefined') ? ASSETS.unit(u.mech) : null;
     let sprScale = 1; if (spr) { const tgt = { S: 207, M: 282, L: 320, XL: 365 }[m.size] || 200; sprScale = Math.min(tgt / (spr.h * spr.ground), (m.size === 'XL' ? 520 : 430) / spr.w); }
-    return { spr, sprScale, fly: !!m.fly, poseName: 'idle', u, m, side, dir: side === 'L' ? 1 : -1, x, baseX: x, y: GROUND, ox: 0, oy: 0, scale: sc, pose: Object.assign({}, ART.POSES.idle), poseFrom: null, poseTo: null, flash: 0, alpha: 1, visible: true, after: [], opts: {}, anchors: null, cv: c, cx: c.getContext('2d'), hp: u.hp, dispHP: u.hp, ghostHP: u.hp, hpAt: -Infinity, maxHP: CB.mstats(u).hp, en: u.en, will: u.will, tilt: 0 };
+    return { spr, sprScale, fly: !!m.fly, poseName: 'idle', u, m, side, dir: side === 'L' ? 1 : -1, x, baseX: x, y: GROUND, ox: 0, oy: 0, scale: sc, pose: Object.assign({}, ART.POSES.idle), poseFrom: null, poseTo: null, flash: 0, flashFrames:0, squash:1, alpha: 1, visible: true, after: [], opts: {}, anchors: null, cv: c, cx: c.getContext('2d'), hp: u.hp, dispHP: u.hp, ghostHP: u.hp, hpAt: -Infinity, maxHP: CB.mstats(u).hp, en: u.en, will: u.will, tilt: 0 };
   }
   function anchor(a, key) {
     if (use3D && a.anchors3d) return (a.anchors3d[key === 'core' ? 'core' : key === 'head' ? 'head' : 'hand']).slice();
@@ -76,7 +77,7 @@ const SCENE = (() => {
       const f = a.spr.frames[fi] || a.spr.frames[0], s = a.sprScale*(meta.scale||1), w = f.width * s, h = f.height * s;
       const still = reducedMotion();
       const hover = (meta.fly??a.fly) ? -28 + (still ? 0 : Math.sin(t * 2.2) * 6) : 0;
-      const squash = still ? 1 : a.poseName==='dash' ? .95 : a.poseName==='hurt' ? 1.035 : 1 + Math.sin(t*2.4)*.008;
+      const squash = still ? 1 : (a.squash||1)*(a.poseName==='dash' ? .95 : 1 + Math.sin(t*2.4)*.008);
       c.translate(450, 700 + hover); c.scale(1/squash, squash);
       const ink=a.depthInk ||= {};
       ink.frame=f; ink.width=w/squash; ink.height=h*squash;
@@ -92,7 +93,23 @@ const SCENE = (() => {
       c.translate(450, 700); c.scale(a.scale, a.scale);
       a.anchors = ART.drawMech(c, a.m.vis, Object.assign({ t, pose: a.pose }, a.opts));
     }
-    if (!reducedMotion() && a.flash > 0) { c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(255,255,255,${Math.min(1, a.flash)})`; c.fillRect(0, 0, 900, 900); c.globalCompositeOperation = 'source-over'; }
+    if (a.flashFrames>0 || a.rim) {
+      c.setTransform(1,0,0,1,0,0);
+      c.globalCompositeOperation='source-atop';
+      if (a.rim) {
+        const power=Math.max(0,1-(now-a.rim.start)/a.rim.duration);
+        const rim=c.createLinearGradient(425,700,608,456);
+        rim.addColorStop(0,ART.rgba(a.rim.color,0));
+        rim.addColorStop(1,ART.rgba(a.rim.color,(.34+.31*power)*Math.sin(Math.PI*Math.min(1,power*.92))));
+        c.fillStyle=rim; c.fillRect(0,0,900,900);
+      }
+      if (a.flashFrames>0 && !reducedMotion()) {
+        c.fillStyle=ART.rgba(a.flashColor||'#ffffff',a.flashFrames===2?.84:.46);
+        c.fillRect(0,0,900,900);
+        a.flashFrames--;
+      }
+      c.globalCompositeOperation='source-over';
+    }
     // afterimages
     a.after.forEach(g => { ctx.save(); ctx.globalAlpha = g.a * 0.5; ctx.translate(g.x, g.y); ctx.scale(a.dir, 1); ctx.filter = 'hue-rotate(160deg) saturate(2)'; ctx.drawImage(g.img, -450, -700); ctx.restore(); });
     ctx.save(); ctx.globalAlpha = a.alpha; ctx.translate(a.x + a.ox, a.y + a.oy); if (a.tilt) ctx.rotate(a.tilt); ctx.scale(a.dir, 1); ctx.drawImage(a.cv, -450, -700); ctx.restore();
@@ -113,20 +130,19 @@ const SCENE = (() => {
         const [along, vertical, approach] = sampledShot.actor;
         a.ox = opts.ox + along*a.dir + approach*gap;
         a.oy = opts.oy + vertical;
-        const [focus, lift, zoom] = sampledShot.camera;
-        const aim = a.x+(d.x-a.x)*focus;
-        screenZoom = zoom;
-        x = (W*.5-aim)*zoom;
-        y = -lift*zoom;
+        BATTLE_DIRECTOR.framing(sampledShot,a.x,d.x,W,H,shotFrame);
+        screenZoom=shotFrame.zoom;
+        x=shotFrame.x; y=shotFrame.y;
       }
     }
     for (const a of Object.values(actors)) {
       if (!a?.reactionMotion) continue;
-      const { name, start, power } = a.reactionMotion;
-      const moving = !still && !skipAll && BATTLE_DIRECTOR.reactionAt(name,now-start,power,sampledReaction);
+      const { name, start, power, delay } = a.reactionMotion;
+      const moving = !still && !skipAll && BATTLE_DIRECTOR.reactionAt(name,fxNow-start-delay,power,sampledReaction);
       a.ox = moving ? -a.dir*sampledReaction.x : 0;
       a.oy = moving ? sampledReaction.y : 0;
       a.tilt = moving ? -a.dir*sampledReaction.tilt : 0;
+      a.squash = moving ? sampledReaction.squash : 1;
       if (!moving) a.reactionMotion = null;
     }
     // Keep the stage edges safe during wide tracking shots.
@@ -138,8 +154,12 @@ const SCENE = (() => {
   function speedPlate(still) {
     if (still || !activeShot || sampledShot.plateMix <= .05) return;
     const { sequence, a, start } = activeShot;
+    if (sequence.design.dash) {
+      BATTLE_DIRECTOR.drawDashPlate(ctx,W,H,sampledShot.plateMix,a.dir,now-start);
+      return;
+    }
     const mode = sequence.design.plate;
-    const strength = sampledShot.plateMix * (sequence.design.dash ? 1 : .38);
+    const strength = sampledShot.plateMix*.38;
     const drift = (now-start)*1.9;
     ctx.save();
     ctx.fillStyle = ART.rgba('#080f25',strength*.78);
@@ -319,9 +339,11 @@ const SCENE = (() => {
       && (typeof BATTLE_VFX==='undefined'||!BATTLE_VFX.diagnostics().hardware)) {
       BATTLE_PARTICLES.burst(from[0],from[1],Math.sign(from[0]-to[0]) || 1,profile,profile.ink,fxNow);
     }
+    let frames=0;
     FX({life:duration,impact,draw(c,e,k){
       const source = typeof from==='function' ? from() : from;
-      if (typeof BATTLE_VFX!=='undefined'&&BATTLE_VFX.queue(stage,profile,k,source,to,ground,impactFrame)) return;
+      const flash=impactFrame && frames++<2;
+      if (typeof BATTLE_VFX!=='undefined'&&BATTLE_VFX.queue(stage,profile,k,source,to,ground,flash)) return;
       if (stage==='hold') return;
       SPECTACLE.paint(c,profile,stage,k,source[0],source[1],to[0],to[1],
         {still:reducedMotion(),low:typeof QUALITY!=='undefined'&&QUALITY.low,ground});
@@ -375,7 +397,13 @@ const SCENE = (() => {
     // text
     ctx.font = 'italic 800 34px "Chakra Petch", sans-serif'; ctx.textAlign = 'center';
     ctx.lineWidth = 6; ctx.strokeStyle = '#000'; ctx.strokeText(cut.text, W / 2, by + bh + 70); ctx.fillStyle = '#fff'; ctx.shadowColor = cut.col; ctx.shadowBlur = 20; ctx.fillText(cut.text, W / 2, by + bh + 70);
-    ctx.font = '800 64px "Saira Condensed", "Chakra Petch", sans-serif'; ctx.fillStyle = cut.col; ctx.strokeText(cut.wname.toUpperCase(), W / 2, by - 40); ctx.fillText(cut.wname.toUpperCase(), W / 2, by - 40);
+    ctx.font = '900 72px "Saira Condensed", "Chakra Petch", sans-serif'; ctx.fillStyle=cut.col;
+    ctx.save(); ctx.translate(W/2,by-38);
+    const slam=reducedMotion()?1:1+.66*(1-EASE.out(k));
+    ctx.scale(slam,slam);
+    ctx.strokeText(cut.wname.toUpperCase(),0,0,W*.85);
+    ctx.fillText(cut.wname.toUpperCase(),0,0,W*.85);
+    ctx.restore();
     ctx.restore();
   }
 
@@ -419,7 +447,7 @@ const SCENE = (() => {
       setPose(d,guard?'guard':'hurt',50);
       if (!reducedMotion()) {
         const name = guard ? 'guard' : CHOREO[profile.family]?.reaction || 'flinch';
-        d.reactionMotion = { name, start:now, power:isLarge ? 1.16 : final ? 1 : .5 };
+        d.reactionMotion = { name, start:fxNow, delay:final?55:0, power:isLarge ? 1.16 : final ? 1 : .5 };
       }
       wait(295).then(() => { if (d.reaction===reaction && ['guard','hurt'].includes(d.poseName)) setPose(d,'idle',100); });
     }
@@ -435,12 +463,16 @@ const SCENE = (() => {
     shake = Math.max(shake,guard?4:8+share*11);
     const canFlash = !still && visualClock-lastShock >= 340;
     if (canFlash) {
-      d.flash = guard?.12:isLarge?.4:.22;
+      d.flash = guard?.12:.76;
+      d.flashFrames=2;
+      d.flashColor=profile.type==='KIN'?'#ffffff':profile.core;
       lastShock = visualClock;
     }
-    if (!guard) effect('impact',profile,where,source,profile.impact,
-      d.fly||['space','vael'].includes(bgKey) ? undefined : d.y+4,
-      canFlash && (isLarge || res.crit || profile.family==='knuckle'));
+    if (!guard) {
+      const floor=d.fly||['space','vael'].includes(bgKey) ? undefined : d.y+4;
+      effect('impact',{...profile,debris:d.m.armor==='BIO'?'bio':'armor'},where,source,profile.impact,floor,
+        canFlash && (isLarge || BATTLE_DIRECTOR.specialty(profile)));
+    }
     d.hp = st.hpAfter;
     d.hpAt = now;
     popText(cx,cy-42,String(res.dmg),res.crit?'#ffbd7c':'#fff1d5',res.crit?62:49,1310);
@@ -498,12 +530,13 @@ const SCENE = (() => {
     const destination = res.hit ? aim : [aim[0]+a.dir*95,aim[1]-77];
     const dash = sequence.design.dash;
     if (a.reactionMotion) {
-      a.ox = 0; a.oy = 0; a.tilt = 0;
+      a.ox = 0; a.oy = 0; a.tilt = 0; a.squash=1;
       a.reactionMotion = null;
     }
     const opts = {ox:a.ox,oy:a.oy};
     activeShot = {a,d,start:now,sequence,gap:d.x-a.x,opts};
     a.windup = true;
+    a.rim={color:profile.ink,start:now,duration:profile.charge+profile.hold+profile.travel};
     setPose(a,pose,Math.min(110,profile.charge*.32));
     if (dash && profile.family!=='knuckle' && a.m.vis.body==='humanoid' && !['sword','axe','lance','drill'].includes(a.m.vis.weapon)) {
       a.opts.weapon = profile.family==='auger' ? 'drill' : 'saber';
@@ -539,16 +572,16 @@ const SCENE = (() => {
     } finally {
       activeShot = null;
       a.ox = opts.ox; a.oy = opts.oy;
-      a.windup = false;
+      a.windup = false; a.rim=null;
       a.opts.thrust=0; a.opts.spin=1; a.opts.coreGlow=0; a.opts.weapon=null;
       setPose(a,'idle',180);
     }
   }
 
   async function cutIn(a, w, partner) {
-    const pid = a.u.portrait || a.u.pilot;
-    cut = { start: now, pid, pid2:partner?.u.pilot, text: w.cut || '', wname: w.name, col: typeCol(w), side: a.side, end: now + 1700 };
-    SFX.play('cutin'); await wait(1700); cut = null;
+    const pid = a.u.portrait || a.u.pilot, time=w.finisher?880:305;
+    cut = { start: now, pid, pid2:partner?.u.pilot, text: w.cut || '', wname: w.name, col: typeCol(w), side: a.side, end: now + time };
+    SFX.play('cutin'); await wait(time); cut = null;
   }
   function say(a, kind) {
     const lines = (PILOTS[a.u.pilot] && PILOTS[a.u.pilot].lines) || (EPILOTS[a.u.lineSet] && EPILOTS[a.u.lineSet].lines) || EPILOTS.grunt_c.lines;
@@ -568,6 +601,10 @@ const SCENE = (() => {
       const seq = ev.w.seq || ['slash'];
       for (let i = 0; i < seq.length; i++) await playSequence(seq[i], ev.comboPartner&&actors.S&&i%2&&i<seq.length-1?actors.S:a, d, ev.w, ev.res, st, i === seq.length - 1);
     } else {
+      if (ev.w.big) {
+        banner=null;
+        await cutIn(a,ev.w);
+      }
       await playSequence(ev.w.anim, a, d, ev.w, ev.res, st, true);
     }
     if (skipAll) return;

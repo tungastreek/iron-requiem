@@ -8,8 +8,11 @@ const BATTLE_VFX = (() => {
   const travelFamilies = new Set(['bolt','repeat','beam','lance','rail','tether','fork']);
   const dustyFamilies = new Set(['shell','salvo','plasma','knuckle','crest']);
   const actorKeys = ['L','R','S'];
+  const impactShapes = {knuckle:1, beam:2, lance:2, edge:3, crosscut:3, plasma:4, bolt:6, repeat:6, auger:6, fork:6};
+  const flareNames = ['none','crater','beam','cut','fire','inferno','strike','floor','orb','stitch','bore','voltage'];
+  const flareModes = Object.fromEntries(flareNames.map((name,i)=>[name,i]));
   let gl, stage, camera, depthStage, composite, quadCamera, full, down, blur;
-  let depth, hdr, bloomA, bloomB, base, shapes, meshes, proxies, floor;
+  let depth, hdr, bloomA, bloomB, base, shapes, meshes, proxies, floor, flow, probe, probeMaterial, probePixels;
   let failed = false, using = false, count = 0, optical = 0, shockX = .5, shockY = .5;
   let heat = 0, lens = 0, punch = 0, effectGround, reduced = false, compact = false, bloomEnabled = true;
   let bufferWidth = DEPTH_W, bufferHeight = DEPTH_H;
@@ -195,7 +198,7 @@ const BATTLE_VFX = (() => {
         emit('cone',px-right*span*.26,py+up*span*.26,31,span*.52,37*mass,32*mass,angle,0,core,fade,3.4);
       } else {
         const size=68*mass;
-        emit('plasma',px,py,40,size,size,size,angle,k*6,tone,.99,2.7,0,k);
+        emit('orb',px,py,54,size*1.9,size*1.7,size,angle,0,tone,.92,3.5,0,k);
         emit('vortex',px-right*15,py+up*15,21,size*1.62,size*1.42,size,angle,1.15,tone,fade*.75,2.4,0,k);
         segment(x+dx*Math.max(0,lead-.23),y+dy*Math.max(0,lead-.23),px,py,17*mass,-19,1.75,.77,tone,24);
       }
@@ -204,13 +207,33 @@ const BATTLE_VFX = (() => {
     if (phase!=='impact') return;
     const size = (24+97*snap)*mass;
     const pressure = Math.max(0,1-k*3.6);
-    if (p.finisher) {
-      const burst = (80+142*snap)*mass, turn = angle + (scatter(55)-.5)*.65;
-      for (let i=0;i<(p.combo?4:2);i++) {
-        emit('pillar',x+(i-(p.combo?1.5:.5))*burst*.36,y-burst*.21,-44+i*33,
-          22+42*pressure,burst*(1.8-i*.18),49,turn/4-.32+i*.20,.4+i*.75,i%2===0?core:tone,fade*.7,2.55,0,k);
+    const mode = p.finisher ? 5 : impactShapes[family];
+    if (mode) {
+      const pulse = smooth(extent(k*48,0,1))*(1-smooth(extent((k-.13)*3.9,0,1)));
+      const reach = (.83+.26*snap)*Math.sqrt(mass);
+      if (mode===5) {
+        emit('inferno',x+right*28,y-56,135,576*reach,492*reach,1,0,0,tone,pulse,4.0,0,k);
+        emit('ripple',x,planeY-12,47,494*reach,190*reach,373*reach,0,1.23,tone,fade*.78,3.2,0,k);
+      } else if (mode===1) {
+        emit('crater',x,y+13,112,330*reach,246*reach,1,0,0,tone,pulse,4.2,0,k);
+        emit('ripple',x,planeY-10,44,(180+240*snap)*reach,142*reach,295*reach,0,1.23,tone,fade*.80,2.9,0,k);
+      } else if (mode===2) {
+        emit('beam',x-right*43,y+up*10,103,380*reach,210*reach,1,angle*.16,0,tone,pulse,4.25,0,k);
+      } else if (mode===3) {
+        const turn=right>0 ? -.30 : .30;
+        emit('cut',x,y,113,372*reach,368*reach,1,turn,0,tone,pulse,4.1,0,k);
+      } else if (mode===4) {
+        emit('fire',x,y-18,112,348*reach,306*reach,1,0,0,tone,pulse,4.25,0,k);
+      } else {
+        const style=family==='repeat'?'stitch':family==='auger'?'bore':family==='fork'?'voltage':'strike';
+        const spread=(family==='repeat'?208:family==='bolt'?229:family==='fork'?129:201)*reach;
+        emit(style,x-right*9,y,83,spread,(family==='fork'?116:94)*reach,1,
+          family==='auger'?angle:family==='fork'?-.26:family==='repeat'?.12:.26,0,tone,pulse*.95,3.8,0,k);
       }
-      glint(x,y,86,burst*1.45,turn,pressure*.87);
+      if (Number.isFinite(ground)) {
+        emit('floor',x,ground-3,88,(mode===5?590:mode===6?196:415)*reach,68*reach,1,0,0,tone,
+          fade*(.25+pulse*.52),.83,0,k);
+      }
     }
     if (family==='shield') {
       emit('dome',x,y,52,size*1.36,size*1.36,size*1.36,angle+.12,1.11,tone,fade*.76,1.65);
@@ -253,11 +276,10 @@ const BATTLE_VFX = (() => {
         ball(mx,my,z+17,size*.12,fade*.82,1.8,tone);
       }
     } else if (family==='rail' || family==='lance' || family==='beam') {
-      segment(x+right*size*.74,y-up*size*.74,x-right*size*1.52,y+up*size*1.52,
+      if (!p.finisher) segment(x+right*size*.74,y-up*size*.74,x-right*size*1.52,y+up*size*1.52,
         (family==='rail'?4:7+15*pressure)*mass,45,3.3,fade*.92,core,-33);
       emit(family==='lance'?'pillar':family==='beam'?'slag':'link',x,y+(family==='beam'?18:0),29,
         size*.53,size*(family==='lance'?1.94:.45),size*.79,angle+.22,k*.45,tone,fade*.79,2.25,0,k);
-      glint(x,y,66,size*(family==='lance'?1.4:.65),angle,pressure);
     } else if (family==='salvo') {
       for (let i=0;i<5;i++) {
         const t=extent((k-i*.092)*2.1,0,1), r=(13+57*smooth(t))*mass;
@@ -267,10 +289,16 @@ const BATTLE_VFX = (() => {
       }
     } else if (family==='plasma' || family==='breath') {
       const reach=size*(family==='breath'?2.1:1.1);
-      emit('plasma',x,y,47,reach,size*.86,size,angle,1.01,tone,fade*fade,3.35,0,k);
+      if (family==='breath') emit('fire',x,y,47,reach*1.7,size*1.25,size,angle,0,tone,fade*fade,2.75,0,k);
       for (let i=0;i<4;i++) emit('slag',x+(i-1.5)*reach*.53,planeY-24-51*fade*scatter(i),-28+i*23,
         size*.60,size*.51,size*.46,angle+i*.71,k*4,tone,fade*.88,1.55+pressure,0,k);
-    } else if (family==='knuckle' || family==='shell' || family==='crest') {
+    } else if (family==='knuckle') {
+      const distance=40+210*smooth(k);
+      for(let i=0;i<6;i++) {
+        const a=i*Math.PI/3+.19, radial=Math.cos(a)*distance, dz=Math.sin(a)*125;
+        plume(x+radial,planeY-9-k*(36+i*5),38+dz,38+57*snap,fade*.65);
+      }
+    } else if (family==='shell' || family==='crest') {
       emit('ripple',x,planeY-6,8,size*1.65,size*.85,size*1.4,0,1.19,tone,fade*.75,1.9);
       emit(family==='shell'?'pillar':'wake',x,y,49,size*(family==='shell'?.63:1.8),size*1.16,size*.84,
         angle,.63,tone,fade*.83,2.13,0,k);
@@ -278,7 +306,7 @@ const BATTLE_VFX = (() => {
     } else if (family==='drone' || family==='fork' || family==='tether') {
       const n=family==='tether'?2:4;
       for(let i=0;i<n;i++) {
-        const a=i*6.283/n+k, px=x+Math.cos(a)*size, py=y+Math.sin(a)*size*.72;
+        const a=i*6.283/n+k, radius=family==='fork'?size*.54:size, px=x+Math.cos(a)*radius, py=y+Math.sin(a)*radius*.72;
         segment(px,py,x,y,3.5,-29+i*20,2.63,fade*.87,tone,37);
       }
       emit(family==='tether'?'dart':family==='drone'?'wing':'star',x,y,45,size*.58,size*.54,size*.48,angle,k*3,core,pressure+.16,2.5);
@@ -291,16 +319,20 @@ const BATTLE_VFX = (() => {
     }
     for (let i=0;i<(p.heavy?8:5);i++) {
       const a = scatter(i+4)*Math.PI*2;
-      const r = size*(.2+scatter(i+70))*(family==='singularity'?1.52-(1-k)*.15-k*.9:.55+k*.68);
+      const r = size*(family==='fork'?.51:1)*(.2+scatter(i+70))*(family==='singularity'?1.52-(1-k)*.15-k*.9:.55+k*.68);
       const mx = x+Math.cos(a)*r, my=y+Math.sin(a)*r*.75+42*k*k;
-      emit('chip',mx,Number.isFinite(ground)?Math.min(ground,my):my,((i%3)-1)*85+18,
-        (7+scatter(i+16)*18)*mass,2+7*fade,7,a,k*7,tone,fade*.89,1.95);
+      const bio=p.debris==='bio'&&i%2===0;
+      emit(bio?'slag':'chip',mx,Number.isFinite(ground)?Math.min(ground,my):my,((i%3)-1)*85+18,
+        (7+scatter(i+16)*18)*mass,(bio?9:2)+7*fade,bio?13:7,a,k*7,bio?'#66793e':tone,fade*.89,bio?.55:1.95);
     }
-    if (Number.isFinite(ground) && (p.heavy || dustyFamilies.has(family))) {
-      const scorch = smooth(extent(k*5,0,1))*fade;
-      emit('scorch',x,ground-2,8,size*1.38,39,size*1.35,.02,1.24,DARK,scorch*.75,0,0,k);
-      for(let i=0;i<4;i++) {
-        plume(x+(i-1.5)*size*.39,ground+9-k*(59+i*11),22+i*13,size*(.34+k*.27),Math.sin(Math.PI*k)*.47);
+    if (Number.isFinite(ground) && (mode || p.heavy || dustyFamilies.has(family))) {
+      const tail = mode===6?.65:1;
+      const scorch = smooth(extent(k*7,0,1))*Math.min(1,fade*2.7);
+      emit('scorch',x,ground-3,9,size*1.63,57,size*1.35,.02,1.12,DARK,scorch*.88*tail,0,0,k);
+      for(let i=0;i<(mode===6?2:4);i++) {
+        const climb=(ground-y)*.55+k*(128+i*16);
+        plume(x+(i-1.5)*size*.42+(k*k)*25,ground-climb,25+i*17,
+          size*(.38+k*.36),Math.sin(Math.PI*k)*.74*tail);
       }
     }
   }
@@ -339,7 +371,9 @@ const BATTLE_VFX = (() => {
   }
   function buildShapes() {
     const tau=Math.PI*2, sin=Math.sin, cos=Math.cos;
+    const flare=new THREE.PlaneGeometry(1,1);
     return {
+      ...Object.fromEntries(flareNames.slice(1).map(name=>[name,flare])),
       gem:new THREE.IcosahedronGeometry(.56,1), chip:new THREE.OctahedronGeometry(.62,0),
       shaft:new THREE.CylinderGeometry(.48,.35,1,10,1).rotateZ(-Math.PI/2),
       cone:new THREE.ConeGeometry(.56,1,8).rotateZ(-Math.PI/2), block:new THREE.BoxGeometry(.95,.75,.75),
@@ -387,38 +421,143 @@ const BATTLE_VFX = (() => {
       float ripple = sin(position.x*17.0+position.y*14.0-uPhase*10.0) * sin(position.z*14.0+uPhase*8.0);
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position+normal*ripple*uFluid*.072,1.0);
     }`;
+  // A periodic noise/flow atlas, shared by the flame, gas, and blade passes.
+  function flowAtlas() {
+    const side=128, pixels=new Uint8Array(side*side*4);
+    const random=(x,y,p)=>((Math.imul(x+17,1597334677)^Math.imul(y+53,3812015801)^Math.imul(p,1013904223))>>>8)/16777215;
+    const noise=(x,y,p)=>{
+      const i=Math.floor(x), j=Math.floor(y), u=smooth(x-i),v=smooth(y-j);
+      const c=(a,b)=>random(a%p,b%p,p);
+      return (c(i,j)*(1-u)+c(i+1,j)*u)*(1-v)+(c(i,j+1)*(1-u)+c(i+1,j+1)*u)*v;
+    };
+    for(let y=0;y<side;y++) for(let x=0;x<side;x++) {
+      const u=x/side,v=y/side,i=(x+y*side)*4;
+      pixels[i]=255*(.57*noise(u*8,v*8,8)+.29*noise(u*16,v*16,16)+.14*noise(u*32,v*32,32));
+      pixels[i+1]=255*noise(u*4,v*4,4);
+      pixels[i+2]=255*noise((u+.25)*4,(v+.25)*4,4);
+      pixels[i+3]=255*noise(u*16,v*16,16);
+    }
+    const map=new THREE.DataTexture(pixels,side,side,THREE.RGBAFormat);
+    map.wrapS=map.wrapT=THREE.RepeatWrapping;
+    map.minFilter=map.magFilter=THREE.LinearFilter;
+    map.needsUpdate=true;
+    return map;
+  }
+
   const meshFragment = `
     varying vec3 vNormal; varying vec2 vUV; varying vec3 vLocal;
-    uniform sampler2D uDepth; uniform vec2 uResolution; uniform vec3 uInk, uRim;
-    uniform float uCoverage, uHeat, uSmoke, uPhase, uFluid;
+    uniform sampler2D uDepth,uFlow; uniform vec2 uResolution;
+    uniform vec3 uInk,uRim,uCore; uniform float uCoverage,uHeat,uSmoke,uPhase,uFluid,uMode,uPass;
+    float flowAt(vec2 uv) {
+      vec2 drift=(texture2D(uFlow,uv*.39+.37).gb-.5)*.68+vec2(.04,-.23);
+      float a=fract(uPhase*2.0),b=fract(uPhase*2.0+.5);
+      float blend=abs(a*2.0-1.0);
+      return mix(texture2D(uFlow,uv+drift*a).r,texture2D(uFlow,uv+drift*b).r,blend);
+    }
+    float lineDistance(vec2 p,vec2 a,vec2 b) {
+      vec2 edge=b-a,d=p-a;
+      return length(d-edge*clamp(dot(d,edge)/max(.0001,dot(edge,edge)),0.0,1.0));
+    }
     void main() {
-      float opaqueDepth = texture2D(uDepth,gl_FragCoord.xy/uResolution).r;
-      float separation = (opaqueDepth-gl_FragCoord.z)*1599.0;
+      float separation=(texture2D(uDepth,gl_FragCoord.xy/uResolution).r-gl_FragCoord.z)*1599.0;
       if (separation < -2.0) discard;
-      float edge = clamp(1.0-abs(separation)/17.0,0.0,1.0);
-      float front = abs(vNormal.z);
-      float lit = .34+.66*max(.0,dot(normalize(vNormal+vec3(.0001)),vec3(.36,.58,.73)));
-      vec3 warp = vLocal + .13*sin(vLocal.yzx*8.0 + vec3(uPhase*3.1));
-      float flow = .5+.5*sin(dot(warp,vec3(21.0,13.0,18.0))-uPhase*8.0) * cos(dot(warp,vec3(8.0,-10.0,14.0))+uPhase*5.2);
-      float glow = uHeat*(.50+.50*front)*mix(1.0,.47+.93*smoothstep(.24,.85,flow),uFluid);
-      float silhouette = smoothstep(.12,.69,front);
-      vec3 tone = mix(uRim*(.5+lit), uInk*(lit+glow), silhouette);
-      tone += uInk*glow*edge*.34;
-      float erode = mix(1.0,smoothstep(.26+abs(uPhase)*.34,.69+abs(uPhase)*.24,flow),uFluid*.56);
-      float contact = smoothstep(-2.0,mix(2.0,20.0,uSmoke),separation);
-      float alpha = uCoverage * contact * erode * mix(1.0,pow(max(.0001,front),1.85)*(.42+.58*flow),uSmoke);
-      gl_FragColor = vec4(tone,alpha);
+      if (uMode>.5) {
+        vec2 p=vUV*2.0-1.0;
+        float billow=flowAt(p*vec2(1.5,1.15)+vec2(.24,uPhase*.42));
+        float offset=(billow-.45)*.25;
+        float d=1.0;
+        if (uMode<1.5) {
+          float teeth=abs(sin(atan(p.y,p.x)*5.0+.45));
+          d=length(p*vec2(.96,1.21))-(.55+teeth*.32+offset);
+        } else if (uMode<2.5) {
+          d=abs(p.y)+abs(p.x)*.40-(.62+offset);
+          d=min(d,length((p-vec2(.25,.0))*vec2(1.27,1.12))-(.43+offset));
+        } else if (uMode<3.5) {
+          float cut=.58*p.x*p.x-.34;
+          d=max(abs(p.y-cut)-(.45-.26*abs(p.x)+offset),abs(p.x)*.8-.71);
+        } else if (uMode<4.5) {
+          vec2 q=vec2(p.x-.22*p.y,p.y+.06);
+          d=length(q*vec2(1.13,.96))-(.72+offset+max(0.0,p.y)*.14);
+        } else if (uMode<5.5) {
+          vec2 q=vec2(p.x+.10*sin(p.y*6.0)-offset*.8,p.y);
+          float taper=.79-.47*smoothstep(-.5,1.0,p.y);
+          d=max(abs(q.x)-taper-offset,abs(q.y)*.76-.64-abs(q.x)*.15);
+          d=min(d,length((q+vec2(0.0,.63))*vec2(1.12,1.75))-(.63+offset));
+        } else if (uMode<6.5) {
+          d=max(abs(p.x)*.87+abs(p.y)*.86-.58,abs(p.y)+abs(p.x)*.22-.43-offset);
+        } else if (uMode<7.5) {
+          float falloff=max(0.0,1.0-dot(p,p));
+          float light=falloff*falloff*falloff*uCoverage;
+          gl_FragColor=vec4(uInk*.72,light*.48);
+          return;
+        } else if (uMode<8.5) {
+          d=length(p+vec2(.19*p.y,0.0))-(.60+offset*1.8);
+        } else if (uMode<9.5) {
+          d=100.0;
+          for(int i=0;i<3;i++) {
+            float j=float(i)-1.0;
+            vec2 shot=p-vec2(j*.51,j*.18+(billow-.5)*.22);
+            d=min(d,abs(shot.x)*.83+abs(shot.y)*1.32-.23);
+          }
+        } else if (uMode<10.5) {
+          vec2 q=p*vec2(1.13,.9);
+          float riff=cos(q.x*19.0-uPhase*20.0+q.y*3.3);
+          d=max(abs(q.x)-.76,abs(q.y)-(.59-abs(q.x)*.43));
+          d=max(d,abs(riff)*.31-.22);
+        } else {
+          d=lineDistance(p,vec2(-.79,-.46),vec2(-.32,.24));
+          d=min(d,lineDistance(p,vec2(-.32,.24),vec2(.12,-.20)));
+          d=min(d,lineDistance(p,vec2(.12,-.20),vec2(.76,.46)));
+          d=min(d,lineDistance(p,vec2(.26,-.05),vec2(.64,-.58)));
+          d-=.10+billow*.12;
+        }
+        float reach=1.0-smoothstep(-.018,.11,d);
+        if (reach<.015) discard;
+        float hot=1.0-smoothstep(-.42,-.07,d+(billow-.58)*.23);
+        float body=1.0-smoothstep(-.26,.054,d);
+        vec3 back=uRim*(.56+.26*billow);
+        vec3 energy=uInk*(.44+1.00*billow)*body;
+        if (uMode>4.5 && uMode<5.5) {
+          // A long white-hot jet inside a much broader turbulent orange plume.
+          float tongues=flowAt(p*vec2(3.8,.82)+vec2(.19,-uPhase*2.6));
+          float jet=abs(p.x+sin(p.y*8.0)*.083+(tongues-.48)*.37);
+          float lane=(1.0-smoothstep(.03,.15,jet))*smoothstep(-.91,-.47,p.y)*(1.0-smoothstep(.43,.91,p.y));
+          float hearth=(1.0-smoothstep(.13,.42,length((p+vec2(0.0,.56))*vec2(1.0,1.5))))*.67;
+          hot=max(lane,hearth)*smoothstep(.25,.71,tongues+hearth);
+          energy=uInk*(.24+.54*tongues)*body;
+        } else if (uMode>2.5 && uMode<3.5) {
+          hot=1.0-smoothstep(-.46,.027,d+(billow-.58)*.20);
+        } else if (uMode>10.5) {
+          hot=1.0-smoothstep(-.12,.018,d);
+        }
+        energy+=uCore*hot*uHeat*(.61+.29*billow);
+        float amount=reach*uCoverage*smoothstep(-2.0,6.0,separation);
+        gl_FragColor=uPass<.5 ? vec4(back,amount*.91) : vec4(energy,amount*body*.81);
+        return;
+      }
+      float front=abs(vNormal.z);
+      vec2 sampleUV=mix(vLocal.xy+vLocal.z*vec2(.43,.29),vUV,step(.5,uFluid)*.38);
+      float flow=flowAt(sampleUV*1.37+vec2(uPhase*.14,-uPhase*.42));
+      float contact=smoothstep(-2.0,mix(2.0,20.0,uSmoke),separation);
+      float lit=.33+.43*max(.0,dot(vNormal,vec3(.36,.58,.73)));
+      float erosion=mix(1.0,smoothstep(.16+abs(uPhase)*.35,.41+abs(uPhase)*.32,flow),uFluid);
+      float hot=pow(max(.0001,front),.92)*mix(1.0,.34+.76*flow,uFluid);
+      vec3 tone=uHeat>.01 ? mix(uRim,uInk,hot)*lit+uInk*uHeat*hot
+        +uCore*max(0.0,uHeat-1.9)*smoothstep(.42,.94,hot)*.61 : uInk*(.54+.46*flow);
+      float alpha=uCoverage*contact*erosion*mix(1.0,front*front*flow,uSmoke);
+      gl_FragColor=vec4(tone,alpha);
     }`;
   const quadVertex = 'varying vec2 vUV; void main(){vUV=uv;gl_Position=vec4(position.xy,0.0,1.0);}';
   const bloomFragment = `
     varying vec2 vUV; uniform sampler2D uImage; uniform vec2 uStep; uniform float uThreshold;
     vec3 tap(vec2 p){
       vec3 c=texture2D(uImage,p).rgb; float peak=max(max(c.r,c.g),c.b);
-      return c*mix(1.0,smoothstep(1.05,2.2,peak),uThreshold);
+      return c*mix(1.0,smoothstep(1.05,1.65,peak),uThreshold);
     }
     void main(){
-      vec3 c=tap(vUV)*.32+(tap(vUV+uStep)+tap(vUV-uStep))*.23;
-      c+=(tap(vUV+uStep*2.35)+tap(vUV-uStep*2.35))*.11;
+      vec3 c=tap(vUV)*.22+(tap(vUV+uStep)+tap(vUV-uStep))*.18;
+      c+=(tap(vUV+uStep*2.25)+tap(vUV-uStep*2.25))*.14;
+      c+=(tap(vUV+uStep*3.75)+tap(vUV-uStep*3.75))*.07;
       gl_FragColor=vec4(c,1.0);
     }`;
   const compositeFragment = `
@@ -442,8 +581,12 @@ const BATTLE_VFX = (() => {
       if (uBloomMix>0.0) light=texture2D(uBloom,vUV).rgb*uBloomMix;
       float shadow=dot(paper,vec3(.2126,.7152,.0722));
       vec3 duotone=mix(vec3(.034,.048,.088),vec3(.72,.83,.92),smoothstep(.30,.73,shadow));
-      paper=mix(paper,duotone,uPunch*exp(-r*r*6.0));
-      vec3 colour=paper*(1.0-layer.a) + (1.0-exp(-layer.rgb*1.17)) + (1.0-exp(-light));
+      float radiance=pow(max(.0001,layer.a),.55);
+      vec3 drawn=layer.rgb/max(.0001,layer.a);
+      vec3 mapped=pow(max(vec3(.0001),1.0-exp(-drawn)),vec3(.8));
+      paper=mix(paper,duotone,uPunch*(.55+.45*exp(-r*r*6.0)));
+      vec3 lit=mix(paper,mapped,radiance);
+      vec3 colour=lit+(1.0-lit)*(1.0-exp(-light));
       gl_FragColor=vec4(clamp(colour,0.0,1.0),1.0);
     }`;
 
@@ -471,12 +614,12 @@ const BATTLE_VFX = (() => {
       hdr=target(DEPTH_W,DEPTH_H,THREE.HalfFloatType,true);
       bloomA=target(DEPTH_W/2,DEPTH_H/2,THREE.HalfFloatType);
       bloomB=target(DEPTH_W/2,DEPTH_H/2,THREE.HalfFloatType);
-      shapes=buildShapes();
+      shapes=buildShapes(); flow=flowAtlas();
       meshes=Array.from({length:POOL},()=>{
         const material=new THREE.ShaderMaterial({
           vertexShader:meshVertex,fragmentShader:meshFragment,transparent:true,depthWrite:true,uniforms:{
             uDepth:{value:depth.depthTexture},uResolution:{value:new THREE.Vector2(DEPTH_W,DEPTH_H)},
-            uInk:{value:new THREE.Color()},uRim:{value:new THREE.Color()},uCoverage:{value:0},uHeat:{value:0},
+            uFlow:{value:flow},uMode:{value:0},uPass:{value:0},uCore:{value:new THREE.Color()},uInk:{value:new THREE.Color()},uRim:{value:new THREE.Color()},uCoverage:{value:0},uHeat:{value:0},
             uSmoke:{value:0},uFluid:{value:0},uPhase:{value:0}
           },
         });
@@ -508,8 +651,8 @@ const BATTLE_VFX = (() => {
         vertexShader:quadVertex,fragmentShader:bloomFragment,depthTest:false,depthWrite:false,
         uniforms:{uImage:{value:image},uStep:{value:new THREE.Vector2(x,y)},uThreshold:{value:threshold}}
       });
-      down=bloomMaterial(hdr.texture,1.8/DEPTH_W,0,1);
-      blur=bloomMaterial(bloomA.texture,0,3.1/DEPTH_H,0);
+      down=bloomMaterial(hdr.texture,7.4/DEPTH_W,0,1);
+      blur=bloomMaterial(bloomA.texture,0,9.4/DEPTH_H,0);
       const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),full);
       quad.frustumCulled=false; composite.add(quad);
       return true;
@@ -526,7 +669,7 @@ const BATTLE_VFX = (() => {
     bufferWidth=w; bufferHeight=h;
     depth.setSize(w,h); hdr.setSize(w,h); bloomA.setSize(w/2,h/2); bloomB.setSize(w/2,h/2);
     for (const mesh of meshes) mesh.material.uniforms.uResolution.value.set(w,h);
-    down.uniforms.uStep.value.x=1.8/w; blur.uniforms.uStep.value.y=3.1/h;
+    down.uniforms.uStep.value.x=7.4/w; blur.uniforms.uStep.value.y=9.4/h;
   }
   function begin(enabled,sx,sy,z,options) {
     using=!!enabled && !failed;
@@ -541,38 +684,53 @@ const BATTLE_VFX = (() => {
   function place(mesh,x,y,z) {
     mesh.position.set((x-W*.5)*zoom+shakeX,(H*.5-y)*zoom-shakeY,z);
   }
-  let activeRim = DARK;
+  let activeRim = DARK, activeCore = '#fff4de';
   function emit(kind,x,y,z,w,h,d,turn,tilt,ink,opacity,heat,yaw=0,phase=0) {
+    const mode=flareModes[kind] || 0;
+    if (mode && mode!==7) {
+      placeEffect(kind,x,y,z,w,h,d,turn,tilt,ink,opacity,heat,yaw,phase,mode,0);
+    }
+    placeEffect(kind,x,y,z,w,h,d,turn,tilt,ink,opacity,heat,yaw,phase,mode,mode?1:0);
+  }
+  function placeEffect(kind,x,y,z,w,h,d,turn,tilt,ink,opacity,heat,yaw,phase,mode,pass) {
     if (count>=(compact?COMPACT_POOL:POOL) || opacity<.025 || w<.01 || h<.01 || d<.01) return;
     if (compact && kind==='chip' && count>=11) return;
     const mesh=meshes[count++];
     mesh.geometry=shapes[kind];
     place(mesh,x,y,z);
-    mesh.scale.set(w*zoom,h*zoom,d*zoom);
+    const scale=mode ? Math.min(1.34,zoom) : zoom;
+    mesh.scale.set(w*scale,h*scale,d*scale);
     mesh.rotation.set(tilt,kind==='chip'?.52:yaw,turn,'ZYX');
     const u=mesh.material.uniforms;
     u.uInk.value.set(ink); u.uRim.value.set(activeRim); u.uHeat.value=heat; u.uCoverage.value=extent(opacity,0,1); u.uSmoke.value=kind==='smoke'?1:0;
     u.uPhase.value=phase; u.uFluid.value=fluidShapes.has(kind)?1:0;
-    mesh.material.depthWrite=kind!=='smoke' && opacity>.49;
+    u.uMode.value=mode; u.uPass.value=pass; u.uCore.value.set(activeCore);
+    const material=mesh.material;
+    material.depthWrite=!mode && kind!=='smoke' && opacity>.49;
+    material.blending=pass ? THREE.CustomBlending : THREE.NormalBlending;
+    material.blendSrc=THREE.SrcAlphaFactor; material.blendDst=THREE.OneFactor;
+    material.blendSrcAlpha=THREE.OneFactor; material.blendDstAlpha=THREE.OneMinusSrcAlphaFactor;
+    mesh.renderOrder=mode===7 ? -1 : mode ? 1+pass : 0;
     mesh.visible=true;
   }
   function queue(phase,p,k,from,to,ground,impactFrame=false) {
     if (!using || !init()) return false;
-    activeRim = p.rim || DARK;
+    activeRim = p.rim || DARK; activeCore = p.core || '#fff4de';
     if (Number.isFinite(ground)) effectGround=ground;
     layout(emit,phase,p,k,from[0],from[1],to[0],to[1],ground);
     if (!reduced && phase==='impact' && k<1) {
       const f=p.family, gravity=f==='singularity'||f==='null';
       const thermal=f==='plasma'||f==='lance'||f==='shell'||f==='breath'||f==='salvo';
-      const shock=(p.heavy||gravity||f==='rail'||f==='knuckle'?.27:.08)*(1-k)**3;
+      const signature=p.finisher || (impactShapes[f] && impactShapes[f]!==6);
+      const shock=(signature?.68:p.heavy||gravity||f==='rail'?.34:.10)*(1-k)**2.4;
       if (shock>optical && (!compact || shock>.08)) {
         optical=shock;
         lens=gravity&&!compact?.16*(1-k)**2:0;
-        heat=thermal&&!compact?.011*Math.sin(Math.PI*k):0;
-        punch=impactFrame&&!compact?Math.max(0,1-k*p.impact/52)*.61:0;
+        heat=(thermal||p.finisher)&&!compact?.019*Math.sin(Math.PI*k)*Math.sqrt(1-k):0;
+        punch=impactFrame&&!compact?(p.finisher?.91:.76):0;
         shockX=((from[0]-W*.5)*zoom+shakeX+W*.5)/W;
         shockY=((H*.5-from[1])*zoom-shakeY+H*.5)/H;
-        full.uniforms.uWave.value=.028+k*.23;
+        full.uniforms.uWave.value=.047+k*.47;
       }
     }
     return true;
@@ -615,7 +773,7 @@ const BATTLE_VFX = (() => {
       full.uniforms.uShock.value.set(shockX,shockY);
       full.uniforms.uOptical.value=optical;
       full.uniforms.uHeat.value=heat; full.uniforms.uLens.value=lens; full.uniforms.uPunch.value=punch;
-      full.uniforms.uBloomMix.value=bloomEnabled?.33:0;
+      full.uniforms.uBloomMix.value=bloomEnabled?.84:0;
       quad.material=full; gl.setRenderTarget(null); gl.render(composite,quadCamera);
       diagnostics.geometry=count; diagnostics.actors=actorCount; diagnostics.bloom=bloomEnabled?3:0;
       diagnostics.floor=floor.visible; diagnostics.calls=gl.info.render.calls; diagnostics.triangles=gl.info.render.triangles;
@@ -627,5 +785,36 @@ const BATTLE_VFX = (() => {
       return null;
     }
   }
-  return {begin,queue,render,layout,diagnostics:()=>({...diagnostics,limit:compact?COMPACT_POOL:POOL,hardware:!!gl&&!failed})};
+  function measureEnergy() {
+    if (!count || !gl || failed) return null;
+    const w=320,h=180;
+    if (!probe) {
+      probe=target(w,h,THREE.UnsignedByteType);
+      probePixels=new Uint8Array(w*h*4);
+      probeMaterial=new THREE.ShaderMaterial({
+        vertexShader:quadVertex, depthTest:false, depthWrite:false,
+        uniforms:{image:{value:hdr.texture}},
+        fragmentShader:`varying vec2 vUV;uniform sampler2D image;
+          void main(){
+            vec4 c=texture2D(image,vUV);
+            float bright=max(c.r,max(c.g,c.b));
+            gl_FragColor=vec4(step(1.05,bright),step(.21,bright)*step(.1,c.a),min(1.0,bright/4.0),1.0);
+          }`
+      });
+    }
+    const quad=composite.children[0];
+    quad.material=probeMaterial; gl.setRenderTarget(probe); gl.render(composite,quadCamera);
+    gl.readRenderTargetPixels(probe,0,0,w,h,probePixels);
+    gl.setRenderTarget(null); quad.material=full;
+    let hdrPixels=0, litPixels=0, min=w, max=-1;
+    for(let i=0;i<probePixels.length;i+=4) {
+      hdrPixels+=probePixels[i]>0;
+      if (!probePixels[i+1]) continue;
+      litPixels++;
+      const x=(i>>2)%w;
+      min=Math.min(min,x); max=Math.max(max,x);
+    }
+    return {hot:hdrPixels/(w*h),area:litPixels/(w*h),width:Math.max(0,max-min+1)/w};
+  }
+  return {begin,queue,render,layout,measureEnergy,diagnostics:()=>({...diagnostics,limit:compact?COMPACT_POOL:POOL,hardware:!!gl&&!failed})};
 })();

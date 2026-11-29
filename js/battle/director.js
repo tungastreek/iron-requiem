@@ -4,6 +4,8 @@ const BATTLE_DIRECTOR = (() => {
   const clamp = (k, min=0, max=1) => Math.max(min,Math.min(max,k));
   const smooth = k => k*k*(3-2*k);
   const lerp = (a,b,k) => a+(b-a)*k;
+  const showcases=new Set(['beam','lance','knuckle','edge','crosscut','plasma']);
+  const specialty=p=>p.finisher || p.heavy || showcases.has(p.family);
 
   function sample(keys, time, output) {
     const i = keys.findIndex(key => key[0] >= time);
@@ -36,7 +38,13 @@ const BATTLE_DIRECTOR = (() => {
     const cameraKeys = [[0,.5,0,1],[profile.charge*.66,...wide],[release,...wide],
       [release+(contact-release)*.41,...travelCam],[contact,...impactCam],
       [overshoot,.5+(impactCam[0]-.5)*.88,impactCam[1]*.65,impactCam[2]-.09],[duration,.5,0,1]];
-    if (finisher) cameraKeys.splice(2,0,[profile.charge*.85,(wide[0]+.5)/2,wide[1]-22,wide[2]+.04]);
+    if (finisher || specialty(profile)) {
+      const close=finisher?2.48:profile.family==='knuckle'?2.25:2.14;
+      const whip=Math.min(92,Math.max(45,(contact-release)*.35));
+      cameraKeys.splice(2,3,
+        [profile.charge*.85,.045,-65,close],[release,.09,-55,close],
+        [Math.min(contact-1,release+whip),.68,-26,1.14],[release+(contact-release)*.64,...travelCam]);
+    }
     const shots = [
       {start:0,end:profile.charge*.66,beat:'windup'},
       {start:profile.charge*.66,end:profile.charge,beat:'telegraph'},
@@ -49,7 +57,8 @@ const BATTLE_DIRECTOR = (() => {
       sample(cameraKeys,time,out.camera);
       sample(actorKeys,time,out.actor);
       out.beat = shots.find(shot=>shot.end>time)?.beat || 'result';
-      out.holdMix=out.beat==='hold' ? clamp((time-profile.charge)/hold)*.27 : 0;
+      out.holdMix=out.beat==='hold' ? clamp((time-profile.charge)/hold)*(profile.finisher?.68:.29) : 0;
+      out.close=out.camera[2]>1.89;
       out.plateMix=out.beat==='travel' ? Math.sin(Math.PI*clamp((time-release)/(contact-release))) : 0;
       return out;
     }
@@ -58,13 +67,59 @@ const BATTLE_DIRECTOR = (() => {
 
   function reactionAt(name,time,strength,out) {
     const [duration,distance,rise,tilt] = CHOREO_REACTIONS[name] || CHOREO_REACTIONS.flinch;
-    const k = clamp(time/duration), snap = (1-Math.exp(-k*12))*(1-k)**1.5;
+    const k=clamp(time/duration);
+    const recoil=k<.22 ? smooth(k/.22) : 1-smooth((k-.22)/.78);
     const bounce=name==='juggle'||name==='stagger'||name==='jolt'||name==='stitched';
-    out.x=distance*snap*(bounce ? .6+.4*Math.cos(k*22) : 1)*strength;
-    if (name==='stitched') out.x += distance*Math.sin(k*Math.PI)*.72*strength;
-    out.y=-rise*Math.sin(k*Math.PI)*(bounce ? Math.abs(Math.cos(k*7)) : 1)*strength;
-    out.tilt=tilt*snap*strength;
+    out.x=distance*recoil*(bounce ? .79+.21*Math.cos(k*22) : 1)*strength;
+    if (name==='stitched') out.x += distance*Math.sin(k*Math.PI)*.48*strength;
+    out.y=-rise*Math.sin(k*Math.PI)*(bounce ? .67+.33*Math.abs(Math.cos(k*7)) : 1)*strength;
+    out.tilt=tilt*recoil*strength;
+    out.squash=1+(.15*recoil-.29*Math.sin(Math.PI*Math.min(1,k*5)))*Math.min(1.3,strength);
     return k<1;
   }
-  return {compile,reactionAt};
+
+  function framing(shot, start, target, width, height, out) {
+    const [focus,lift,zoom]=shot.camera;
+    const aim=start+(target-start)*focus;
+    const margin=(zoom-1)*width*.5, vertical=(zoom-1)*height*.5;
+    let offset=(width*.5-aim)*zoom;
+    if (!shot.close) {
+      // Preserve silhouettes in wide shots, and keep the intended torso in
+      // the safe band when the shot is wide enough to include just one actor.
+      const padding=155*zoom;
+      const left=width*.5+(Math.min(start,target)-width*.5)*zoom-padding;
+      const right=width*.5+(Math.max(start,target)-width*.5)*zoom+padding;
+      if (right-left<=width-24) offset=clamp(offset,12-left,width-12-right);
+    }
+    out.x=clamp(offset,-margin,margin);
+    out.y=clamp((shot.close?57-lift:-lift)*zoom,-vertical,vertical);
+    out.zoom=zoom;
+    return out;
+  }
+  let dashPlate;
+  function drawDashPlate(ctx,width,height,amount,dir,age) {
+    if (amount<=.035) return;
+    if (!dashPlate) {
+      dashPlate=document.createElement('canvas');
+      dashPlate.width=960; dashPlate.height=540;
+      const ink=dashPlate.getContext('2d'), dusk=ink.createLinearGradient(0,0,0,540);
+      dusk.addColorStop(0,'#070b1c'); dusk.addColorStop(.52,'#24384a'); dusk.addColorStop(1,'#070b1c');
+      ink.fillStyle=dusk; ink.fillRect(0,0,960,540);
+      for(let i=0;i<108;i++) {
+        const y=(i*131)%540, x=(i*197)%1110-96, len=47+(i*67)%426;
+        const centre=Math.abs(y-270)/270;
+        ink.fillStyle=i%6===0?'#c3e7fb':'#536d8d';
+        ink.globalAlpha=(.1+i%8*.075)*(.43+.57*centre);
+        ink.beginPath(); ink.moveTo(x,y); ink.lineTo(x+len,y-i%7-1);
+        ink.lineTo(x+len+22,y); ink.closePath(); ink.fill();
+      }
+    }
+    ctx.save(); ctx.globalAlpha=Math.min(1,amount*.94);
+    if (dir<0) {ctx.translate(width,0);ctx.scale(-1,1);}
+    const pan=(age*.92)%width;
+    ctx.drawImage(dashPlate,-pan,0,width,height);
+    ctx.drawImage(dashPlate,width-pan,0,width,height);
+    ctx.restore();
+  }
+  return {compile,reactionAt,framing,specialty,drawDashPlate};
 })();

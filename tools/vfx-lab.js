@@ -5,6 +5,8 @@ const config = el('config'), scrub = el('scrub');
 let active, sequence, started = null, frame = 0;
 const images = new Map(), requests = new Set();
 const previewWidth=canvas.width, previewHeight=canvas.height, ground=560;
+const lit=document.createElement('canvas'), lightCtx=lit.getContext('2d');
+const labCamera={};
 
 function image(path) {
   if (!images.has(path)) {
@@ -13,7 +15,7 @@ function image(path) {
   }
   return images.get(path);
 }
-function drawFrame(id,x,y,dir,phase,tilt=0) {
+function drawFrame(id,x,y,dir,phase,tilt=0,squash=1,lighting) {
   const art = ASSETS.unit(id);
   if (!art) {
     if (!requests.has(id)) {
@@ -23,11 +25,23 @@ function drawFrame(id,x,y,dir,phase,tilt=0) {
     return;
   }
   const pose = art.frames[phase] || art.frames[0], scale = Math.min(430 / art.w,282 / (art.h*art.ground));
-  const w = pose.width*scale, h = pose.height*scale, flip=art.meta?.facesLeft ? -dir : dir;
+  const w = pose.width*scale/squash, h = pose.height*scale*squash, flip=art.meta?.facesLeft ? -dir : dir;
   ctx.save();
   ctx.fillStyle='#01092180'; ctx.beginPath(); ctx.ellipse(x,ground+2,w*.34,10,0,0,7); ctx.fill();
   ctx.translate(x,y); ctx.rotate(tilt); ctx.scale(flip,1);
-  ctx.drawImage(pose,-w/2,-h*art.ground,w,h); ctx.restore();
+  ctx.drawImage(pose,-w/2,-h*art.ground,w,h);
+  if (lighting?.strength) {
+    // Tint only the painted ink, using the same short pulse as live combat.
+    lit.width=pose.width; lit.height=pose.height;
+    lightCtx.drawImage(pose,0,0); lightCtx.globalCompositeOperation='source-atop';
+    const glow=lightCtx.createLinearGradient(0,pose.height,pose.width,0);
+    glow.addColorStop(0,`rgba(255,255,255,${lighting.hit?lighting.strength:0})`);
+    glow.addColorStop(1,lighting.ink);
+    lightCtx.globalAlpha=lighting.strength;
+    lightCtx.fillStyle=glow; lightCtx.fillRect(0,0,pose.width,pose.height);
+    ctx.drawImage(lit,-w/2,-h*art.ground,w,h);
+  }
+  ctx.restore();
   const muzzle=art.meta?.anchors?.muzzle;
   const socket=muzzle
     ? [x+(muzzle[0]-.5)*w*flip,y+(muzzle[1]-art.ground)*h]
@@ -35,37 +49,40 @@ function drawFrame(id,x,y,dir,phase,tilt=0) {
   return {x,y,ox:0,oy:0,visible:true,alpha:1,socket,
     depthInk:{frame:pose,width:w,height:h,centerY:h*(.5-art.ground),flip,tilt}};
 }
-function draw() {
+function draw({sceneOnly=false}={}) {
   if (!active) return;
   const time = Number(scrub.value), bg = image('assets/battle/'+el('backdrop').value);
   const opts={low:el('low').checked,still:el('motion').checked,ground:el('backdrop').value==='space'?undefined:ground+4};
   const shot=sequence.evaluateAt(time), left=330, right=950;
-  const [focus,lift,zoom]=shot.camera;
   const [longitudinal,vertical,approach]=shot.actor;
-  const clamp=(value,min,max)=>Math.min(max,Math.max(min,value));
-  const lens=opts.still ? 1 : zoom;
+  BATTLE_DIRECTOR.framing(shot,left,right,previewWidth,previewHeight,labCamera);
+  const lens=opts.still ? 1 : labCamera.zoom, panX=opts.still ? 0 : labCamera.x, panY=opts.still ? 0 : labCamera.y;
   const midX=previewWidth*.5, midY=previewHeight*.5;
-  const marginX=(lens-1)*midX, marginY=(lens-1)*midY;
-  const panX=clamp((midX-left-(right-left)*focus)*lens,-marginX,marginX);
-  const panY=clamp(-lift*lens,-marginY,marginY);
   const attackX=left+(opts.still ? 0 : longitudinal+approach*(right-left));
   const attackY=ground+(opts.still ? 0 : vertical);
-  const reaction={x:0,y:0,tilt:0};
-  if (!opts.still && time>=sequence.contact) {
-    BATTLE_DIRECTOR.reactionAt(sequence.design.reaction,time-sequence.contact,1,reaction);
+  const impactAge=time-sequence.contact;
+  const reaction={x:0,y:0,tilt:0,squash:1};
+  if (!opts.still && impactAge>=0) {
+    BATTLE_DIRECTOR.reactionAt(sequence.design.reaction,impactAge-55,active.heavy?1.16:1,reaction);
   }
-  BATTLE_VFX.begin(!opts.low,panX,panY,lens,
+  BATTLE_VFX.begin(!opts.low&&!sceneOnly,panX,panY,lens,
     {reduced:opts.still,bloom:el('bloom').checked,compact:innerWidth<760});
   ctx.save();
   ctx.translate(midX+panX,midY+panY); ctx.scale(lens,lens); ctx.translate(-midX,-midY);
   ctx.fillStyle='#0a1425'; ctx.fillRect(0,0,previewWidth,previewHeight);
   if (bg) ctx.drawImage(bg,0,0,previewWidth,previewHeight);
   ctx.fillStyle='#08122430'; ctx.fillRect(0,0,previewWidth,previewHeight);
-  const L=drawFrame(el('actor').value,attackX,attackY,1,time>=sequence.release && time<sequence.duration ? 2 : time<active.charge ? 1 : 0);
-  const R=drawFrame(el('target').value,right+reaction.x,ground+reaction.y,-1,time>=sequence.contact && time<sequence.duration ? 3 : 0,reaction.tilt);
+  if (!opts.still && sequence.design.dash) {
+    BATTLE_DIRECTOR.drawDashPlate(ctx,previewWidth,previewHeight,shot.plateMix,1,time);
+  }
+  const golden=Math.max(0,Math.sin(Math.PI*time/Math.max(1,sequence.release)));
+  const attackerLight=!sceneOnly && time<sequence.release ? {ink:active.ink,strength:golden*.58} : null;
+  const struck=!sceneOnly && !opts.still && impactAge>=0 && impactAge<40 ? {ink:active.core,strength:impactAge<22?.76:.46,hit:true} : null;
+  const L=drawFrame(el('actor').value,attackX,attackY,1,time>=sequence.release && time<sequence.duration ? 2 : time<active.charge ? 1 : 0,0,1,attackerLight);
+  const R=drawFrame(el('target').value,right+reaction.x,ground+reaction.y,-1,time>=sequence.contact && time<sequence.duration ? 3 : 0,reaction.tilt,reaction.squash,struck);
   const source=L?.socket || [attackX+66,attackY-151], target=[right,ground-153];
   const fire=(phase,k,from,to,floor,flash=false)=>{
-    if (k>=1 || BATTLE_VFX.queue(phase,active,k,from,to,floor,flash) || phase==='hold') return;
+    if (sceneOnly || k>=1 || BATTLE_VFX.queue(phase,active,k,from,to,floor,flash) || phase==='hold') return;
     SPECTACLE.paint(ctx,active,phase,k,...from,...to,opts);
   };
   if (time<active.charge) {
@@ -77,7 +94,7 @@ function draw() {
     if (strike) {
       fire('travel',(time-strike.at)/strike.travel,source,target,opts.ground);
     } else if (time>=sequence.contact) {
-      fire('impact',(time-sequence.contact)/active.impact,target,source,opts.ground,active.heavy||active.family==='knuckle');
+      fire('impact',(time-sequence.contact)/active.impact,target,source,opts.ground,impactAge<40&&BATTLE_DIRECTOR.specialty(active));
     }
   }
   ctx.restore();

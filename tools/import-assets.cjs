@@ -86,6 +86,65 @@ function sourceBounds(image, index, cols, rows, gutters) {
   return { x:minX, y:minY, w:maxX-minX+1, h:maxY-minY+1 };
 }
 
+// Two distinct poses can share an X coordinate when a sword or wing reaches
+// diagonally into the gutter. Keep the full alpha components in that case.
+function componentBounds(image, cols, rows) {
+  const {width, height, data} = image;
+  const labels = new Int32Array(width * height);
+  const queue = new Int32Array(labels.length);
+  const components = [null];
+  for (let start = 0; start < labels.length; start++) {
+    if (labels[start] || data[start * 4 + 3] < 40) continue;
+    let size = 0, cursor = 0, left = width, right = -1, top = height, bottom = -1;
+    const label = components.length;
+    const visit = index => {
+      if (labels[index] || data[index * 4 + 3] < 40) return;
+      queue[size++] = index;
+      labels[index] = label;
+    };
+    visit(start);
+    while (cursor < size) {
+      const index = queue[cursor++];
+      const x = index % width, y = Math.floor(index / width);
+      left = Math.min(left, x); right = Math.max(right, x);
+      top = Math.min(top, y); bottom = Math.max(bottom, y);
+      if (x > 0) visit(index - 1);
+      if (x + 1 < width) visit(index + 1);
+      if (y > 0) visit(index - width);
+      if (y + 1 < height) visit(index + width);
+    }
+    components.push({label, size, left, right, top, bottom});
+  }
+  const colWidth = width / cols, rowHeight = height / rows;
+  const dominantSize = colWidth * rowHeight * .03;
+  const bounds = new Array(8).fill(null);
+  const frames = new Int8Array(components.length).fill(-1);
+  const slotFor = component => Math.floor((component.left + component.right) / 2 / colWidth) +
+    cols * Math.floor((component.top + component.bottom) / 2 / rowHeight);
+  for (const component of components.slice(1)) {
+    if (component.size < dominantSize) continue;
+    const slot = slotFor(component);
+    if (bounds[slot]) throw new Error('Overlapping cells need eight distinct complete alpha silhouettes.');
+    bounds[slot] = {...component};
+    frames[component.label] = slot;
+  }
+  if (bounds.some(box => !box)) throw new Error('Overlapping cells need eight distinct complete alpha silhouettes.');
+  for (const component of components.slice(1)) {
+    if (frames[component.label] >= 0 || component.size < 20) continue;
+    const slot = slotFor(component), box = bounds[slot];
+    if (component.size < box.size * .002) continue;
+    const xGap = Math.max(0, component.left - box.right, box.left - component.right);
+    const yGap = Math.max(0, component.top - box.bottom, box.top - component.bottom);
+    if (Math.hypot(xGap, yGap) > Math.min(colWidth, rowHeight) * .12) continue;
+    frames[component.label] = slot;
+    box.left = Math.min(box.left, component.left); box.right = Math.max(box.right, component.right);
+    box.top = Math.min(box.top, component.top); box.bottom = Math.max(box.bottom, component.bottom);
+  }
+  return {labels, frames, bounds:bounds.map(box => ({
+    x:box.left, y:box.top, w:box.right-box.left+1, h:box.bottom-box.top+1,
+  }))};
+}
+
 function normalizeMapUnits(image, { large = false, flyer = false } = {}) {
   const aspect = image.width / image.height;
   const [cols, rows] = aspect > 5 ? [8,1] : [4,2];
@@ -93,7 +152,14 @@ function normalizeMapUnits(image, { large = false, flyer = false } = {}) {
   const cell = large ? 512 : 256;
   const out = new Uint8Array(cell * cell * 8 * 4);
   const gutters = Array.from({length:rows}, (_, i) => rowCuts(image,cols,Math.round(image.height * i / rows),Math.round(image.height * (i+1) / rows)));
-  const bounds = Array.from({length:8}, (_, i) => sourceBounds(image,i,cols,rows,gutters));
+  let bounds, components;
+  try {
+    bounds = Array.from({length:8}, (_, i) => sourceBounds(image,i,cols,rows,gutters));
+  } catch (error) {
+    try { components = componentBounds(image,cols,rows); }
+    catch { throw error; }
+    bounds = components.bounds;
+  }
   const scale = cell * .84 / Math.max(...bounds.map(b => Math.max(b.w,b.h)));
   const foot = [.5,.92];
   for (const [frame, rect] of bounds.entries()) {
@@ -104,6 +170,7 @@ function normalizeMapUnits(image, { large = false, flyer = false } = {}) {
       const sy = rect.y + Math.floor((y + .5) * rect.h / h);
       const sx = rect.x + Math.floor((x + .5) * rect.w / w);
       const src = (sy * image.width + sx) * 4;
+      if (components && components.frames[components.labels[src / 4]] !== frame) continue;
       const dst = ((startY+y) * cell * 8 + startX+x) * 4;
       out.set(image.data.subarray(src,src+4), dst);
     }

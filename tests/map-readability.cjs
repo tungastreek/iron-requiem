@@ -8,6 +8,7 @@ const root = path.resolve(__dirname, '..');
 const folder = path.join(root, 'assets/map-units');
 const roster = ['c1', 'i1', 'c2', 'i2', 'c3'];
 const frameGroups = { idle: [0, 1, 2, 3], move: [4, 5], attack: [6], hurt: [7] };
+const largeAvatars = new Set(['behemoth', 'executor', 'halcyon']);
 const threshold = 128;
 const sampleSize = 48;
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -23,7 +24,9 @@ function initialRoster() {
     const allies = typeof chapter.allies === 'function'
       ? ['checkpoint', 'pumps'].flatMap(shelter_route => chapter.allies({ flags: { shelter_route } }))
       : chapter.allies || [];
-    return [...chapter.deploy, ...chapter.enemies, ...events, ...allies].map(unit => unit.m || PILOTS[unit.p]?.mech);
+    const recruits = [...chapter.pre, ...chapter.post, ...(chapter.events || []).flatMap(event => event.script || [])]
+      .flatMap(beat => typeof beat.join === 'string' ? [{p:beat.join}] : []);
+    return [...chapter.deploy, ...chapter.enemies, ...events, ...allies, ...recruits].map(unit => unit.m || PILOTS[unit.p]?.mech);
   })`, context));
   for (const id of ['alteon_s', 'carmine']) ids.add(id);
   return [...new Set([...ids].filter(Boolean).map(id => id === 'carmine_e' ? 'carmine' : id))].sort();
@@ -111,6 +114,7 @@ function readAvatar(id, problems) {
     problems.push(`${id}: expected an eight-cell row of 256 px cells, or 512 px for 2×2 units`);
     return null;
   }
+  if (largeAvatars.has(id) && tiles !== 2) problems.push(`${id}: expected a 2×2 avatar footprint`);
   for (const [name, group] of Object.entries(frameGroups)) {
     if (JSON.stringify(frames?.[name]) !== JSON.stringify(group)) problems.push(`${id}: invalid ${name} frame indices`);
   }

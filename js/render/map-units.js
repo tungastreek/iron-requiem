@@ -70,7 +70,7 @@ const MAP_UNITS = (() => {
     const moving = !!u.anim;
     const state = opt.flash ? 'hurt' : moving ? 'move' : opt.attacking ? 'attack' : 'idle';
     const frame = frameIndex(meta, state, moving ? opt.elapsed / 1000 : t + u.uid * .18, opt.still);
-    const span = size * (meta.tiles === 2 ? 1.68 : 1.24);
+    const span = size * (meta.tiles === 2 ? 2 : 1.24);
     const lift = (opt.hovered ? size * .10 : 0) + (meta.flyer ? size * (meta.hover ?? .18) : 0);
     const bob = meta.flyer && !opt.still ? Math.sin(t * 4 + u.uid) * size * .04 : 0;
     ctx.save();

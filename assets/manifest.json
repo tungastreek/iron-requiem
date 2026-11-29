@@ -414,6 +414,18 @@
     "sha256": "e161d0801e5217b0ec7b12888888d7a904999921ce1620fb2220c228714f241d"
   },
   {
+    "path": "assets/map-units/aegis.png",
+    "width": 2048,
+    "height": 256,
+    "sha256": "2fdab47113b12e70f6e1ab462fc5c5e5ebd828c795c74d784c6cef12552a407c"
+  },
+  {
+    "path": "assets/map-units/aegisdrone.png",
+    "width": 2048,
+    "height": 256,
+    "sha256": "7976407a961304dcec787d36f52a8830bbe8c96476734872c2abc1873d281bbf"
+  },
+  {
     "path": "assets/map-units/alteon.png",
     "width": 2048,
     "height": 256,
@@ -426,10 +438,52 @@
     "sha256": "6708868f17942377b7db0c363d76852e891807f3b70d3a41a9fdfc12e5021d91"
   },
   {
+    "path": "assets/map-units/bailiff.png",
+    "width": 2048,
+    "height": 256,
+    "sha256": "7935353a7ebd7b7a5b6532e2a5e393e708a3d5068f45cb5b66667f4aaae55f5b"
+  },
+  {
+    "path": "assets/map-units/bastion.png",
+    "width": 2048,
+    "height": 256,
+    "sha256": "46f3322bb970317bf8344f564d6539a1ed9c5813a600c427bdeaa093cbdfe66a"
+  },
+  {
+    "path": "assets/map-units/behemoth.png",
+    "width": 4096,
+    "height": 512,
+    "sha256": "1f7e6f993bd72fae3276a775c342c6633223b0d4775dcbebb2fbe4a9f9c3d41d"
+  },
+  {
+    "path": "assets/map-units/burrower.png",
+    "width": 2048,
+    "height": 256,
+    "sha256": "f0733f74918469a41066757280a716d5e911602db1e8b6b8013deedc573121be"
+  },
+  {
+    "path": "assets/map-units/carmine.png",
+    "width": 2048,
+    "height": 256,
+    "sha256": "851ff9c301b143f1b2a768b384310bc6ec8249728393a6b8bfa380fe75f03c87"
+  },
+  {
     "path": "assets/map-units/crawler.png",
     "width": 2048,
     "height": 256,
     "sha256": "f66ead5a9cd11868e18d647458f14a9a1cdc953291d218a4c1e59ee963020168"
+  },
+  {
+    "path": "assets/map-units/executor.png",
+    "width": 4096,
+    "height": 512,
+    "sha256": "c4a3dac70d21abd2ac318033602eab2f48ad2ffb402b54090948a473f03ed717"
+  },
+  {
+    "path": "assets/map-units/halcyon.png",
+    "width": 4096,
+    "height": 512,
+    "sha256": "e55a8fdba67456608ee31f95aec81470f9e3ab365bf95b83d771fb679ae570f9"
   },
   {
     "path": "assets/map-units/kaiser.png",
@@ -444,10 +498,76 @@
     "sha256": "7c0738f8b3429715698c42d14a754e675dafc90c6d074c715804c659ad7c0074"
   },
   {
+    "path": "assets/map-units/leech.png",
+    "width": 2048,
+    "height": 256,
+    "sha256": "c700bdc60cc6afe9381ac33678de45ac803cc05388db58ca4b305c21cb81c33c"
+  },
+  {
+    "path": "assets/map-units/mantle.png",
+    "width": 2048,
+    "height": 256,
+    "sha256": "cf4b538d958c0d763f03d1d43e422d0a4b4ecd8da1125cd438cf0e133fda6f9c"
+  },
+  {
+    "path": "assets/map-units/mastodon.png",
+    "width": 2048,
+    "height": 256,
+    "sha256": "f69aa01d023d194af9560c98725d36c6f90c1a15bf94a2f1d26f12c3faa503a3"
+  },
+  {
+    "path": "assets/map-units/nautilus.png",
+    "width": 2048,
+    "height": 256,
+    "sha256": "66d2a5cbf19a0576201c717c4691db8727b5d3a410c91897e0de353c7609b267"
+  },
+  {
+    "path": "assets/map-units/shade.png",
+    "width": 2048,
+    "height": 256,
+    "sha256": "6a705347c5c9ba3f7d03e77123b97ffb65f4f897b58a8178deb5c552870401ee"
+  },
+  {
+    "path": "assets/map-units/spitter.png",
+    "width": 2048,
+    "height": 256,
+    "sha256": "b6fc849460d66bd6dd2072ec8027e89494a17754e1c6396b087eec5a53fbb4f5"
+  },
+  {
     "path": "assets/map-units/sylph.png",
     "width": 2048,
     "height": 256,
     "sha256": "ccef6efd80c3ffd5b7a1b6cc8133d476c8997058c965981ed6542394c5870536"
+  },
+  {
+    "path": "assets/map-units/talos.png",
+    "width": 2048,
+    "height": 256,
+    "sha256": "99590a77e05c87528b1b930b0553259c8a4030f9794b190b6b291a66cdb863c9"
+  },
+  {
+    "path": "assets/map-units/valkyr.png",
+    "width": 2048,
+    "height": 256,
+    "sha256": "889f012551ac8b424135b93cadc691c6d650ef11d0758a66324daa009d4c2b90"
+  },
+  {
+    "path": "assets/map-units/vesper.png",
+    "width": 2048,
+    "height": 256,
+    "sha256": "1980cf659f8b8fc3a110886fb9de6af808762dd2d6820630438dd8810212cd6c"
+  },
+  {
+    "path": "assets/map-units/warden.png",
+    "width": 2048,
+    "height": 256,
+    "sha256": "ef4185218606c866c730d0c0bec1631765a92dd03795a91cfc1d216948d713ec"
+  },
+  {
+    "path": "assets/map-units/wyrmling.png",
+    "width": 2048,
+    "height": 256,
+    "sha256": "a4e919c2b72f8cbac9088b6081952544a18b6af70bf485507516947a5fd9331e"
   },
   {
     "path": "assets/portraits/aurelion.png",

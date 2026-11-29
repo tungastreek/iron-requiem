@@ -17,6 +17,13 @@ Changes since the V3 Depth and Spectacle baseline at `04aa41b`.
 - Added socket-following charge effects, impact shockwaves, localized heat haze and gravity lensing, plus depth-softened smoke and ground contact. The renderer uses half-float targets, selective bloom and a smaller effects buffer on compact screens. Reduced motion keeps the 3D silhouettes and suppresses the optical impact effects. Low quality and unsupported hardware use the Canvas effects.
 - Updated the Choreo Lab to run the same 3D renderer as live battles. It can scrub the windup through aftermath, compare bloom and Canvas previews, and export a frame strip or an edited effect profile.
 
+### Preview review pass
+
+- Rebuilt the showcase impacts for punch, beam, plasma, slash and Final Kaiser Inferno with flowing additive energy, soft HDR cores, and dark silhouettes. The update adds two-frame impacts, longer smoke and scorch, visible target recoil and squash, and material-specific debris. Special attacks use close-ups and whip-pans. Dash attacks switch to a speed-line plate.
+- Added rendered attack-identity checks for coverage, hue, value and bloom. Rifle, vulcan, drill and lightning now use separate impact silhouettes to make light hits easier to tell apart.
+- Rebuilt Ashfall's terrain with blended materials, irregular ridges, instanced ruins and trees, animated stormwater and dusk lighting with drifting ash. The map information pane shows the lead unit when idle, hover reveals terrain or unit details, and secret hints glint.
+- Added 20 dedicated map avatars, completing the 26-unit opening roster across both starting routes and the recruitment options. Halcyon, Executor and Behemoth use 2×2 art.
+
 ### Content and verification
 
 - Added the V4 handoff and asset requests, the art, battle, map and story project skills, and import, art audit, map readability and attack identity checks. Wired the V4 art into the web and offline launch paths.

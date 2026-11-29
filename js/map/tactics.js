@@ -122,6 +122,8 @@ const MAP = (() => {
     resize();
     if(typeof TOUCH!=='undefined')TOUCH.resetMap();
     UI.mapHUD(st);
+    const lead=st.units.find(u=>u.team==='player');
+    if (lead) UI.showUnit(lead);
     SFX.music(ch.mood || 'battle');
     loop();
     await UI.objectiveCard(ch);
@@ -162,7 +164,9 @@ const MAP = (() => {
     if (b) {
       if (!ASSETS.drawHorizon?.(b,backdrop.width,backdrop.height,st.theme)) ASSETS.drawMissionBG(b,backdrop.width,backdrop.height,st.ch.bg);
       const shade = b.createLinearGradient(0, 0, 0, backdrop.height);
-      shade.addColorStop(0, '#07101bc9');
+      const ashfall=st.ch.num==='01' && st.theme==='urban';
+      shade.addColorStop(0, ashfall?'#0b111f73':'#07101bc9');
+      shade.addColorStop(.52,ashfall?'#1214269e':'#07101bd7');
       shade.addColorStop(1, '#050910e8');
       b.fillStyle = shade; b.fillRect(0, 0, backdrop.width, backdrop.height);
     }
@@ -359,10 +363,20 @@ const MAP = (() => {
         ctx.translate(x,y); ctx.scale(1+.24*ease,1+.24*ease); ctx.translate(-x,-y);
       }
     }
-    if (raised) ctx.drawImage(BOARD3D.image,0,0,W,H);
-    else ctx.drawImage(terrCv,ox,oy,T*st.w,T*st.h);
     const motion = typeof QUALITY === 'undefined' || !QUALITY.reducedMotion;
+    if (raised) {
+      BOARD3D.update?.(t,motion);
+      ctx.drawImage(BOARD3D.image,0,0,W,H);
+    } else ctx.drawImage(terrCv,ox,oy,T*st.w,T*st.h);
     const pulse = motion ? .5 + Math.sin(t*4)*.15 : .5;
+    if (raised && motion && st.ch.num==='01' && st.theme==='urban') {
+      for(let i=0;i<41;i++) {
+        const px=(i*243+ t*(15+i%6)*.76)%W, py=(i*241+t*(6+i%12)*.50)%H;
+        const lit=i%7===0;
+        ctx.fillStyle=lit?'#ffc2879c':'#dfb4a448';
+        ctx.fillRect(px,py,lit?2.2:1.1,lit?1.5:.75);
+      }
+    }
     if (st.theme === 'ice' || st.space || st.theme === 'hive') {
       ctx.fillStyle = st.theme === 'hive' ? '#ffbad135' : '#b8efff51';
       if (raised) for (let i=0;i<38;i++) {
@@ -403,10 +417,20 @@ const MAP = (() => {
       if (s.found) continue;
       const near = st.units.some(u => u.hp > 0 && u.team === 'player' && Math.abs(u.x - s.x) + Math.abs(u.y - s.y) <= 2);
       if (!near) continue;
-      const a = motion ? .35 + Math.sin(t*3+s.x)*.25 : .35;
+      const a = motion ? .54 + Math.sin(t*3+s.x)*.23 : .54;
       const [px,py] = center(s.x,s.y);
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ART.glowDot(ctx, px, py, T * 0.5, '#ffd166', a); ctx.restore();
-      ctx.fillStyle = `rgba(255,230,160,${a + 0.3})`; ctx.font = `700 ${Math.floor(T * 0.4)}px "Chakra Petch", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', px, py);
+      const r=Math.max(4,Math.min(11,T*.19))*(.81+a*.29);
+      ctx.save();
+      ctx.globalCompositeOperation='lighter';
+      ART.glowDot(ctx,px,py,r*1.85,'#ffbd63',a*.63);
+      ctx.globalCompositeOperation='source-over';
+      ctx.beginPath();
+      ctx.moveTo(px,py-r); ctx.lineTo(px+r*.22,py-r*.23); ctx.lineTo(px+r*.73,py);
+      ctx.lineTo(px+r*.22,py+r*.23); ctx.lineTo(px,py+r); ctx.lineTo(px-r*.22,py+r*.23);
+      ctx.lineTo(px-r*.73,py); ctx.lineTo(px-r*.22,py-r*.23); ctx.closePath();
+      ctx.strokeStyle='#492718a6'; ctx.lineWidth=2; ctx.stroke();
+      ctx.fillStyle=`rgba(255,228,171,${a+.22})`; ctx.fill();
+      ctx.restore();
     }
     // units
     const sorted = st.units.filter(u=>u.hp>0 && (u.team!=='enemy' || revealed(u.x,u.y))).sort((a, b) => a.y - b.y);

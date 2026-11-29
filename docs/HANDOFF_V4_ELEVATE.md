@@ -31,7 +31,7 @@ The repo vendors two skill packs in `.agents/skills/`. They are **mandatory read
 
 ### 0.2 New skills this project must create (V4-00)
 
-V3 drifted because nothing stopped it. One agent introduced a cream "field print" look and nobody had a written rule to reject it. Fix the process before fixing the pixels. Use `anthropic-skills:skill-creator` (or write by hand) to add **four project skills** under `.agents/skills/`. Every later task loads the relevant one:
+V3 drifted because nothing stopped it. One agent introduced a cream "field print" look and nobody had a written rule to reject it. Fix the process before fixing the pixels. The **four Iron Requiem project skills** live in [`docs/v4-skills/`](v4-skills/README.md). Every task that names an `ir-*` skill loads its `SKILL.md` from that directory:
 
 | New skill | Contents | Enforced by |
 |---|---|---|
@@ -48,7 +48,8 @@ If extra public skills are installed in the runner (for example Anthropic's `web
 You are working on IRON REQUIEM, an original browser tactical mecha RPG (no-build HTML/JS,
 classic script globals loaded by js/launch.js; vendored three.js in vendor/three).
 Read docs/HANDOFF_V4_ELEVATE.md §0–§3 and the section your task cites. Load the skills your
-task lists from .agents/skills/ BEFORE writing code. The ir-* project skills are binding.
+task lists before writing code. Resolve sakurai and threejs-* from .agents/skills/.
+Resolve every ir-* skill below from docs/v4-skills/<skill>/SKILL.md.
 Rules:
 - Originality: genre conventions are fair game (grid tactics, SD map units, cut-ins, battle
   animations). Specific designs are not (no V-fin crests, no Gundam/Mazinger/Getter/Eva
@@ -496,10 +497,10 @@ Each prompt is self-contained. Prepend the **shared brief** (§0.3). File owners
 ### V4-00 · Project skills and guardrails
 
 **Load:** `anthropic-skills:skill-creator` (if available), `sakurai/SKILL.md`, `threejs-game-director/SKILL.md`.
-**Own:** `.agents/skills/ir-*`, `tools/art-lint.cjs`, `tests/attack-identity.cjs` (scaffold), `tests/map-readability.cjs` (scaffold).
+**Own:** `docs/v4-skills/ir-*`, `tools/art-lint.cjs`, `tests/attack-identity.cjs` (scaffold), `tests/map-readability.cjs` (scaffold).
 
 ```
-Create four project skills in .agents/skills/: ir-art-bible, ir-battle-director, ir-map-kit,
+Maintain four project skills in docs/v4-skills/: ir-art-bible, ir-battle-director, ir-map-kit,
 ir-story-voice, with the contents described in HANDOFF_V4_ELEVATE.md §0.2, §4, §5, §6, §7, §8.
 Each SKILL.md has a precise description (when to load), hard rules as a numbered list, and
 references to repo paths. Add tools/art-lint.cjs (per-asset saturation/value/edge metrics vs

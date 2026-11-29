@@ -30,6 +30,7 @@ def encode(base, formats, dest, encoder):
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument('zip', type=Path, help='Output ZIP path')
+    parser.add_argument('--choreo-lab', action='store_true', help='Include the interactive effects lab in a review build.')
     args = parser.parse_args()
     if args.zip.exists():
         parser.error(f'{args.zip} already exists. Choose a new output path.')
@@ -45,6 +46,10 @@ def main():
             shutil.copy2(ROOT / name, dest / name)
         for name in ('css', 'js', 'vendor/three', 'assets/music'):
             shutil.copytree(ROOT / name, dest / name)
+        if args.choreo_lab:
+            (dest / 'tools').mkdir()
+            for name in ('vfx-lab.html', 'vfx-lab.css', 'vfx-lab.js'):
+                shutil.copy2(ROOT / 'tools' / name, dest / 'tools' / name)
         with ThreadPoolExecutor(max_workers=5) as pool:
             bases, formats = zip(*metadata['images'].items())
             metadata['images'] = dict(pool.map(
@@ -61,7 +66,9 @@ def main():
             'For a local preview, run python3 -m http.server 8000 in the extracted folder\n'
             'and open http://localhost:8000 in a desktop or mobile browser.\n'
             'Use System to export saves before moving to a different domain or browser.\n\n'
-            'Third-party notice: vendor/three/LICENSE\n', encoding='utf-8')
+            'Third-party notice: vendor/three/LICENSE\n'
+            + ('Open tools/vfx-lab.html on the same server to compare bloom and Canvas effects.\n'
+               if args.choreo_lab else ''), encoding='utf-8')
         args.zip.parent.mkdir(parents=True, exist_ok=True)
         staging = Path(work) / 'release.zip'
         with ZipFile(staging, 'w') as archive:
