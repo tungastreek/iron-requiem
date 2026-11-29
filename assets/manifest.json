@@ -438,6 +438,18 @@
     "sha256": "6708868f17942377b7db0c363d76852e891807f3b70d3a41a9fdfc12e5021d91"
   },
   {
+    "path": "assets/map-units/alteonz.png",
+    "width": 2048,
+    "height": 256,
+    "sha256": "833fe366a00c92f6c47bef96a1e7012d012a6f6f9004b198a3f0effff024f5f4"
+  },
+  {
+    "path": "assets/map-units/alteonz_s.png",
+    "width": 2048,
+    "height": 256,
+    "sha256": "d13784ad904e4e2033ea13b3ea49867bf110ea424d859ae629271d28aa231fe4"
+  },
+  {
     "path": "assets/map-units/bailiff.png",
     "width": 2048,
     "height": 256,
@@ -538,6 +550,12 @@
     "width": 2048,
     "height": 256,
     "sha256": "ccef6efd80c3ffd5b7a1b6cc8133d476c8997058c965981ed6542394c5870536"
+  },
+  {
+    "path": "assets/map-units/sylph_robot.png",
+    "width": 2048,
+    "height": 256,
+    "sha256": "f9f609fca1ce2bb41e699dab644bdca2be7700d8bbfab0ee699bc2be286a8870"
   },
   {
     "path": "assets/map-units/talos.png",

@@ -53,7 +53,7 @@ const SCENE = (() => {
     const m = MECHS[u.mech]; const sc = SIZE_SCALE[m.size] * (['colossus', 'hollow'].includes(m.vis.body) ? 0.95 : m.vis.body === 'ship' ? 1.05 : m.vis.body === 'dragon' ? 1.25 : 1.6);
     const x = side === 'L' ? 330 : 950;
     const c = document.createElement('canvas'); c.width = 900; c.height = 900;
-    const spr = (typeof ASSETS !== 'undefined') ? ASSETS.unit(u.mech) : null;
+    const spr = (typeof ASSETS !== 'undefined') ? ASSETS.unit(typeof UNIT_FORMS !== 'undefined' ? UNIT_FORMS.resolve(u).battle : u.mech) || ASSETS.unit(u.mech) : null;
     let sprScale = 1; if (spr) { const tgt = { S: 207, M: 282, L: 320, XL: 365 }[m.size] || 200; sprScale = Math.min(tgt / (spr.h * spr.ground), (m.size === 'XL' ? 520 : 430) / spr.w); }
     return { spr, sprScale, fly: !!m.fly, poseName: 'idle', u, m, side, dir: side === 'L' ? 1 : -1, x, baseX: x, y: GROUND, ox: 0, oy: 0, scale: sc, pose: Object.assign({}, ART.POSES.idle), poseFrom: null, poseTo: null, flash: 0, flashFrames:0, squash:1, alpha: 1, visible: true, after: [], opts: {}, anchors: null, cv: c, cx: c.getContext('2d'), hp: u.hp, dispHP: u.hp, ghostHP: u.hp, hpAt: -Infinity, maxHP: CB.mstats(u).hp, en: u.en, will: u.will, tilt: 0 };
   }

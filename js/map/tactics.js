@@ -810,7 +810,7 @@ const MAP = (() => {
     UI.showUnit(u);
     return true;
   }
-  function transform(u) { u.mode = u.mode === 'fighter' ? 'robot' : 'fighter'; u.transformed = true; SFX.play('confirm'); floater(u.x, u.y, u.mode === 'fighter' ? 'FIGHTER MODE' : 'ROBOT MODE', '#62f3ff', 14); if (!u.moved) { ui.range = reach(u); ui.mode = 'moving'; UI.hideMenus(); } UI.showUnit(u); }
+  function transform(u) { u.formFrom = { mech: u.mech, mode: u.mode }; u.mode = u.mode === 'fighter' ? 'robot' : 'fighter'; if (typeof MAP_UNITS !== 'undefined') MAP_UNITS.morph(u, 'transform'); u.transformed = true; SFX.play('confirm'); floater(u.x, u.y, u.mode === 'fighter' ? 'FIGHTER MODE' : 'ROBOT MODE', '#62f3ff', 14); if (!u.moved) { ui.range = reach(u); ui.mode = 'moving'; UI.hideMenus(); } UI.showUnit(u); }
 
   // ---------- secrets ----------
   async function checkSecret(u) {
@@ -1201,7 +1201,7 @@ const MAP = (() => {
       if (ev.retreat) { const u = st.find(ev.retreat); if (u) { floater(u.x, u.y, 'RETREAT', '#ffd166', 15); u.hp = 0; u.retreated = true; st.defeatedTurn[u.tag] = st.turn; } }
       if (ev.unprotect) { const u = st.find(ev.unprotect); if (u) u.protect = false; }
       if (ev.defect) { const u = st.find(ev.defect); if (u) { u.protect = false; addRoster(u.pilot); u.team = 'player'; u.usePlayerStats = false; u.lvl = SAVE.pilots[u.pilot].lvl; const ms = CB.mstats(u); u.hp = Math.min(ms.hp, Math.max(u.hp, Math.round(ms.hp * 0.6))); u.portrait = null; u.lineSet = null; u.pname = null; u.boss = false; u.hpMul = null; u.acted = st.phase === 'player'; floater(u.x, u.y, 'JOINED', '#3fd6ff', 15); } }
-      if (ev.upgrade) { const u = st.find('rei'); SAVE.flags.zero = true; if (u) { u.mech = heroMech(); const ms = CB.mstats(u); u.hp = ms.hp; u.en = ms.en; CB.addWill(u, 20); u.acted = false; u.moved = false; floater(u.x, u.y, 'ALTEON ZERO', '#9dfcff', 18, 2000); } }
+      if (ev.upgrade) { const u = st.find('rei'); SAVE.flags.zero = true; if (u) { u.formFrom = { mech: u.mech, mode: u.mode }; u.mech = heroMech(); if (typeof MAP_UNITS !== 'undefined') MAP_UNITS.morph(u, 'awaken'); const ms = CB.mstats(u); u.hp = ms.hp; u.en = ms.en; CB.addWill(u, 20); u.acted = false; u.moved = false; floater(u.x, u.y, 'ALTEON ZERO', '#9dfcff', 18, 2000); } }
       UI.refreshHUD(st);
       if (threatOn) threatSet = computeThreat();
     }
