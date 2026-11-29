@@ -26,9 +26,8 @@
     0.5,
     0.92
   ],
-  "flyer": true,
-  "hover": 0.18,
+  "flyer": false,
+  "hover": 0,
   "facesLeft": false,
-  "tiles": 1,
-  "derived": true
+  "tiles": 1
 }
