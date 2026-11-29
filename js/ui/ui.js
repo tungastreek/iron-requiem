@@ -183,7 +183,7 @@ const UI = (() => {
     $('#btnThreat').onclick = () => MAP.toggleThreat();
     $('#btnObj').onclick = () => objectiveCard(ch);
     $('#btnMapMenu').onclick = () => mapMenu();
-    setThreatBtn(false); refreshHUD(st); $('#sidePanel').innerHTML = '<div class="hint">Hover a tile or unit for details. Click your unit to move. Right-click / Esc to cancel. T toggles enemy threat.</div>';
+    setThreatBtn(false); refreshHUD(st); $('#sidePanel').innerHTML = '<div class="hint">Hover a tile or unit for details. Click your unit to move. Right-click / Esc to cancel. T toggles enemy threat, G the grid.</div>';
   }
   function setThreatBtn(on) { $('#btnThreat').classList.toggle('on', on); }
   function refreshHUD(st) {
@@ -489,6 +489,7 @@ const UI = (() => {
       h('label',{class:'set'},'Reduce motion',h('select',{onchange:e=>{s.reduceMotion=e.target.value === 'auto' ? null : e.target.value === 'on'; QUALITY.syncMotion(); GAME.persist();}},
         [['auto','System default'],['on','On'],['off','Off']].map(([key,label])=>h('option',{value:key,selected:(s.reduceMotion == null ? 'auto' : s.reduceMotion ? 'on' : 'off') === key ? 'selected' : null},label)))),
       h('label', { class: 'set' }, 'Battle animations', h('select', { id: 'setAnim', onchange: e => { s.anim = e.target.value; GAME.persist(); } }, ['cinematic', 'full', 'fast', 'off'].map(v => { const o = h('option', { value: v }, { cinematic: 'Cinematic (slower)', full: 'Normal', fast: 'Fast (2×)', off: 'Off' }[v]); if (s.anim === v) o.selected = true; return o; }))),
+      h('label', { class: 'set' }, 'Map grid', h('input', { id: 'setGrid', type: 'checkbox', checked: s.grid !== false ? 'checked' : null, onchange: e => { s.grid = e.target.checked; GAME.persist(); if (G.map && MAP.resize) MAP.resize(); } })),
       h('label', { class: 'set' }, 'Battle camera', h('select', { id: 'setCamera', onchange: e => { s.camera = e.target.value; GAME.persist(); } }, [['full', 'Full'], ['gentle', 'Gentle (no whip-pans)'], ['static', 'Static']].map(([v, label]) => h('option', { value: v, selected: (s.camera || 'full') === v ? 'selected' : null }, label)))),
       h('label',{class:'set'},'Graphics',h('select',{onchange:e=>{QUALITY.set(e.target.value);}},['auto','high','low'].map(v=>h('option',{value:v,selected:(s.graphics||'auto')===v?'selected':null},v[0].toUpperCase()+v.slice(1))))),
       h('p',{class:'muted small'},'Active graphics: '+QUALITY.mode+'. Auto lowers effects on software rendering or sustained slow frames.'),

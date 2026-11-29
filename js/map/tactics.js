@@ -146,7 +146,7 @@ const MAP = (() => {
     cv.addEventListener('pointerleave', () => { hover = null; hoverForecast = null; ui.path = null; });
     cv.addEventListener('click', e => { const t = toTile(e); if (t) onClick(t.x, t.y); });
     cv.addEventListener('contextmenu', e => { e.preventDefault(); cancel(); });
-    window.addEventListener('keydown', e => { if (!st || document.getElementById('mapScreen').hidden) return; if (e.key === 'Escape') cancel(); if (e.key === 't' || e.key === 'T') toggleThreat(); });
+    window.addEventListener('keydown', e => { if (!st || document.getElementById('mapScreen').hidden) return; if (e.key === 'Escape') cancel(); if (e.key === 't' || e.key === 'T') toggleThreat(); if ((e.key === 'g' || e.key === 'G') && !e.ctrlKey && !e.metaKey) { SAVE.settings.grid = SAVE.settings.grid === false; GAME.persist?.(); resize(); floater(st.find?.('rei')?.x ?? 0, st.find?.('rei')?.y ?? 0, SAVE.settings.grid === false ? 'GRID OFF' : 'GRID ON', '#e6ece6', 13, 800); } });
   }
   function resize() {
     if(!st)return;

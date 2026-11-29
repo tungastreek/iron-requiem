@@ -73,18 +73,18 @@ const BOARD3D = (() => {
         ${noiseGLSL}
         float materialAt(vec2 tile) { return texture2D(splatMap,(tile+.5)/mapSize).r*255.; }
         vec3 paint(float id,vec2 p,float wear,float grit) {
-          vec3 ash=mix(vec3(.205,.182,.148),vec3(.385,.325,.240),wear);
+          vec3 ash=mix(vec3(.235,.226,.150),vec3(.420,.388,.250),wear);
           if (id<.5) return ash + vec3(.046,.037,.019)*(noise(p*23.)-.5);
           if (id<1.5) {
             float moss=smoothstep(.31,.72,noise(p*5.3)*.75+.25*wear);
-            return mix(ash*.66,mix(vec3(.091,.153,.118),vec3(.195,.265,.166),wear),.54+.45*moss);
+            return mix(ash*.62,mix(vec3(.060,.170,.085),vec3(.170,.300,.140),wear),.62+.38*moss);
           }
           if (id<2.5) {
             vec2 angle=mat2(.984,-.179,.179,.984)*p;
             vec2 slabs=angle*vec2(2.35,3.72);
             vec2 seam=abs(fract(slabs)-.5);
             float joint=smoothstep(.46,.493,max(seam.x,seam.y));
-            vec3 cement=mix(vec3(.245,.258,.268),vec3(.409,.393,.360),wear);
+            vec3 cement=mix(vec3(.215,.250,.300),vec3(.360,.395,.450),wear);
             return cement*(.86+.19*hash(floor(slabs)))*(1.-joint*.16);
           }
           if (id<3.5) {
@@ -93,14 +93,14 @@ const BOARD3D = (() => {
           }
           if (id<4.5) {
             float debris=smoothstep(.36,.69,noise(p*14.));
-            return mix(ash*.70,vec3(.424,.352,.301),.35*wear+debris*.46);
+            return mix(vec3(.330,.250,.150),vec3(.520,.400,.250),.35*wear+debris*.5);
           }
           if (id<5.5) {
             float panel=step(.984,fract(p.x*3.1+.28))*.16+step(.979,fract(p.y*1.6))*.14;
             float centerStripe=1.-smoothstep(.018,.043,abs(p.x-1.34));
             float edges=1.-smoothstep(.013,.037,min(abs(p.x-.34),abs(p.x-2.39)));
             float gap=step(.54,fract(p.y*1.15));
-            return vec3(.196,.231,.241)+wear*.11-grit*.021-panel+(centerStripe*gap+edges*.46)*vec3(.20,.24,.22);
+            return vec3(.120,.132,.150)+wear*.07-grit*.021-panel+(centerStripe*gap+edges*.46)*vec3(.24,.26,.22);
           }
           return vec3(.124,.197,.209);
         }
@@ -216,7 +216,7 @@ const BOARD3D = (() => {
         for (let i=0;i<3;i++) {
           const v=randomAt(x,z,32+i), scale=.11+.18*v;
           const ax=x+(i===2?.68:.20)+(v-.5)*.14, az=z+(i===1?.75:.23)+(v-.5)*.16;
-          const high=v>.52, tall=scale*(high?2.1:1.05), yaw=(Math.floor(v*4)+.08)*Math.PI/2;
+          const high=v>.52, tall=scale*(high?2.9:1.55), yaw=(Math.floor(v*4)+.08)*Math.PI/2;
           shell.push({x:ax,y:y+.018,z:az,sx:scale,sy:tall,sz:scale*.76,yaw,color:siding[(x+i+3*z)%siding.length]});
           const facadeZ=az+scale*.44;
           const highWindows=high?3:1;
@@ -364,7 +364,8 @@ const BOARD3D = (() => {
     }
     const geometry=new THREE.BufferGeometry();
     geometry.setAttribute('position',new THREE.Float32BufferAttribute(segments,3));
-    scene.add(new THREE.LineSegments(geometry,new THREE.LineBasicMaterial({color:'#bac0bc',transparent:true,opacity:.10,depthWrite:false})));
+    // The grid is information (Sakurai: the map is a game screen too). Subtle but countable.
+    scene.add(new THREE.LineSegments(geometry,new THREE.LineBasicMaterial({color:'#e6ece6',transparent:true,opacity:.22,depthWrite:false})));
   }
 
   function addDetails() {
@@ -424,6 +425,8 @@ const BOARD3D = (() => {
     scene.add(footing,cap);
   }
 
+  const gridOn = () => typeof SAVE === 'undefined' || SAVE.settings?.grid !== false;
+  let slowRedraws = 0;
   function build(map, painted, W, H) {
     if (failed || !W || !H) return false;
     try {
@@ -435,7 +438,7 @@ const BOARD3D = (() => {
       }
       state = map; width = W; heightPx = H;
       ashfall = map.ch.num==='01' && map.theme==='urban';
-      waterTime = null; drawnWaterAt = 0;
+      waterTime = null; drawnWaterAt = 0; slowRedraws = 0;
       const resolution = Math.min(QUALITY.dpr, 1600 / Math.max(W, H));
       renderer.setPixelRatio(resolution); renderer.setSize(W,H,false);
       scene?.traverse(object=>{object.geometry?.dispose(); object.material?.dispose(); object.dispose?.();});
@@ -451,12 +454,13 @@ const BOARD3D = (() => {
       if (ashfall) {
         scene.add(new THREE.HemisphereLight('#d1c6b8','#333949',.9));
         addAshfallDiorama();
-        addProjectedGrid();
+        if (gridOn()) addProjectedGrid();
       } else {
         scene.add(new THREE.AmbientLight('#e8e4d7',.97));
         addTerrainStructures();
         addDetails();
         addWaterTiles();
+        if (gridOn()) addProjectedGrid();
       }
       const key=new THREE.DirectionalLight(ashfall?'#ffc193':climate[map.theme]||'#dcccaa',ashfall?1.03:.34);
       key.position.set(-5,ashfall?7:10,-4);
@@ -493,7 +497,10 @@ const BOARD3D = (() => {
     if (!waterTime || !motion || failed || t-drawnWaterAt<.16) return;
     drawnWaterAt=t;
     waterTime.value=t;
+    const started=performance.now();
     drawSnapshot();
+    // Each water frame re-renders the whole diorama; freeze it on slow GPUs.
+    if (performance.now()-started>12 && ++slowRedraws>=2) waterTime=null;
   }
 
   function project(x,y,tileX = Math.floor(x),tileY = Math.floor(y)) {
