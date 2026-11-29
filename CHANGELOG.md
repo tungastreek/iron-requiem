@@ -30,7 +30,7 @@ Changes since the V3 Depth and Spectacle baseline at `04aa41b`.
 - Map avatars follow form changes. Sylph uses separate robot and fighter sheets (it starts in robot mode), and Alteon Zero and Zero S have their own avatars. A transform plays a squash and a white flash, and the Zero awakening adds a light pillar. A missing form sheet falls back to the base form with a badge.
 - Impact effects have small hot cores, interior rays and flow, irregular silhouettes and a hue-preserving tone curve. The knuckle burst is a jagged starburst, beam hits splash, plasma licks outward, the finisher column is bright flame, and missiles chain fireballs.
 - The map grid is visible again, with a setting and the G key. Terrain roles have distinct colours, and city blocks are taller. Stormwater stops animating when redraws are slow.
-- Weapon families act on the map. Harpoons reel and gravity pulls the target in. Rotary guns suppress movement, plasma and breath scorch the ground, sonar marks, and null fields silence Will-gated weapons. Lightning chains, rails and lances pierce, and missiles splash. Tags appear on the forecast and the weapon list, and enemies use the same rules.
+- Weapon families act on the map. Harpoons reel and gravity pulls the target in. Rotary guns suppress movement, plasma and breath scorch the ground, sonar marks, and null fields silence Will-gated weapons. Lightning chains, rails and lances pierce, and missiles splash. Tags appear on the forecast and the weapon list. On the enemy side, only bosses, named pilots and elite, commander or corrupted variants use them.
 
 ### Content and verification
 
